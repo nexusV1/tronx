@@ -74,6 +74,27 @@
     var a = Math.max(0, i - 60);
     return (a > 0 ? "…" : "") + flat.slice(a, a + 260);
   }
+  /* vista previa de la tarjeta: respeta los saltos de línea y no muestra los símbolos de formato */
+  function cardPreview(box, body) {
+    var lines = String(body || "").split("\n"), out = 0, i, raw, t, h, m, first = true;
+    for (i = 0; i < lines.length && out < 6; i++) {
+      raw = lines[i].replace(/\s+$/, ""); if (!raw.trim()) continue;
+      t = raw.trim(); h = false;
+      if ((m = /^#{1,6}\s+(.*)$/.exec(t))) { t = m[1]; h = true; }
+      else if ((m = /^(?:[-*+•])\s+\[( |x|X)\]\s*(.*)$/.exec(t))) t = (m[1] === " " ? "☐ " : "☑ ") + m[2];
+      else if ((m = /^[-*+•]\s+(.*)$/.exec(t))) t = "• " + m[1];
+      else if ((m = /^>\s?(.*)$/.exec(t))) t = "❝ " + m[1];
+      else if (/^(-{3,}|\*{3,}|_{3,})$/.test(t) || /^\|?\s*:?-{2,}/.test(t)) continue;
+      t = t.replace(/\*\*(.+?)\*\*/g, "$1").replace(/__(.+?)__/g, "$1").replace(/~~(.+?)~~/g, "$1").replace(/==(.+?)==/g, "$1").replace(/`([^`]+)`/g, "$1").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
+      if (!t.trim()) continue;
+      if (!first) box.appendChild(document.createTextNode("\n"));
+      first = false;
+      if (h) { var hb = el("b", "ph"); hb.textContent = t.slice(0, 120); box.appendChild(hb); }
+      else box.appendChild(document.createTextNode(t.slice(0, 160)));
+      out++;
+    }
+    return !first;
+  }
   /* deslizar una tarjeta (solo en vista de lista): derecha = fijar, izquierda = archivar */
   function swipeAct(n, dir) {
     var was = { p: n.pinned, a: n.archived };
@@ -168,8 +189,10 @@
       }
     } else {
       var p = el("span", "p");
-      var sn = snippet(n.body, hq);
-      if (sn) hlText(p, sn, hq); else p.textContent = "Sin texto";
+      var sn = hq ? snippet(n.body, hq) : "";
+      if (sn) hlText(p, sn, hq);
+      else if (!cardPreview(p, n.body)) p.textContent = "Sin texto";
+      if (!hq) p.classList.add("pre");
       b.appendChild(p);
     }
     if (n.tags.length && !n.lock) {
