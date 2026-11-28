@@ -408,7 +408,7 @@
     titleEl.placeholder = isList ? "Poné un título a tu lista" : "Poné un título a tu nota";
     $("contentLabel").textContent = isList ? "Elementos de la lista" : "Contenido";
     bodyEl.hidden = isList; itemsEl.hidden = !isList;
-    bodyEl.value = n.body; bodyEl.readOnly = ro;
+    bodyEl.value = n.body; bodyEl.readOnly = ro; hlSchedule();
     setReading(false); histReset();
     $("pinBtn").setAttribute("aria-pressed", n.pinned ? "true" : "false");
     $("pinBtn").textContent = n.pinned ? "Fijada" : "Fijar";

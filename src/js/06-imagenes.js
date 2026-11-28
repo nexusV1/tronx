@@ -167,7 +167,7 @@
     var n = cur(), on = !!(n && n.type === "text" && n.images.length);
     contentEl.classList.toggle("imgs", on);
     imgsEl.classList.toggle("ro", !!(readMode || !n || n.trashedAt)); imgsEl.classList.toggle("reading", readMode);
-    bodyEl.style.height = ""; readEl.style.minHeight = "";
+    bodyEl.style.height = ""; readEl.style.minHeight = ""; hlSchedule();
     if (!on) return;
     var W = imgsEl.clientWidth || 300, bottom = 0;
     n.images.forEach(function (i) { var h = i.w * W / i.ar, ex = Math.abs(Math.sin(i.r * Math.PI / 180)) * Math.max(0, (h - i.w * W) / 2); var xi = i.info && (i.ip === "below" || i.ip === "above") ? 16 * Math.ceil(i.info.length / Math.max(14, i.w * W / 7)) + 22 : 0; bottom = Math.max(bottom, i.cy + h / 2 + ex + 24 + xi); });

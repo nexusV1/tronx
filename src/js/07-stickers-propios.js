@@ -332,7 +332,7 @@
     histNow();
     var k = hi + d; if (k < 0 || k >= hist.length) return;
     hi = k; var h = hist[hi];
-    bodyEl.value = h.v; bodyEl.setSelectionRange(h.s, h.s);
+    bodyEl.value = h.v; bodyEl.setSelectionRange(h.s, h.s); hlSchedule();
     var n = cur(); if (n) { n.body = h.v; changed(n); }
     undoBtns();
   }
@@ -390,7 +390,7 @@
     var n = cur();
     readMode = !!on && !!n && n.type === "text";
     readEl.hidden = !readMode;
-    bodyEl.hidden = readMode || !n || n.type === "list";
+    bodyEl.hidden = readMode || !n || n.type === "list"; hlSchedule();
     var b = $("fmt").querySelector('[data-ins="read"]');
     b.setAttribute("aria-pressed", readMode ? "true" : "false"); b.textContent = readMode ? "Editar" : "Leer";
     $("fmt").classList.toggle("reading", readMode);

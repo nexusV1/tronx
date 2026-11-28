@@ -95,3 +95,21 @@
 .blank p { margin: 0; color: var(--muted); max-width: 40ch; }
 .blank .row2 { display: flex; gap: 8px; flex-wrap: wrap; }
 
+
+/* formato en vivo: capa de color detrás del texto (no cambia el ancho de las letras) */
+.bodyhl { position: absolute; z-index: 0; overflow: hidden; pointer-events: none; max-width: 70ch; }
+.bodyhl[hidden] { display: none; }
+.bodyhl-in { font-family: var(--note-font); font-size: var(--note-size); line-height: 1.65; padding: 4px 0 12px; white-space: pre-wrap; overflow-wrap: break-word; word-wrap: break-word; color: var(--ink); will-change: transform; }
+.bodyhl-in i { font-style: normal; }
+#body.hlon { color: transparent; caret-color: var(--ink); position: relative; z-index: 1; }
+#body.hlon::selection { background: rgba(139, 124, 255, 0.35); color: transparent; }
+.bodyhl .hm { color: var(--muted); opacity: 0.55; }
+.bodyhl .hd { color: var(--accent, #a99bff); text-shadow: 0.45px 0 currentColor, -0.45px 0 currentColor; }
+.bodyhl .hb { text-shadow: 0.45px 0 currentColor, -0.45px 0 currentColor; }
+.bodyhl .hs { text-decoration: line-through; opacity: 0.7; }
+.bodyhl .hh { background: rgba(255, 214, 10, 0.28); border-radius: 3px; }
+.bodyhl .hc { background: rgba(127, 127, 160, 0.22); border-radius: 3px; }
+.bodyhl .hl { color: var(--accent, #a99bff); text-decoration: underline; }
+.bodyhl .hk { color: var(--accent, #a99bff); }
+.bodyhl .hk.on { opacity: 0.6; }
+.bodyhl .hq { color: var(--muted); }
