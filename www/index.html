@@ -526,7 +526,28 @@
     <div class="orglist" id="orgFolders"></div>
   </section>
 </div>
-<div class="fpill" id="focusPill" hidden role="status"><span id="fpTime">0:00</span><span id="fpWords"></span><button class="btn small primary" id="fpExit" type="button">Salir</button></div>
+<div class="fpill" id="focusPill" hidden role="status"><span id="fpTime">0:00</span><span id="fpWords"></span><button class="btn small" id="fpPause" type="button">Pausa</button><button class="btn small primary" id="fpExit" type="button">Terminar</button><i class="fpbar" aria-hidden="true"><b id="fpBar"></b></i></div>
+<div class="overlay" id="focusCfg" hidden>
+  <section class="panel" role="dialog" aria-modal="true" aria-label="Sesión de enfoque">
+    <div class="sheethead"><strong>Sesión de enfoque</strong><button class="btn small" id="fcClose" type="button">Cerrar</button></div>
+    <div class="flabel">Meta de tiempo</div>
+    <div class="grp" id="fcT"><button class="chip" type="button" data-v="0">Libre</button><button class="chip" type="button" data-v="10">10 min</button><button class="chip" type="button" data-v="25">25 min</button><button class="chip" type="button" data-v="45">45 min</button></div>
+    <div class="flabel" style="margin-top:12px">Meta de palabras</div>
+    <div class="grp" id="fcW"><button class="chip" type="button" data-v="0">Libre</button><button class="chip" type="button" data-v="100">100</button><button class="chip" type="button" data-v="250">250</button><button class="chip" type="button" data-v="500">500</button></div>
+    <div class="flabel" style="margin-top:12px">Estilo</div>
+    <div class="grp"><button class="chip" type="button" id="fcDim" aria-pressed="false">Atenuar el resto del texto</button><button class="chip" type="button" id="fcMid" aria-pressed="false">Línea siempre al centro</button></div>
+    <p class="hint">Las metas son opcionales: al cumplirlas te avisamos y podés seguir escribiendo. Podés pausar cuando quieras.</p>
+    <div class="actions"><button class="btn primary" id="fcGo" type="button">Empezar</button></div>
+  </section>
+</div>
+<div class="overlay" id="focusSum" hidden>
+  <section class="panel fsum" role="dialog" aria-modal="true" aria-label="Resumen de la sesión">
+    <div class="sheethead"><strong>Sesión terminada</strong></div>
+    <div class="fsgrid"><div><b id="fsTime">0</b><span>Tiempo</span></div><div><b id="fsWords">0</b><span>Palabras nuevas</span></div><div><b id="fsRate">0</b><span>Palabras por min</span></div></div>
+    <p class="hint" id="fsMsg"></p>
+    <div class="actions"><button class="btn primary" id="fsClose" type="button">Listo</button></div>
+  </section>
+</div>
 <div class="overlay" id="bkNotes" hidden>
   <section class="panel" role="dialog" aria-modal="true" aria-label="Notas de una copia">
     <div class="sheethead"><strong>Notas de la copia</strong><button class="btn small" id="bnClose" type="button">Listo</button></div>

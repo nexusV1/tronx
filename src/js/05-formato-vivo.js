@@ -18,7 +18,8 @@
     hlOn = !!(n && n.type === "text" && !bodyEl.hidden && !readMode && v.length < 30000);
     hlEl.hidden = !hlOn; bodyEl.classList.toggle("hlon", hlOn);
     if (!hlOn) return;
-    var inCode = false, out = v.split("\n").map(function (ln) {
+    var dim = document.body.classList.contains("focus-dim"), curLn = dim ? v.slice(0, bodyEl.selectionStart).split("\n").length - 1 : -1, li = -1, inCode = false;
+    function lineHtml(ln) {
       if (/^\s*```/.test(ln)) { inCode = !inCode; return '<i class="hm">' + hlEsc(ln) + "</i>"; }
       if (inCode) return '<i class="hc">' + hlEsc(ln) + "</i>";
       var m;
@@ -28,7 +29,8 @@
       if ((m = /^(>\s?)(.*)$/.exec(ln))) return '<i class="hm">' + m[1] + '</i><i class="hq">' + hlInline(m[2]) + "</i>";
       if (/^\|.*\|\s*$/.test(ln)) return '<i class="hm">' + hlEsc(ln) + "</i>";
       return hlInline(ln);
-    }).join("\n");
+    }
+    var out = v.split("\n").map(function (ln) { li++; var r = lineHtml(ln); return dim ? '<span class="ln' + (li === curLn ? " cur" : "") + '">' + r + "</span>" : r; }).join("\n");
     hlIn.innerHTML = out + "\n";
     hlPos();
   }

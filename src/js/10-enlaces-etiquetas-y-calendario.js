@@ -212,32 +212,87 @@
   setTimeout(widgetSoon, 1200);
 
   /* ---------- modo enfoque ---------- */
-  var focusOn = false, focusT0 = 0, focusAcc = 0, focusTick = 0, focusW0 = 0;
+  var focusOn = false, focusT0 = 0, focusAcc = 0, focusTick = 0, focusW0 = 0, focusPaused = false, focusHit = false, focusGoalT = 0, focusGoalW = 0;
   function bodyWords() { var n = cur(); if (!n) return 0; var t = n.type === "list" ? n.items.map(function (i) { return i.t; }).join(" ") : n.body; var m = t.trim().match(/\S+/g); return m ? m.length : 0; }
+  function focusMs() { return focusAcc + (focusPaused || document.hidden ? 0 : Date.now() - focusT0); }
+  function clock(sec) { return Math.floor(sec / 60) + ":" + ("0" + (sec % 60)).slice(-2); }
   function focusPaint() {
-    var ms = focusAcc + (document.hidden ? 0 : Date.now() - focusT0), sec = Math.floor(ms / 1000);
-    $("fpTime").textContent = Math.floor(sec / 60) + ":" + ("0" + (sec % 60)).slice(-2); $("fpWords").textContent = bodyWords() + " palabras";
+    var sec = Math.floor(focusMs() / 1000), nw = Math.max(0, bodyWords() - focusW0), pct = 0, tHit = focusGoalT && sec >= focusGoalT * 60, wHit = focusGoalW && nw >= focusGoalW;
+    $("fpTime").textContent = (focusGoalT && !tHit ? clock(focusGoalT * 60 - sec) : (focusHit ? "✓ " : "") + clock(sec));
+    $("fpWords").textContent = "+" + nw + (focusGoalW ? " / " + focusGoalW : "") + " pal.";
+    if (focusGoalT) pct = sec / (focusGoalT * 60); else if (focusGoalW) pct = nw / focusGoalW;
+    $("fpBar").style.width = Math.min(100, Math.round(pct * 100)) + "%"; $("focusPill").classList.toggle("bar", !!(focusGoalT || focusGoalW));
+    $("focusPill").classList.toggle("paused", focusPaused);
+    if (!focusHit && (tHit || wHit)) {
+      focusHit = true; $("focusPill").classList.add("hit"); toast("¡Meta cumplida! Podés seguir o terminar cuando quieras");
+      try { if (navigator.vibrate) navigator.vibrate([60, 40, 60]); } catch { /* sin vibración */ }
+    }
   }
+  function focusCfg() { return settings.focusCfg; }
+  function focusApplyLook() {
+    var c = focusCfg(); document.body.classList.toggle("focus-dim", focusOn && c.dim); document.body.classList.toggle("focus-mid", focusOn && c.mid);
+    if (typeof hlSchedule === "function") hlSchedule(); if (focusOn && c.mid) focusCenter();
+  }
+  /* mantiene la línea donde escribís en el centro de la pantalla */
+  function focusCenter() {
+    var n = cur(); if (!focusOn || !focusCfg().mid || !n || n.type !== "text" || n.images.length || readMode) return;
+    var s = bodyEl.selectionStart, cs = getComputedStyle(bodyEl), d = focusCenter.m;
+    if (!d) { d = focusCenter.m = document.createElement("div"); d.setAttribute("aria-hidden", "true"); d.style.cssText = "position:absolute;visibility:hidden;left:-9999px;top:0;white-space:pre-wrap;overflow-wrap:break-word;"; document.body.appendChild(d); }
+    d.style.width = bodyEl.clientWidth + "px"; d.style.font = cs.font; d.style.lineHeight = cs.lineHeight; d.style.padding = cs.padding;
+    d.textContent = bodyEl.value.slice(0, s); var mk2 = document.createElement("span"); mk2.textContent = "​"; d.appendChild(mk2);
+    var y = mk2.offsetTop + (parseFloat(cs.lineHeight) || 24) / 2;
+    bodyEl.scrollTop = Math.max(0, y - bodyEl.clientHeight / 2);
+  }
+  ["input", "keyup", "click"].forEach(function (ev) { bodyEl.addEventListener(ev, function () { if (!focusOn) return; if (focusCfg().dim && typeof hlSchedule === "function") hlSchedule(); if (focusCfg().mid) requestAnimationFrame(focusCenter); }); });
   function focusStart() {
     if (focusOn || !cur() || cur().trashedAt) return;
+    var c = focusCfg(); focusGoalT = c.t; focusGoalW = c.w; focusHit = false; focusPaused = false;
     focusOn = true; focusAcc = 0; focusT0 = Date.now(); focusW0 = bodyWords();
-    document.body.classList.add("focus"); $("focusPill").hidden = false; $("focusBtn").setAttribute("aria-pressed", "true");
+    document.body.classList.add("focus"); $("focusPill").hidden = false; $("focusPill").classList.remove("hit"); $("focusBtn").setAttribute("aria-pressed", "true");
+    $("fpPause").textContent = "Pausa"; focusApplyLook();
     focusPaint(); focusTick = setInterval(focusPaint, 1000); pushLayer("focus");
   }
   function focusEnd() {
     if (!focusOn) return;
+    var ms = focusMs(), min = Math.floor(ms / 60000), w = Math.max(0, bodyWords() - focusW0), hit = focusHit;
     focusOn = false; clearInterval(focusTick);
-    var min = Math.floor((focusAcc + (document.hidden ? 0 : Date.now() - focusT0)) / 60000), w = Math.max(0, bodyWords() - focusW0);
-    document.body.classList.remove("focus"); $("focusPill").hidden = true; $("focusBtn").setAttribute("aria-pressed", "false");
+    document.body.classList.remove("focus", "focus-dim", "focus-mid"); $("focusPill").hidden = true; $("focusBtn").setAttribute("aria-pressed", "false"); if (typeof hlSchedule === "function") hlSchedule();
     if (min >= 1) {
       settings.focus.min += min; settings.focus.n++; settings.focusLog.unshift({ t: Date.now(), m: min, w: w }); settings.focusLog = settings.focusLog.slice(0, 30);
-      maxFocus(min); achCheck(false); saveSettings(); toast("Enfoque: " + min + (min === 1 ? " minuto" : " minutos") + " · " + w + " palabras nuevas");
+      maxFocus(min); achCheck(false); saveSettings();
+      $("fsTime").textContent = min + (min === 1 ? " min" : " min"); $("fsWords").textContent = String(w); $("fsRate").textContent = (Math.round(w / Math.max(1, ms / 60000) * 10) / 10).toString().replace(".", ",");
+      $("fsMsg").textContent = hit ? "¡Cumpliste tu meta! Buen trabajo." : w > 0 ? "Sesión terminada. Cada palabra suma." : "Sesión terminada. Enfocarse también cuenta.";
+      setTimeout(function () { $("focusSum").hidden = false; pushLayer("focusSum"); }, 320);
     } else toast("Sesión de enfoque cerrada");
   }
   registerLayer("focus", focusEnd);
-  document.addEventListener("visibilitychange", function () { if (!focusOn) return; if (document.hidden) focusAcc += Date.now() - focusT0; else focusT0 = Date.now(); });
-  $("focusBtn").addEventListener("click", function () { if (focusOn) closeLayer("focus"); else focusStart(); });
+  registerLayer("focusSum", function () { $("focusSum").hidden = true; });
+  $("fsClose").addEventListener("click", function () { closeLayer("focusSum"); });
+  document.addEventListener("visibilitychange", function () { if (!focusOn || focusPaused) return; if (document.hidden) focusAcc += Date.now() - focusT0; else focusT0 = Date.now(); });
+  $("fpPause").addEventListener("click", function () {
+    if (!focusOn) return;
+    if (focusPaused) { focusPaused = false; focusT0 = Date.now(); $("fpPause").textContent = "Pausa"; }
+    else { focusAcc += document.hidden ? 0 : Date.now() - focusT0; focusPaused = true; $("fpPause").textContent = "Seguir"; }
+    focusPaint();
+  });
   $("fpExit").addEventListener("click", function () { closeLayer("focus"); });
+  /* hoja de inicio: meta opcional y estilo */
+  function focusCfgPaint() {
+    var c = focusCfg();
+    [["fcT", "t"], ["fcW", "w"]].forEach(function (g) { $(g[0]).querySelectorAll(".chip").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.v === c[g[1]])); }); });
+    $("fcDim").setAttribute("aria-pressed", String(c.dim)); $("fcMid").setAttribute("aria-pressed", String(c.mid));
+  }
+  [["fcT", "t"], ["fcW", "w"]].forEach(function (g) { $(g[0]).addEventListener("click", function (e) { var b = e.target.closest(".chip"); if (!b) return; focusCfg()[g[1]] = +b.dataset.v; saveSettings(); focusCfgPaint(); }); });
+  $("fcDim").addEventListener("click", function () { focusCfg().dim = !focusCfg().dim; saveSettings(); focusCfgPaint(); });
+  $("fcMid").addEventListener("click", function () { focusCfg().mid = !focusCfg().mid; saveSettings(); focusCfgPaint(); });
+  registerLayer("focusCfg", function () { $("focusCfg").hidden = true; });
+  $("fcClose").addEventListener("click", function () { closeLayer("focusCfg"); });
+  $("fcGo").addEventListener("click", function () { closeLayer("focusCfg"); setTimeout(focusStart, 260); });
+  $("focusBtn").addEventListener("click", function () {
+    if (focusOn) { closeLayer("focus"); return; }
+    if (!cur() || cur().trashedAt) return;
+    focusCfgPaint(); $("focusCfg").hidden = false; pushLayer("focusCfg");
+  });
 
   /* ---------- calendario ---------- */
   var calY = 0, calM = 0, calSel = null;
