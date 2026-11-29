@@ -200,11 +200,6 @@
       var sc = el("button", "chip"); sc.type = "button"; sc.id = "scopeBtn"; if (allScope) sc.appendChild(cIco("check")); sc.appendChild(document.createTextNode(allScope ? "Buscando en todo" : "Buscar también en archivo y papelera"));
       sc.setAttribute("aria-pressed", allScope ? "true" : "false"); sc.addEventListener("click", function () { allScope = !allScope; renderList(); renderSaved(); }); row.appendChild(sc);
     }
-    savedList().forEach(function (o, i) {
-      var c = el("span", "chip"); c.setAttribute("role", "button"); c.tabIndex = 0; c.dataset.i = i; c.title = "Aplicar esta búsqueda";
-      var t = el("span"); t.appendChild(cIco("bookmark")); t.appendChild(document.createTextNode(o.n)); var x = el("span", "x"); x.appendChild(cIco("close")); x.title = "Quitar búsqueda guardada"; x.setAttribute("aria-label", "Quitar " + o.n);
-      c.appendChild(t); c.appendChild(x); row.appendChild(c);
-    });
     if (filtering()) {
       var sv = el("button", "chip"); sv.type = "button"; sv.id = "saveSearch"; sv.appendChild(cIco("bookmark")); sv.appendChild(document.createTextNode("Guardar búsqueda")); row.appendChild(sv);
     }
@@ -215,12 +210,12 @@
       var o = { q: query.trim(), tag: tagFilter, folder: folderFilter, kind: kindFilter, when: whenFilter, all: allScope && !!query.trim() };
       o.n = savedName(o); var l = savedList().filter(function (x) { return x.n !== o.n; }); l.unshift(o); settings.saved = l.slice(0, 12); saveSettings(); renderSaved(); toast("Búsqueda guardada"); return;
     }
-    var c = e.target.closest("[data-i]"); if (!c) return; var i = +c.dataset.i, o2 = savedList()[i]; if (!o2) return;
-    if (e.target.closest(".x")) { settings.saved = savedList().filter(function (_x, j) { return j !== i; }); saveSettings(); renderSaved(); return; }
+  });
+  function applySaved(i) {
+    var o2 = savedList()[i]; if (!o2) return;
     query = o2.q; $("q").value = query; tagFilter = o2.tag; folderFilter = o2.folder; kindFilter = o2.kind; whenFilter = o2.when; allScope = !!o2.all;
     $("kind").value = kindFilter; $("when").value = whenFilter; renderAll();
-  });
-  $("savedRow").addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.dataset && e.target.dataset.i) e.target.click(); });
+  }
   $("folderIn").addEventListener("change", function () {
     var n = cur(); if (!n || n.trashedAt) return;
     n.folder = cleanFolder($("folderIn").value); $("folderIn").value = n.folder; changed(n); renderFolders();
@@ -311,7 +306,7 @@
   $("settingsClose").addEventListener("click", function () { closeLayer("settings"); });
   $("settings").addEventListener("click", function (e) { if (e.target === $("settings")) closeLayer("settings"); });
   var NEWS = [
-    { v: "1.78.1", d: "29 nov 2026", t: "Lista de notas más ordenada", lv: "Nova", cat: "mejora", l: ["El encabezado de la lista es más compacto: carpetas y etiquetas van en una sola fila y se ven más notas.", "Las etiquetas y carpetas muestran cuántas notas tienen.", "Cuando una búsqueda o filtro no encuentra nada, aparece el botón «Quitar filtros».", "Iconos nuevos en etiquetas, carpetas y búsquedas guardadas."] },
+    { v: "1.78.2", d: "29 nov 2026", t: "Carpetas y etiquetas más claras", lv: "Nova", cat: "mejora", l: ["Un solo botón abre una hoja con tus carpetas, etiquetas y búsquedas guardadas, cada una con su cantidad de notas.", "Arriba solo aparece el filtro que tengas activo, con una x para quitarlo.", "El encabezado es más compacto y se ven más notas.", "Cuando una búsqueda o filtro no encuentra nada, aparece el botón «Quitar filtros».", "Iconos nuevos en etiquetas, carpetas y búsquedas guardadas."] },
     { v: "1.77.7", d: "29 nov 2026", t: "Lista de notas más visual", lv: "Nova", cat: "mejora", l: ["Las notas con imágenes muestran miniaturas en la lista.", "Las tarjetas usan iconos nuevos para protegida, archivo, papelera, recordatorio, carpeta y subnotas."] },
     { v: "1.77.5", d: "29 nov 2026", t: "Código más liviano", lv: "Destello", cat: "limpieza", l: ["Se quitó código que ya no se usaba para que la app pese menos y sea más fácil de mantener.", "Sin cambios visibles en la aplicación."] },
     { v: "1.77.4", d: "29 nov 2026", t: "Notas y Enfoque renovados", lv: "Supernova", cat: "mejora", l: ["El editor muestra el formato mientras escribes: títulos, negritas, citas, listas y código se destacan al instante.", "Las tarjetas de la lista muestran una vista previa más limpia, con saltos de línea y viñetas.", "La barra de abajo es más compacta y el botón + abre todas las herramientas, ordenadas por grupos y con iconos nuevos.", "Modo Enfoque renovado: metas opcionales de tiempo y palabras, pausa, barra de progreso, atenuar el texto, línea siempre al centro y un resumen al terminar.", "Puedes mover la cápsula del Enfoque a donde prefieras; recuerda su lugar.", "La búsqueda ahora ignora las tildes: «cafe» encuentra «café».", "Se corrigió un desplazamiento lateral del Modo Enfoque en teléfonos."] },

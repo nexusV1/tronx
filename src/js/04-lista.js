@@ -391,23 +391,21 @@
   function renderChips() {
     var box = $("chips"), tags = allTags();
     if (tagFilter && tags.indexOf(tagFilter) < 0) tagFilter = null;
-    box.textContent = "";
-    box.hidden = tags.length === 0;
-    if (!tags.length) return;
-    var tagN = {}; notes.forEach(function (n) { if (inTab(n, tab)) n.tags.forEach(function (t) { tagN[t] = (tagN[t] || 0) + 1; }); });
-    var all = el("button", "chip"); all.type = "button"; all.textContent = "Todas";
-    all.setAttribute("aria-pressed", tagFilter ? "false" : "true");
-    all.addEventListener("click", function () { tagFilter = null; renderChips(); renderList(); });
-    box.appendChild(all);
-    tags.forEach(function (t) {
-      var c = el("button", "chip"); c.type = "button"; c.appendChild(document.createTextNode("#" + t)); if (tagN[t]) chipCount(c, tagN[t]);
-      c.setAttribute("aria-pressed", tagFilter === t ? "true" : "false");
-      c.addEventListener("click", function () { tagFilter = tagFilter === t ? null : t; renderChips(); renderList(); });
-      box.appendChild(c);
-    });
-    var gear = el("button", "chip"); gear.type = "button"; gear.appendChild(cIco("draw")); gear.classList.add("gearchip"); gear.setAttribute("aria-label", "Gestionar etiquetas y carpetas"); gear.addEventListener("click", openOrg); box.appendChild(gear);
+    box.textContent = ""; box.hidden = !tagFilter;
+    if (tagFilter) activeChip(box, "#" + tagFilter, "Quitar la etiqueta " + tagFilter, function () { tagFilter = null; renderChips(); renderFolders(); renderList(); });
     var dl = $("taglist"); dl.textContent = "";
     tags.forEach(function (t) { var o = el("option"); o.value = t; dl.appendChild(o); });
+    orgBtnSync();
+  }
+  /* chip de un filtro activo, con una cruz para quitarlo */
+  function activeChip(box, label, aria, onClear) {
+    var c = el("button", "chip act"); c.type = "button"; c.setAttribute("aria-label", aria);
+    c.appendChild(document.createTextNode(label)); c.appendChild(cIco("close")); c.addEventListener("click", onClear); box.appendChild(c);
+  }
+  function orgBtnSync() {
+    var b = $("orgBtn"); if (!b) return;
+    b.classList.toggle("on", !!tagFilter || folderFilter !== null);
+    b.hidden = !(allTags().length || allFolders().length || savedList().length);
   }
   function renderViewBtn() {
     var b = $("viewBtn");
@@ -425,22 +423,68 @@
   function renderFolders() {
     var box = $("folders"), fs = allFolders();
     if (folderFilter && fs.indexOf(folderFilter) < 0) folderFilter = null;
-    box.textContent = ""; box.hidden = fs.length === 0;
+    box.textContent = ""; box.hidden = folderFilter === null;
     var dl = $("folderlist"); dl.textContent = "";
     fs.forEach(function (f) { var o = el("option"); o.value = f; dl.appendChild(o); });
-    if (!fs.length) return;
-    var fN = {}, fNone = 0; notes.forEach(function (n) { if (!inTab(n, tab)) return; if (n.folder) fN[n.folder] = (fN[n.folder] || 0) + 1; else fNone++; });
-    function chip(label, val) {
-      var c = el("button", "chip"); c.type = "button"; c.appendChild(document.createTextNode(label));
-      var cnt = val === null ? 0 : val === "" ? fNone : fN[val] || 0; if (cnt) chipCount(c, cnt);
-      c.setAttribute("aria-pressed", folderFilter === val ? "true" : "false");
-      c.addEventListener("click", function () { folderFilter = (folderFilter === val && val !== null) ? null : val; if (val === null) tagFilter = null; renderFolders(); renderChips(); renderList(); });
-      box.appendChild(c);
+    if (folderFilter !== null) {
+      var lb = folderFilter === "" ? "Sin carpeta" : folderFilter;
+      activeChip(box, lb, "Quitar la carpeta " + lb, function () { folderFilter = null; renderFolders(); renderChips(); renderList(); });
+      box.firstChild.insertBefore(cIco("folder"), box.firstChild.firstChild);
     }
-    chip("Todas", null); chip("Sin carpeta", "");
-    fs.forEach(function (f) { chip(f, f); });
-    if (!allTags().length) { var g2 = el("button", "chip"); g2.type = "button"; g2.appendChild(cIco("draw")); g2.classList.add("gearchip"); g2.setAttribute("aria-label", "Gestionar etiquetas y carpetas"); g2.addEventListener("click", openOrg); box.appendChild(g2); }
+    orgBtnSync();
   }
+  /* hoja "Carpetas y etiquetas": elegir una carpeta, una etiqueta o una búsqueda guardada */
+  var orgTabSel = "folders";
+  function orgSelRender() {
+    var list = $("orgSelList"), fN = {}, fNone = 0, tN = {}, total = 0; list.textContent = "";
+    notes.forEach(function (n) { if (!inTab(n, tab)) return; total++; if (n.folder) fN[n.folder] = (fN[n.folder] || 0) + 1; else fNone++; n.tags.forEach(function (t) { tN[t] = (tN[t] || 0) + 1; }); });
+    var fs = allFolders(), ts = allTags(), sv = savedList();
+    [["folders", "Carpetas", fs.length], ["tags", "Etiquetas", ts.length], ["saved", "Guardadas", sv.length]].forEach(function (t) {
+      var b = $("orgSel").querySelector('[data-ot="' + t[0] + '"]'); b.textContent = t[1] + (t[2] ? " " + t[2] : ""); b.setAttribute("aria-pressed", orgTabSel === t[0] ? "true" : "false");
+    });
+    function row(label, count, on, fn, icon, extra) {
+      var r = el("div", "osrow"), b = el("button", "osmain"); b.type = "button"; b.setAttribute("aria-pressed", on ? "true" : "false");
+      if (icon) b.appendChild(cIco(icon)); var s = el("span", "osl"); s.textContent = label; b.appendChild(s);
+      if (count != null) { var c = el("span", "cn"); c.textContent = String(count); b.appendChild(c); }
+      if (on) b.appendChild(cIco("check"));
+      b.addEventListener("click", fn); r.appendChild(b); if (extra) r.appendChild(extra); list.appendChild(r);
+    }
+    function pick(fn) { return function () { fn(); renderFolders(); renderChips(); renderList(); closeLayer("orgSel"); }; }
+    if (orgTabSel === "folders") {
+      if (!fs.length) { var e1 = el("p", "hint"); e1.textContent = "Todavía no hay carpetas. Podés crear una desde el botón ⋯ de cada nota."; list.appendChild(e1); }
+      else {
+        row("Todas las notas", total, folderFilter === null, pick(function () { folderFilter = null; }));
+        row("Sin carpeta", fNone, folderFilter === "", pick(function () { folderFilter = ""; }), "folder");
+        fs.forEach(function (f) { row(f, fN[f] || 0, folderFilter === f, pick(function () { folderFilter = f; }), "folder"); });
+      }
+    } else if (orgTabSel === "tags") {
+      if (!ts.length) { var e2 = el("p", "hint"); e2.textContent = "Todavía no hay etiquetas. Agregalas desde la nota, con el botón de etiquetas."; list.appendChild(e2); }
+      else {
+        row("Todas las notas", total, !tagFilter, pick(function () { tagFilter = null; }));
+        ts.forEach(function (t) { row("#" + t, tN[t] || 0, tagFilter === t, pick(function () { tagFilter = t; })); });
+      }
+    } else {
+      if (!sv.length) { var e3 = el("p", "hint"); e3.textContent = "Cuando busques o filtres, tocá «Guardar búsqueda» para encontrarla acá."; list.appendChild(e3); }
+      sv.forEach(function (o, i) {
+        var x = el("button", "osx"); x.type = "button"; x.setAttribute("aria-label", "Quitar " + o.n); x.appendChild(cIco("close"));
+        x.addEventListener("click", function () { settings.saved = savedList().filter(function (_x, j) { return j !== i; }); saveSettings(); orgSelRender(); orgBtnSync(); });
+        row(o.n, null, false, function () { closeLayer("orgSel"); applySaved(i); }, "bookmark", x);
+      });
+    }
+  }
+  function orgSelOpen() {
+    orgTabSel = allFolders().length ? "folders" : allTags().length ? "tags" : "saved";
+    if (folderFilter === null && tagFilter && allTags().length) orgTabSel = "tags";
+    orgSelRender(); $("orgSel").hidden = false; pushLayer("orgSel");
+  }
+  registerLayer("orgSel", function () { $("orgSel").hidden = true; });
+  $("orgBtn").addEventListener("click", orgSelOpen);
+  $("orgSelClose").addEventListener("click", function () { closeLayer("orgSel"); });
+  $("orgSel").addEventListener("click", function (e) {
+    if (e.target === $("orgSel")) { closeLayer("orgSel"); return; }
+    var t = e.target.closest("[data-ot]"); if (t) { orgTabSel = t.dataset.ot; orgSelRender(); }
+  });
+  $("orgSelMgr").addEventListener("click", function () { closeLayer("orgSel"); setTimeout(openOrg, 260); });
   /* selección múltiple */
   function bulkUI() {
     $("bulk").hidden = !selMode; fabUpdate();
