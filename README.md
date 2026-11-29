@@ -147,6 +147,8 @@ El número tiene la forma `X.Y.Z` y el último número (`Z`) cuenta cuántas cos
 
 ## Cambios
 
+**1.78.0**: Organizar notas más fácil: contadores en etiquetas y carpetas, botón «Quitar filtros» y iconos nuevos.
+
 **1.77.7**: Lista de notas más visual: miniaturas de imágenes en las tarjetas e iconos nuevos.
 
 **1.77.5**: Limpieza interna: se eliminó código sin uso. Sin cambios visibles.

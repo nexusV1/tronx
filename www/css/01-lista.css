@@ -169,3 +169,10 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 3px; paddi
 .item .cth img.on { opacity: 1; }
 .item .cth .cmore { font-family: var(--font-mono); font-size: 11px; color: var(--muted); padding-left: 2px; }
 .item .ico.sm { width: 13px; height: 13px; display: inline-block; vertical-align: -2px; margin-right: 4px; }
+
+/* contadores en etiquetas y carpetas, iconos en chips y botón de la lista vacía */
+.chip .cn { margin-left: 6px; font-family: var(--font-mono); font-size: 11px; opacity: .6; }
+.chip .ico.sm, .chip .ico { width: 14px; height: 14px; display: inline-block; vertical-align: -2px; margin-right: 5px; }
+.chip.gearchip .ico { margin: 0; width: 16px; height: 16px; }
+.chip .x .ico { width: 12px; height: 12px; margin: 0 0 0 4px; }
+.nores .btn { margin-left: 6px; vertical-align: middle; }
