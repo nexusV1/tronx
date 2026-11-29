@@ -147,6 +147,8 @@ El número tiene la forma `X.Y.Z` y el último número (`Z`) cuenta cuántas cos
 
 ## Cambios
 
+**1.77.4**: Notas y Enfoque renovados: formato en vivo en el editor, barra de herramientas compacta con iconos propios, Enfoque con metas, pausa y cápsula movible, y búsqueda sin tildes.
+
 **1.76.6**: Más misterio en Eventos: una sorpresa especial está por llegar.
 
 **1.76.5**: Una silueta misteriosa aparece en Eventos.
