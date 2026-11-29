@@ -147,6 +147,8 @@ El número tiene la forma `X.Y.Z` y el último número (`Z`) cuenta cuántas cos
 
 ## Cambios
 
+**1.77.7**: Lista de notas más visual: miniaturas de imágenes en las tarjetas e iconos nuevos.
+
 **1.77.5**: Limpieza interna: se eliminó código sin uso. Sin cambios visibles.
 
 **1.77.4**: Notas y Enfoque renovados: formato en vivo en el editor, barra de herramientas compacta con iconos propios, Enfoque con metas, pausa y cápsula movible, y búsqueda sin tildes.

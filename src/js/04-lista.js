@@ -76,6 +76,26 @@
     var a = Math.max(0, i - 60);
     return (a > 0 ? "…" : "") + flat.slice(a, a + 260);
   }
+  /* iconos vectoriales pequeños de la tarjeta y miniaturas de las imágenes de la nota */
+  function cIco(k) {
+    var s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), u = document.createElementNS("http://www.w3.org/2000/svg", "use");
+    s.setAttribute("class", "ico sm"); s.setAttribute("aria-hidden", "true"); u.setAttribute("href", "#i-" + k); s.appendChild(u); return s;
+  }
+  var thObs = window.IntersectionObserver ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return; thObs.unobserve(e.target);
+      var im = e.target; thumbUrl(im.dataset.id).then(function (u) { if (u && im.isConnected) { im.src = u; im.classList.add("on"); } });
+    });
+  }, { rootMargin: "200px" }) : null;
+  function cardThumbs(n) {
+    var box = el("span", "cth"), ids = n.images.slice(0, 3).map(function (i) { return i.id; });
+    ids.forEach(function (id) {
+      var im = el("img"); im.alt = ""; im.decoding = "async"; im.dataset.id = id; box.appendChild(im);
+      if (thObs) thObs.observe(im); else thumbUrl(id).then(function (u) { if (u) { im.src = u; im.classList.add("on"); } });
+    });
+    if (n.images.length > 3) { var more = el("span", "cmore"); more.textContent = "+" + (n.images.length - 3); box.appendChild(more); }
+    return box;
+  }
   /* vista previa de la tarjeta: respeta los saltos de línea y no muestra los símbolos de formato */
   function cardPreview(box, body) {
     var lines = String(body || "").split("\n"), out = 0, i, raw, t, h, m, first = true;
@@ -167,11 +187,11 @@
     var top = el("span", "top");
     var ic = cardIcon(n.icon); if (ic) top.appendChild(ic);
     var t = el("span", "t" + (n.title.trim() ? "" : " empty"));
-    if (n.title.trim()) hlText(t, n.title.trim(), hq); else if (n.lock && n.enc && n.enc.tt && !encMeta.has(n)) t.textContent = "🔒 Nota protegida"; else t.textContent = n.type === "list" ? "Lista sin título" : "Sin título";
+    if (n.title.trim()) hlText(t, n.title.trim(), hq); else if (n.lock && n.enc && n.enc.tt && !encMeta.has(n)) t.textContent = "Nota protegida"; else t.textContent = n.type === "list" ? "Lista sin título" : "Sin título";
     top.appendChild(t);
     b.appendChild(top);
     if (n.lock) {
-      var lp = el("span", "p"); lp.textContent = "🔒 Nota protegida"; b.appendChild(lp);
+      var lp = el("span", "p"); lp.appendChild(cIco("lock")); lp.appendChild(document.createTextNode("Nota protegida")); b.appendChild(lp);
     } else if (n.type === "list") {
       var box = el("span", "p");
       box.style.display = "block";
@@ -202,17 +222,17 @@
       n.tags.slice(0, 3).forEach(function (x) { var s = el("span", "tag"); s.textContent = "#" + x; tg.appendChild(s); });
       b.appendChild(tg);
     }
+    if (n.images.length && !n.lock) b.appendChild(cardThumbs(n));
     var m = el("span", "m");
-    if (n.trashedAt || (n.archived && tab !== "archive")) { var wb = el("span", "fold"); wb.textContent = n.trashedAt ? "🗑 Papelera" : "📦 Archivo"; m.appendChild(wb); }
+    if (n.trashedAt || (n.archived && tab !== "archive")) { var wb = el("span", "fold"); wb.appendChild(cIco(n.trashedAt ? "trash" : "archive")); wb.appendChild(document.createTextNode(n.trashedAt ? "Papelera" : "Archivo")); m.appendChild(wb); }
     if (n.pinned) { var pin = el("span", "pin"); pin.textContent = "fijada"; m.appendChild(pin); }
-    if (n.remind) { var rm = el("span", "fold"); rm.textContent = "⏰ " + remText(n.remind) + (n.rems.length ? " · +" + n.rems.length : ""); m.appendChild(rm); }
-    if (n.images.length && !n.lock) { var im = el("span"); im.textContent = "🖼 " + n.images.length; m.appendChild(im); }
-    if (kidCount[n.id]) { var ki = el("span", "fold"); ki.textContent = "↳ " + kidCount[n.id]; m.appendChild(ki); }
+    if (n.remind) { var rm = el("span", "fold"); rm.appendChild(cIco("clock")); rm.appendChild(document.createTextNode(remText(n.remind) + (n.rems.length ? " · +" + n.rems.length : ""))); m.appendChild(rm); }
+    if (kidCount[n.id]) { var ki = el("span", "fold"); ki.appendChild(cIco("subnote")); ki.appendChild(document.createTextNode(String(kidCount[n.id]))); m.appendChild(ki); }
     if (hq && haystack(n).indexOf(hq) < 0) {
       var km = null; notes.forEach(function (k) { if (!km && k.parent === n.id && !k.trashedAt && haystack(k).indexOf(hq) >= 0) km = k; });
       if (km) { var kb = el("span", "fold"); kb.textContent = "coincide en la subnota «" + (km.title.trim() || "Sin título") + "»"; m.appendChild(kb); }
     }
-    if (n.folder) { var fo = el("span", "fold"); fo.textContent = "▣ " + n.folder; m.appendChild(fo); }
+    if (n.folder) { var fo = el("span", "fold"); fo.appendChild(cIco("folder")); fo.appendChild(document.createTextNode(n.folder)); m.appendChild(fo); }
     if (c.rgb) m.appendChild(el("span", "dot"));
     var w = el("span"); w.textContent = when(n.trashedAt || n.updatedAt); m.appendChild(w);
     b.appendChild(m);
