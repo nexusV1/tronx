@@ -236,7 +236,7 @@
    }
    if(tier===6){ // estelar: constelacion que se dibuja y destella
   var C=[[26,62],[38,36],[58,28],[72,46],[62,70],[40,76]];
-  var d='M'+C.map(function(p){return p.join(' ')}).join('L'),segs='';
+  var d='M'+C.map(function(p){return p.join(' ')}).join('L');
   s+=clipO.replace('o)','c)')+'<g class="mz-spin" style="animation-duration:60s;opacity:.16"><path d="M50 -10L53 50 50 110 47 50ZM-10 50L50 47 110 50 50 53Z" fill="#bfeaff"/></g>';
   [[20,26,.7,0],[80,28,.8,1.1],[84,64,.7,2.2],[18,80,.8,.6],[52,12,.6,1.7],[50,88,.7,2.8],[88,46,.6,.3],[12,48,.6,1.4]].forEach(function(p){s+='<circle class="mz-tw" style="animation-delay:'+p[3]+'s" cx="'+p[0]+'" cy="'+p[1]+'" r="'+p[2]+'" fill="#cfeeff"/>'});
   s+='<path class="mz-cdraw" pathLength="100" d="'+d+'" stroke="#9fe3ff" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="100" stroke-dashoffset="100"/>';

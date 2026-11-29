@@ -141,7 +141,7 @@
  var plate='<path d="'+hexo+'" fill="#0e0420" stroke="#0e0420" stroke-width="2.4" stroke-linejoin="round"/><path d="'+hexo+'" fill="url(#gg)" stroke="#fff2b0" stroke-width=".6" stroke-linejoin="round"/><path d="'+hexi+'" fill="url(#gp)" stroke="#12051f" stroke-width=".8" stroke-linejoin="round"/>'
  +'<path d="M52.6 142.4L107.4 142.4" stroke="#fff" stroke-opacity=".3" stroke-width=".6"/><path class="np" d="M54 157.4L106 157.4" stroke="#ff2e93" stroke-width=".9" stroke-linecap="round" style="animation-duration:2.6s"/>'
  +'<circle class="np" cx="46.6" cy="150" r="1.5" fill="#3ff2e0" style="animation-duration:2.2s"/><circle class="np" cx="113.4" cy="150" r="1.5" fill="#3ff2e0" style="animation-duration:2.2s;animation-delay:.5s"/>';
- var VP='M-16 -8L-9.4 -8L-4.6 3.4L.2 -8L6.8 -8L-2.2 8L-7 8Z',VR='<rect x="9" y="-8" width="6.4" height="16"/>';
+ var VP='M-16 -8L-9.4 -8L-4.6 3.4L.2 -8L6.8 -8L-2.2 8L-7 8Z';
  var vi='<g transform="translate(80 150) skewX(-9) scale(1.02)"><g class="np" style="animation-duration:2.4s"><path d="'+VP+'" fill="none" stroke="#ff2e93" stroke-width="2.6" filter="url(#bl2)"/><rect x="9" y="-8" width="6.4" height="16" fill="none" stroke="#ff2e93" stroke-width="2.6" filter="url(#bl2)"/></g>'
   +'<g transform="translate(.9 1.2)" fill="#2a0a3a"><path d="'+VP+'" stroke="#2a0a3a" stroke-width="1.6" stroke-linejoin="round"/><rect x="9" y="-8" width="6.4" height="16" stroke="#2a0a3a" stroke-width="1.6" stroke-linejoin="round"/></g>'
   +'<path d="'+VP+'" fill="url(#gm)" stroke="#12051f" stroke-width="1.5" stroke-linejoin="round" paint-order="stroke"/><rect x="9" y="-8" width="6.4" height="16" fill="url(#gm)" stroke="#12051f" stroke-width="1.5" stroke-linejoin="round" paint-order="stroke"/>'
@@ -154,7 +154,6 @@
  return [back,front]}});
   FR_LIST.push({id:'fus',n:'Fusión nuclear',r:'Mítico IV',p:6500,c:'#ff6bd6',fam:'nuc',tag:'Núcleo absoluto',ev:1,f:function(){
  var R=Math.PI/180;
- function pa(r,a0,a1,ccw){return 'A'+r+' '+r+' 0 0 '+(ccw?0:1)+' '}
  function arc(r,a0,a1){var p=frPt(r,a0),q=frPt(r,a1);return 'M'+frP(p)+'A'+r+' '+r+' 0 0 1 '+frP(q)}
  function ann(r0,r1,a0,a1){var p1=frPt(r0,a0),p2=frPt(r0,a1),p3=frPt(r1,a1),p4=frPt(r1,a0);return 'M'+frP(p1)+'A'+r0+' '+r0+' 0 0 1 '+frP(p2)+'L'+frP(p3)+'A'+r1+' '+r1+' 0 0 0 '+frP(p4)+'Z'}
  var d='<defs>'
@@ -175,7 +174,7 @@
  for(var i=0;i<12;i++){var a0=i*30+2.4,a1=i*30+27.6,am=i*30+15,
   dx=(3.2*Math.cos(am*R)).toFixed(2),dy=(3.2*Math.sin(am*R)).toFixed(2),jx=(((i*7)%5)-2)*.3,jy=(((i*5)%5)-2)*.3,
   ad=Math.abs(((am-90+540)%360)-180),w=(ad/180*.55).toFixed(2),
-  base=ann(54.6,63.4,a0,a1),ins=ann(56.1,61.9,a0+3.4,a1-3.4),ob=ann(54.6,63.4,a0,a1);
+  base=ann(54.6,63.4,a0,a1),ins=ann(56.1,61.9,a0+3.4,a1-3.4);
   var r1=frPt(58.9,a0+5.6),r2=frPt(58.9,a1-5.6);
   var ck=[frPt(55,am-4),frPt(57.6,am+1.6),frPt(59.4,am-2),frPt(61.4,am+2.4),frPt(63,am-.4)];
   pl+='<g class="fr-xp" style="--dx:'+dx+'px;--dy:'+dy+'px;--jx:'+jx.toFixed(2)+'px;--jy:'+jy.toFixed(2)+'px">'
@@ -216,7 +215,7 @@
  var tk='';for(var k=0;k<12;k++){var p=[80+10.2*Math.cos(k*30*R),14+10.2*Math.sin(k*30*R)],q=[80+11.6*Math.cos(k*30*R),14+11.6*Math.sin(k*30*R)];tk+='M'+frP(p)+'L'+frP(q)}
  var at='<circle cx="80" cy="14" r="14.2" fill="url(#bs)" stroke="url(#st)" stroke-width="4"/><circle cx="80" cy="14" r="12" stroke="#ffb02e" stroke-width=".9"/><circle cx="80" cy="14" r="16.4" stroke="#04071a" stroke-width=".9"/><path d="'+tk+'" stroke="#6f8fe0" stroke-width=".7"/>'
  +(function(){
-  var C=[80,14],RX=10.2,RY=3.6,cols=['#9fe6ff','#ffffff','#b9c8ff'],O=[[0,2.3,9],[60,3.3,11],[120,4.5,13]];
+  var RX=10.2,RY=3.6,cols=['#9fe6ff','#ffffff','#b9c8ff'],O=[[0,2.3,9],[60,3.3,11],[120,4.5,13]];
   var defs='<defs><clipPath id="ohb"><rect x="55" y="-14" width="50" height="28"/></clipPath><clipPath id="ohf"><rect x="55" y="14" width="50" height="28"/></clipPath><radialGradient id="nb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#bfe8ff"/><stop offset="1" stop-color="#2a7bff" stop-opacity="0"/></radialGradient></defs>';
   var rot=function(r,inner){return '<g transform="rotate('+r+' 80 14)"><g class="fr-xwb" style="animation-duration:'+inner[0]+'s;animation-delay:-'+inner[1]+'s">'+inner[2]+'</g></g>'};
   function els(T,lg0,col){var o='';[[0,1.35,1],[.08,.95,.45]].forEach(function(t){var lg=lg0+t[0]*T;

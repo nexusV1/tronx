@@ -103,7 +103,7 @@
       hg.addColorStop(0, "rgba(140,70,255," + Math.min(0.9, ha).toFixed(3) + ")"); hg.addColorStop(0.5, "rgba(90,30,200," + (ha * 0.35).toFixed(3) + ")"); hg.addColorStop(1, "rgba(60,10,160,0)"); x.fillStyle = hg; x.fillRect(0, 0, W, H);
       if (!hidden) { x.save(); x.translate(cx, cy + S * 2.35 - Math.sin(t * 1.15) * S * 0.05); x.scale(1, 0.2); var sg = x.createRadialGradient(0, 0, 0, 0, 0, S * 1.5); sg.addColorStop(0, "rgba(120,60,240,.32)"); sg.addColorStop(1, "rgba(60,20,160,0)"); x.fillStyle = sg; x.beginPath(); x.arc(0, 0, S * 1.5, 0, 6.2832); x.fill(); x.restore(); }
       // partículas cósmicas
-      var front = [], p, pp, v, q;
+      var front = [], p, pp;
       for (i = 0; i < parts.length; i++) {
         p = parts[i]; p.a += p.sp * dt / 1000 * (0.6 + spin * 0.4);
         var X = Math.cos(p.a) * p.r, Z = Math.sin(p.a) * p.r, Y = p.y + Math.sin(p.a * 2 + p.ph) * 0.18, X2 = X * 0.94 - Y * 0.34, Y2 = X * 0.34 + Y * 0.94;

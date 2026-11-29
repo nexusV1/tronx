@@ -225,7 +225,7 @@
     sv._on = on;
   }
   function angEmblem(n, size, anim) {
-    var id = "ang" + (++embN), s = "", ph = anim ? 0 : ANG_ST, i, big = size > 90, mid = !big && size > 56;
+    var id = "ang" + (++embN), s = "", ph = anim ? 0 : ANG_ST, big = size > 90, mid = !big && size > 56;
     var yt = big ? 150 : mid ? 144 : 140, yb = big ? 172 : mid ? 178 : 182, fs = big ? 26 : mid ? 34 : 42, ym = (yt + yb) / 2;
     s += '<defs><linearGradient id="' + id + 'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe6"/><stop offset=".45" stop-color="#ffd76a"/><stop offset="1" stop-color="#b8740a"/></linearGradient>' +
       '<linearGradient id="' + id + 'a" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b8740a"/><stop offset=".6" stop-color="#f0b01c"/><stop offset="1" stop-color="#ffe68a"/></linearGradient>' +
@@ -341,7 +341,7 @@
     w10: { n: "Creá 15 notas", t: 15, xp: 200, e: "📝", g: function (c) { return c.notesW; } }
   };
   function mxWeek(c) {
-    var now = Date.now(), cur = { words: 0, days: 0, notes: 0, focus: 0 }, prev = { words: 0, days: 0, notes: 0, focus: 0 }, best = null, ONE = 86400000, wd = new Date(c.w0).getDay();
+    var now = Date.now(), cur = { words: 0, days: 0, notes: 0, focus: 0 }, prev = { words: 0, days: 0, notes: 0, focus: 0 }, best = null, ONE = 86400000;
     var mid = c.w0 + 43200000;
     for (var i = 0; i < 14; i++) {
       var ts = i < 7 ? mid + i * ONE : mid - (i - 6) * ONE, v = settings.act[dayKey(ts)];
@@ -420,7 +420,7 @@
       return '<g stroke-linejoin="round"><path d="' + tr + '" fill="' + rim + '" stroke="' + rim + '" stroke-width="1.1"/><path d="' + FRD + '" fill="' + rim + '" stroke="' + rim + '" stroke-width="1.1"' + tf + '/><path d="' + tr + '" fill="' + col + '"/><path d="' + FRD + '" fill="' + col + '"' + tf + '/></g>';
     }
     function fr3(a, L, dp, lf, M, wd, tip) {
-      var r = a * Math.PI / 180, dx = Math.sin(r), dy = -Math.cos(r), d = "", uu = Math.max(Math.cos(r), 0);
+      var r = a * Math.PI / 180, dx = Math.sin(r), d = "", uu = Math.max(Math.cos(r), 0);
       function B(t) { var ex = dx * L, ey = L * (.42 - .6 * uu) + dp * L * .3, cx = dx * L * .5, cy = -L * (.22 + .75 * uu); return [2 * (1 - t) * t * cx + t * t * ex, 2 * (1 - t) * t * cy + t * t * ey]; }
       function T(t) { var p = B(t), q = B(Math.min(1, t + .04)), x = q[0] - p[0], y = q[1] - p[1], m = Math.hypot(x, y) || 1; return [x / m, y / m]; }
       var up = [], dn = [];
@@ -434,7 +434,7 @@
     }
     function palmZ(bx, by, cx, cy, sc, col, rim, cfg) {
       var F = cfg.f.map(function (q) { return fr3(q[0], q[1], q[2], cfg.lf, cfg.M, cfg.wd, cfg.tip); }).join("");
-      var H = by - cy, pts = [], L1 = [], R1 = [], rings = "";
+      var H = by - cy, L1 = [], R1 = [], rings = "";
       function C(t) { var m = 1 - t; return [m * m * m * bx + 3 * m * m * t * (bx - 3.2) + 3 * m * t * t * (cx + 2.6) + t * t * t * cx, m * m * m * by + 3 * m * m * t * (by - H * .35) + 3 * m * t * t * (cy + H * .35) + t * t * t * cy]; }
       for (var i = 0; i <= 14; i++) { var t = i / 14, p = C(t), q = C(Math.min(1, t + .03)), x = q[0] - p[0], y = q[1] - p[1], m = Math.hypot(x, y) || 1, w = (2.5 * (1 - t) + 1.0 * t) * sc * .62; L1.push((p[0] - y / m * w).toFixed(2) + " " + (p[1] + x / m * w).toFixed(2)); R1.unshift((p[0] + y / m * w).toFixed(2) + " " + (p[1] - x / m * w).toFixed(2)); if (i > 0 && i < 14) rings += "M" + (p[0] - y / m * w).toFixed(2) + " " + (p[1] + x / m * w).toFixed(2) + "L" + (p[0] + y / m * w).toFixed(2) + " " + (p[1] - x / m * w).toFixed(2); }
       var tr = "M" + L1.join("L") + "L" + R1.join("L") + "Z", tf = ' transform="translate(' + cx + " " + (cy + .6) + ") scale(" + sc + ')"';
@@ -442,7 +442,6 @@
         + '<circle cx="' + (cx - 1.2) + '" cy="' + (cy + 1.4) + '" r="1.25" fill="#6a3418" stroke="' + rim + '" stroke-width=".35"/><circle cx="' + (cx + 1.3) + '" cy="' + (cy + 1.6) + '" r="1.25" fill="#7a4020" stroke="' + rim + '" stroke-width=".35"/></g>';
     }
     var PC = [{ f: [[-102, 16.5, .3], [-72, 17.4, .25], [-42, 15.6, .2], [-14, 12.5, .1], [14, 12.5, .1], [42, 15.6, .2], [72, 17.4, .25], [102, 16.5, .3], [-132, 10, .6], [132, 10, .6]], lf: 4.2, M: 12, wd: 1.0, tip: .6 }];
-    function spk(x, y, s, c) { return '<path d="M' + x + " " + (y - s) + "L" + (x + s * .28) + " " + (y - s * .28) + "L" + (x + s) + " " + y + "L" + (x + s * .28) + " " + (y + s * .28) + "L" + x + " " + (y + s) + "L" + (x - s * .28) + " " + (y + s * .28) + "L" + (x - s) + " " + y + "L" + (x - s * .28) + " " + (y - s * .28) + 'Z" fill="' + c + '"/>'; }
     function gr(id, a, x2, y2) { var s = '<linearGradient id="' + u + id + '" x1="0" y1="0" x2="' + (x2 || 0) + '" y2="' + (y2 == null ? 1 : y2) + '">'; a.forEach(function (c, k) { s += '<stop offset="' + c[0] + '" stop-color="' + c[1] + '"/>'; }); return s + "</linearGradient>"; }
     var o = '<svg class="pin" width="' + px + '" height="' + px + '" viewBox="-2 -2 52 52" aria-hidden="true"><defs>'
       + gr("t", [[0, "#5a4af0"], [.4, "#d84ad0"], [.75, "#ff7a6a"], [1, "#ffb04a"]]) + gr("b", [[0, "#5ff0ff"], [1, "#ff4fd0"]], 1, 0) + gr("q", [[0, "#c690ff"], [.5, "#8a40f0"], [1, "#4a14b0"]]) + gr("v", [[0, "#6a2ad8"], [.5, "#ff4fa3"], [.85, "#ff9a4a"], [1, "#ffd25a"]]) + gr("s", [[0, "#ffb04a"], [.5, "#ff4f9a"], [1, "#9a2ad8"]]) + gr("p", [[0, "#ffd0ec"], [.5, "#ff5fb0"], [1, "#d4207e"]]) + gr("g", [[0, "#fff6c0"], [.5, "#ffc857"], [1, "#b8742a"]]) + gr("m", [[0, "#d8f0c8"], [1, "#5a9a62"]]) + gr("c", [[0, "#ff8ad0"], [1, "#7a2ad8"]]) + gr("bg", [[0, "#7ad88a"], [.55, "#3a9a52"], [1, "#1f5a34"]], 1, 1) + gr("z", [[0, "#a0f0ff"], [.5, "#ff7ac8"], [1, "#7a2ad8"]], 1, 1) + gr("e", [[0, "#f4f4ff"], [.5, "#a0a0c8"], [1, "#50507a"]]) + gr("f", [[0, "#5a5a86"], [1, "#22223e"]]);
@@ -527,11 +526,6 @@
         + palm(11, 40, 21, 3, 1, D)
         + '<path d="M2 41.4Q12 38.4 24 40.4Q36 38.4 46 41.4V48H2Z" fill="' + D + '"/><path d="M4 41.6Q13 39 24 40.8Q35 39 44 41.6" stroke="#ffd0e6" stroke-opacity=".7" stroke-width=".6" fill="none"/>';
     } else if (I === 1) {
-      function tree(x, w, h, col, mo) {
-        var t = '<path d="M' + (x - w * 1.5) + ' 36Q' + (x - w * .4) + " " + (36 - h * .3) + " " + (x - w * .5) + " " + (36 - h) + "L" + (x + w * .5) + " " + (36 - h) + "Q" + (x + w * .4) + " " + (36 - h * .3) + " " + (x + w * 1.5) + ' 36Z" fill="' + col + '"/><ellipse cx="' + x + '" cy="' + (36 - h) + '" rx="' + (w * 3.6) + '" ry="' + (w * 1.3) + '" fill="' + col + '"/><path d="';
-        for (var k = -3; k <= 3; k++) { var mx = x + k * w * .95, ln = (4 + ((k + 3) * 7 % 5)) * (h / 24); t += "M" + mx.toFixed(1) + " " + (36 - h + 1) + "Q" + (mx + (k % 2 ? 1 : -1)).toFixed(1) + " " + (36 - h + ln * .6).toFixed(1) + " " + (mx + (k % 2 ? .6 : -.6)).toFixed(1) + " " + (36 - h + ln).toFixed(1); }
-        return t + '" stroke="' + mo + '" stroke-width=".7" fill="none" stroke-linecap="round"/>';
-      }
       o += '<defs><linearGradient id="' + u + 'q" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4f27a"/><stop offset=".5" stop-color="#5aa83a"/><stop offset="1" stop-color="#1a4a1e"/></linearGradient><linearGradient id="' + u + 'm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d83a9a"/><stop offset=".5" stop-color="#4a1a9a"/><stop offset="1" stop-color="#160a40"/></linearGradient></defs>'
         + '<circle cx="24" cy="27" r="17" fill="#ff9a3d" fill-opacity=".25"/><circle cx="24" cy="27" r="12.6" fill="url(#' + u + 'd)"/><rect x="9" y="24" width="30" height=".6" fill="#c02a98"/><rect x="9" y="26.2" width="30" height=".9" fill="#c02a98"/><rect x="9" y="28.6" width="30" height="1.3" fill="#c02a98"/>'
         + '<rect x="3" y="26" width="3.4" height="9" fill="#1a0838"/><rect x="7" y="23" width="3.6" height="12" fill="#1a0838"/><rect x="38" y="24.6" width="3.6" height="10.4" fill="#1a0838"/><rect x="42" y="27" width="3.4" height="8" fill="#1a0838"/>'
@@ -1089,7 +1083,6 @@
     box.appendChild(oc); box.appendChild(mk("p", "mx-note", "Próximamente: portadas del evento."));
   }
   var mxTab = "home", mxMisTab = "d", mxFrSel = "", mxPkGen = 0;
-  function mxFrRefresh() { mxRender(); try { renderMenu(); } catch (e) { /* menú aún no creado */ } try { renderProfile(); } catch (e2) { /* perfil cerrado */ } }
   function mk(tag, cls, txt) { var e = el(tag, cls); if (txt != null) e.textContent = txt; return e; }
   function fmtMx(n) { return Number(n).toLocaleString("es"); }
   // La estrella de las recompensas se muestra como una moneda dorada (solo dentro de MAX, subida de nivel y avisos).
