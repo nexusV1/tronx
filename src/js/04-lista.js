@@ -314,6 +314,7 @@
       (n.trashedAt || 0) + "|" + when(n.trashedAt || n.updatedAt) + "|" + n.folder + "|" + (n.remind ? n.remind.at + n.remind.rep + n.remind.seen + n.remind.snz + (n.remind.wd || []).join("") : "") + "|" + n.rems.map(function (r) { return r.at + r.rep + r.seen; }).join(",") + "|" + (n.lock ? n.lock.m : "") + "|" + n.images.length + "|" + (kidCount[n.id] || 0) + "|" + query.trim().toLowerCase() + "|" + (selMode ? (sel.has(n.id) ? 2 : 1) : 0);
   }
   function renderList() {
+    syncChipRow();
     var listEl = $("list"), rows = visibleNotes();
     renderSaved();
     kidCount = {};
@@ -359,6 +360,10 @@
     $("emptyTrash").hidden = !(tab === "trash" && total > 0);
     renderBkBar();
   }
+  /* mientras buscás texto, la fila de carpetas y etiquetas cede su lugar a las opciones de búsqueda */
+  function syncChipRow() {
+    var r = $("chiprow"); if (r) r.classList.toggle("srch", !!query.trim() && !tagFilter && folderFilter === null);
+  }
   function clearFilters() {
     query = ""; $("q").value = ""; tagFilter = null; folderFilter = null; kindFilter = "all"; whenFilter = "all"; allScope = false;
     $("kind").value = "all"; $("when").value = "all"; renderAll();
@@ -400,7 +405,7 @@
       c.addEventListener("click", function () { tagFilter = tagFilter === t ? null : t; renderChips(); renderList(); });
       box.appendChild(c);
     });
-    var gear = el("button", "chip"); gear.type = "button"; gear.appendChild(cIco("gear")); gear.classList.add("gearchip"); gear.setAttribute("aria-label", "Gestionar etiquetas y carpetas"); gear.addEventListener("click", openOrg); box.appendChild(gear);
+    var gear = el("button", "chip"); gear.type = "button"; gear.appendChild(cIco("draw")); gear.classList.add("gearchip"); gear.setAttribute("aria-label", "Gestionar etiquetas y carpetas"); gear.addEventListener("click", openOrg); box.appendChild(gear);
     var dl = $("taglist"); dl.textContent = "";
     tags.forEach(function (t) { var o = el("option"); o.value = t; dl.appendChild(o); });
   }
@@ -429,12 +434,12 @@
       var c = el("button", "chip"); c.type = "button"; c.appendChild(document.createTextNode(label));
       var cnt = val === null ? 0 : val === "" ? fNone : fN[val] || 0; if (cnt) chipCount(c, cnt);
       c.setAttribute("aria-pressed", folderFilter === val ? "true" : "false");
-      c.addEventListener("click", function () { folderFilter = (folderFilter === val && val !== null) ? null : val; renderFolders(); renderList(); });
+      c.addEventListener("click", function () { folderFilter = (folderFilter === val && val !== null) ? null : val; if (val === null) tagFilter = null; renderFolders(); renderChips(); renderList(); });
       box.appendChild(c);
     }
     chip("Todas", null); chip("Sin carpeta", "");
     fs.forEach(function (f) { chip(f, f); });
-    if (!allTags().length) { var g2 = el("button", "chip"); g2.type = "button"; g2.appendChild(cIco("gear")); g2.classList.add("gearchip"); g2.setAttribute("aria-label", "Gestionar etiquetas y carpetas"); g2.addEventListener("click", openOrg); box.appendChild(g2); }
+    if (!allTags().length) { var g2 = el("button", "chip"); g2.type = "button"; g2.appendChild(cIco("draw")); g2.classList.add("gearchip"); g2.setAttribute("aria-label", "Gestionar etiquetas y carpetas"); g2.addEventListener("click", openOrg); box.appendChild(g2); }
   }
   /* selección múltiple */
   function bulkUI() {

@@ -55,9 +55,11 @@
         <button class="tab" role="tab" data-tab="trash" type="button" aria-selected="false" aria-label="Papelera" title="Papelera"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg><span class="tl">Papelera</span><span class="n" id="nTrash"></span></button>
       </nav>
     </div>
-    <div class="chips folders" id="folders" aria-label="Carpetas" hidden></div>
-    <div class="chips" id="chips" aria-label="Filtrar por etiqueta" hidden></div>
-    <div class="chips" id="savedRow" aria-label="Búsquedas guardadas" hidden></div>
+    <div class="chiprow" id="chiprow">
+      <div class="chips folders" id="folders" aria-label="Carpetas" hidden></div>
+      <div class="chips" id="chips" aria-label="Filtrar por etiqueta" hidden></div>
+      <div class="chips" id="savedRow" aria-label="Búsquedas guardadas" hidden></div>
+    </div>
     <div class="opts">
       <select id="sort" aria-label="Ordenar notas">
         <option value="updated">Más recientes</option>
