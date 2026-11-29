@@ -244,12 +244,40 @@
     bodyEl.scrollTop = Math.max(0, y - bodyEl.clientHeight / 2);
   }
   ["input", "keyup", "click"].forEach(function (ev) { bodyEl.addEventListener(ev, function () { if (!focusOn) return; if (focusCfg().dim && typeof hlSchedule === "function") hlSchedule(); if (focusCfg().mid) requestAnimationFrame(focusCenter); }); });
+  /* la cápsula de enfoque se puede arrastrar; recuerda dónde la dejaste */
+  function fpPlace() {
+    var p = $("focusPill"), pos = focusCfg().pos;
+    if (!pos) { p.style.left = p.style.top = p.style.bottom = p.style.transform = ""; return; }
+    var w = p.offsetWidth, h = p.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+    p.style.left = Math.max(6, Math.min(vw - w - 6, pos.x * vw - w / 2)) + "px";
+    p.style.top = Math.max(6, Math.min(vh - h - 6, pos.y * vh - h / 2)) + "px";
+    p.style.bottom = "auto"; p.style.transform = "none";
+  }
+  (function () {
+    var p = $("focusPill"), drag = null;
+    p.addEventListener("pointerdown", function (e) {
+      if (e.target.closest("button")) return;
+      var r = p.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, h: r.height, moved: false, id: e.pointerId };
+      try { p.setPointerCapture(e.pointerId); } catch { /* sin captura */ }
+    });
+    p.addEventListener("pointermove", function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var vw = window.innerWidth, vh = window.innerHeight, x = Math.max(6, Math.min(vw - drag.w - 6, e.clientX - drag.dx)), y = Math.max(6, Math.min(vh - drag.h - 6, e.clientY - drag.dy));
+      drag.moved = true; p.classList.add("drag");
+      p.style.left = x + "px"; p.style.top = y + "px"; p.style.bottom = "auto"; p.style.transform = "none";
+      focusCfg().pos = { x: (x + drag.w / 2) / vw, y: (y + drag.h / 2) / vh };
+    });
+    function up() { if (!drag) return; if (drag.moved) saveSettings(); drag = null; p.classList.remove("drag"); }
+    p.addEventListener("pointerup", up); p.addEventListener("pointercancel", up);
+    p.addEventListener("dblclick", function (e) { if (e.target.closest("button")) return; focusCfg().pos = null; saveSettings(); fpPlace(); });
+    window.addEventListener("resize", function () { if (focusOn) fpPlace(); });
+  })();
   function focusStart() {
     if (focusOn || !cur() || cur().trashedAt) return;
     var c = focusCfg(); focusGoalT = c.t; focusGoalW = c.w; focusHit = false; focusPaused = false;
     focusOn = true; focusAcc = 0; focusT0 = Date.now(); focusW0 = bodyWords();
     document.body.classList.add("focus"); $("focusPill").hidden = false; $("focusPill").classList.remove("hit"); $("focusBtn").setAttribute("aria-pressed", "true");
-    $("fpPause").textContent = "Pausa"; focusApplyLook();
+    $("fpPause").textContent = "Pausa"; focusApplyLook(); fpPlace();
     focusPaint(); focusTick = setInterval(focusPaint, 1000); pushLayer("focus");
   }
   function focusEnd() {

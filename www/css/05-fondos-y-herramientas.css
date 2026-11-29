@@ -318,3 +318,6 @@ body.focus-dim .bodyhl-in .ln { opacity: .38; transition: opacity .15s; }
 body.focus-dim .bodyhl-in .ln.cur { opacity: 1; }
 .fpill span { white-space: nowrap; }
 .fpill .btn { white-space: nowrap; }
+.fpill { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.fpill.drag { cursor: grabbing; transition: none; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+.fpill .fpgrip { color: var(--muted); font-style: normal; font-size: 16px; margin-left: -6px; opacity: .8; }
