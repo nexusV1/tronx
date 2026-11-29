@@ -161,32 +161,11 @@
         <span class="fsep" aria-hidden="true"></span>
         <button class="btn ic" type="button" data-ins="bold" aria-label="Negrita"><b>B</b></button>
         <button class="btn ic" type="button" data-ins="italic" aria-label="Cursiva"><i>I</i></button>
-        <button class="btn" type="button" data-ins="hl" aria-pressed="false">🖍 Resaltar</button>
-        <button class="btn" type="button" data-ins="find" aria-pressed="false">🔎 Buscar</button>
+        <button class="btn ic" type="button" data-ins="head" aria-label="Título">H</button>
+        <button class="btn ic" type="button" data-ins="bullet" aria-label="Viñeta">•</button>
+        <button class="btn ic" type="button" data-ins="check" aria-label="Casilla">☐</button>
         <span class="fsep" aria-hidden="true"></span>
-        <button class="btn" type="button" data-ins="head">Título</button>
-        <button class="btn" type="button" data-ins="quote">❝ Cita</button>
-        <button class="btn" type="button" data-ins="bullet">• Viñeta</button>
-        <button class="btn" type="button" data-ins="num">1. Lista</button>
-        <button class="btn" type="button" data-ins="check">☐ Casilla</button>
-        <span class="fsep" aria-hidden="true"></span>
-        <button class="btn" type="button" data-ins="image">🖼 Imagen</button>
-        <button class="btn" type="button" data-ins="photo">📷 Foto</button>
-        <button class="btn" type="button" data-ins="draw">✏️ Dibujo</button>
-        <button class="btn" type="button" data-ins="dictate" id="dictBtn" hidden>🎤 Dictar</button>
-        <button class="btn" type="button" data-ins="sticker">⭐ Sticker</button>
-        <span class="fsep" aria-hidden="true"></span>
-        <button class="btn" type="button" data-ins="link">[[ ]] Enlace</button>
-        <button class="btn" type="button" data-ins="code">&lt;/&gt; Código</button>
-        <button class="btn" type="button" data-ins="strike"><s>Tachado</s></button>
-        <span class="fsep" aria-hidden="true"></span>
-        <button class="btn" type="button" data-ins="table">▦ Tabla</button>
-        <button class="btn" type="button" data-ins="tblrow">▦ + Fila</button>
-        <button class="btn" type="button" data-ins="tblcol">▦ + Columna</button>
-        <span class="fsep" aria-hidden="true"></span>
-        <button class="btn" type="button" data-ins="date">Fecha</button>
-        <button class="btn" type="button" data-ins="time">Hora</button>
-        <span class="fsep" aria-hidden="true"></span>
+        <button class="btn ic more" type="button" id="fmtMoreBtn" aria-label="Más herramientas" title="Más herramientas">＋</button>
         <button class="btn" type="button" data-ins="read" aria-pressed="false">Leer</button>
       </div>
     </div>
@@ -527,6 +506,37 @@
   </section>
 </div>
 <div class="fpill" id="focusPill" hidden role="status" title="Arrastralo para moverlo; doble toque para devolverlo a su lugar"><i class="fpgrip" aria-hidden="true">⠿</i><span id="fpTime">0:00</span><span id="fpWords"></span><button class="btn small" id="fpPause" type="button">Pausa</button><button class="btn small primary" id="fpExit" type="button">Terminar</button><i class="fpbar" aria-hidden="true"><b id="fpBar"></b></i></div>
+<div class="overlay" id="fmtMore" hidden>
+  <section class="panel" role="dialog" aria-modal="true" aria-label="Más herramientas">
+    <div class="sheethead"><strong>Herramientas</strong><button class="btn small" id="fmtMoreClose" type="button">Cerrar</button></div>
+    <div class="flabel">Insertar</div>
+    <div class="tgrid">
+      <button class="tile" type="button" data-ins="image"><span class="ti">🖼</span><span class="tl">Imagen</span></button>
+      <button class="tile" type="button" data-ins="photo"><span class="ti">📷</span><span class="tl">Foto</span></button>
+      <button class="tile" type="button" data-ins="draw"><span class="ti">✏️</span><span class="tl">Dibujo</span></button>
+      <button class="tile" type="button" data-ins="dictate" id="dictBtn" hidden><span class="ti">🎤</span><span class="tl">Dictar</span></button>
+      <button class="tile" type="button" data-ins="sticker"><span class="ti">⭐</span><span class="tl">Sticker</span></button>
+      <button class="tile" type="button" data-ins="table"><span class="ti">▦</span><span class="tl">Tabla</span></button>
+    </div>
+    <div class="flabel">Texto</div>
+    <div class="tgrid">
+      <button class="tile" type="button" data-ins="hl" aria-pressed="false"><span class="ti">🖍</span><span class="tl">Resaltar</span></button>
+      <button class="tile" type="button" data-ins="strike"><span class="ti"><s>S</s></span><span class="tl">Tachado</span></button>
+      <button class="tile" type="button" data-ins="quote"><span class="ti">❝</span><span class="tl">Cita</span></button>
+      <button class="tile" type="button" data-ins="num"><span class="ti">1.</span><span class="tl">Lista</span></button>
+      <button class="tile" type="button" data-ins="code"><span class="ti">&lt;/&gt;</span><span class="tl">Código</span></button>
+      <button class="tile" type="button" data-ins="link"><span class="ti">[[ ]]</span><span class="tl">Enlace</span></button>
+    </div>
+    <div class="flabel">Tabla y más</div>
+    <div class="tgrid">
+      <button class="tile" type="button" data-ins="tblrow"><span class="ti">▦</span><span class="tl">+ Fila</span></button>
+      <button class="tile" type="button" data-ins="tblcol"><span class="ti">▦</span><span class="tl">+ Columna</span></button>
+      <button class="tile" type="button" data-ins="date"><span class="ti">📅</span><span class="tl">Fecha</span></button>
+      <button class="tile" type="button" data-ins="time"><span class="ti">🕒</span><span class="tl">Hora</span></button>
+      <button class="tile" type="button" data-ins="find" aria-pressed="false"><span class="ti">🔎</span><span class="tl">Buscar</span></button>
+    </div>
+  </section>
+</div>
 <div class="overlay" id="focusCfg" hidden>
   <section class="panel" role="dialog" aria-modal="true" aria-label="Sesión de enfoque">
     <div class="sheethead"><strong>Sesión de enfoque</strong><button class="btn small" id="fcClose" type="button">Cerrar</button></div>

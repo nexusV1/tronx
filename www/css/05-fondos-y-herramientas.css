@@ -321,3 +321,20 @@ body.focus-dim .bodyhl-in .ln.cur { opacity: 1; }
 .fpill { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .fpill.drag { cursor: grabbing; transition: none; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
 .fpill .fpgrip { color: var(--muted); font-style: normal; font-size: 16px; margin-left: -6px; opacity: .8; }
+
+/* barra de formato compacta + hoja de herramientas */
+.fmt { gap: 4px; }
+.fmt .btn.ic { min-width: 34px; padding-inline: 6px; }
+.fmt .btn.more { font-weight: 600; }
+.tgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 12px; }
+.tile { display: grid; justify-items: center; gap: 4px; padding: 12px 4px 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--raised); color: var(--ink); font: inherit; cursor: pointer; }
+.tile[hidden] { display: none; }
+.tile .ti { font-size: 22px; line-height: 1.1; min-height: 26px; display: grid; place-items: center; }
+.tile .tl { font-size: 12px; color: var(--muted); }
+.tile:active { transform: scale(.96); }
+.tile[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--raised)); }
+.fmt.reading .more { display: none; }
+.fmt { gap: 3px; }
+.fmt .btn.ic { min-width: 32px; padding-inline: 4px; }
+.fmt .btn.more { font-size: 18px; }
+.fmt .fsep { margin-inline: 1px; }

@@ -40,8 +40,17 @@
   window.addEventListener("tronxshare", processShared);
   setTimeout(function () { processShared(); dictRefresh(); }, 900);
   $("fmt").addEventListener("mousedown", function (e) { e.preventDefault(); });
-  $("fmt").addEventListener("click", function (e) {
-    var b = e.target.closest("button"), n = cur();
+  registerLayer("fmtMore", function () { $("fmtMore").hidden = true; });
+  $("fmtMoreBtn").addEventListener("click", function () { if (readMode) return; $("fmtMore").hidden = false; pushLayer("fmtMore"); });
+  $("fmtMoreClose").addEventListener("click", function () { closeLayer("fmtMore"); });
+  $("fmtMore").addEventListener("click", function (e) {
+    var b = e.target.closest(".tile"); if (e.target === $("fmtMore")) { closeLayer("fmtMore"); return; }
+    if (!b) return;
+    closeLayer("fmtMore"); setTimeout(function () { fmtAct(b); }, 260);
+  });
+  $("fmt").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b && b.id !== "fmtMoreBtn") fmtAct(b); });
+  function fmtAct(b) {
+    var n = cur();
     if (!b || !n || n.trashedAt || n.type !== "text") return;
     var now = new Date(), k = b.dataset.ins;
     if (k === "read") { setReading(!readMode); return; }
@@ -75,7 +84,7 @@
     else if (k === "time") insertAtCaret(tf.format(now));
     else return;
     fireInput(); histNow();
-  });
+  }
 
   // La barra de formato avisa si hay más herramientas a los lados y marca el formato de la línea donde estás.
   (function () {
