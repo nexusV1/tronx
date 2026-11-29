@@ -338,3 +338,9 @@ body.focus-dim .bodyhl-in .ln.cur { opacity: 1; }
 .fmt .btn.ic { min-width: 32px; padding-inline: 4px; }
 .fmt .btn.more { font-size: 18px; }
 .fmt .fsep { margin-inline: 1px; }
+
+/* iconos vectoriales de la barra de herramientas */
+.ico { width: 20px; height: 20px; display: block; flex: none; }
+.tile .ti .ico { width: 26px; height: 26px; color: var(--accent); }
+.fmt .btn.ic .ico { width: 18px; height: 18px; margin: 0 auto; }
+.fmt .btn.more .ico { width: 20px; height: 20px; }
