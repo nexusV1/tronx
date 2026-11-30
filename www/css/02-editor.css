@@ -113,3 +113,9 @@
 .bodyhl .hk { color: var(--accent, #a99bff); }
 .bodyhl .hk.on { opacity: 0.6; }
 .bodyhl .hq { color: var(--muted); }
+
+.outlist { display: grid; gap: 6px; max-height: 56vh; overflow-y: auto; margin-bottom: 8px; }
+.olrow { text-align: left; border: 1px solid var(--line); background: var(--raised); color: var(--ink); border-radius: 12px; padding: 11px 14px; font: inherit; font-size: 15px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.olrow.lv1 { font-weight: 700; }
+.olrow.lv2 { margin-left: 14px; }
+.olrow.lv3 { margin-left: 28px; opacity: .85; font-size: 14px; }

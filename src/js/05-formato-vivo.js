@@ -45,3 +45,40 @@
   bodyEl.addEventListener("scroll", hlPos, { passive: true });
   window.addEventListener("resize", hlSchedule);
   if (window.ResizeObserver) new ResizeObserver(hlSchedule).observe(bodyEl);
+
+  /* ---------- índice de títulos: saltar a una sección de una nota larga ---------- */
+  function outlineItems() {
+    var out = [], inCode = false, pos = 0;
+    bodyEl.value.split("\n").forEach(function (ln) {
+      var m;
+      if (/^\s*```/.test(ln)) inCode = !inCode;
+      else if (!inCode && (m = /^(#{1,6}) +(.+?)\s*#*\s*$/.exec(ln))) out.push({ lv: m[1].length, t: m[2].replace(/[*_~`=]/g, ""), at: pos });
+      pos += ln.length + 1;
+    });
+    return out;
+  }
+  function jumpTo(pos) {
+    bodyEl.focus({ preventScroll: true }); bodyEl.setSelectionRange(pos, pos);
+    var cs = getComputedStyle(bodyEl), mi = el("div");
+    mi.style.cssText = "position:absolute;visibility:hidden;top:0;left:-9999px;white-space:pre-wrap;overflow-wrap:break-word;box-sizing:border-box;width:" + bodyEl.clientWidth + "px;font:" + cs.font + ";line-height:" + cs.lineHeight + ";padding:" + cs.padding;
+    mi.textContent = bodyEl.value.slice(0, pos); var mk = el("span"); mk.textContent = "\u200b"; mi.appendChild(mk); document.body.appendChild(mi);
+    var y = mk.offsetTop; mi.remove();
+    var sp = bodyEl.parentNode; while (sp && sp !== document.body && sp.scrollHeight <= sp.clientHeight + 2) sp = sp.parentNode;
+    if (bodyEl.scrollHeight > bodyEl.clientHeight + 4) bodyEl.scrollTop = Math.max(0, y - 40);
+    else if (sp && sp !== document.body) sp.scrollTop = Math.max(0, bodyEl.getBoundingClientRect().top - sp.getBoundingClientRect().top + sp.scrollTop + y - 80);
+    hlSchedule();
+  }
+  function openOutline() {
+    var box = $("outList"), it = outlineItems(); box.textContent = "";
+    if (!it.length) { var p = el("p", "hint"); p.textContent = "Todavía no hay títulos. Empezá una línea con # para crear uno."; box.appendChild(p); }
+    var base = it.length ? Math.min.apply(null, it.map(function (x) { return x.lv; })) : 1;
+    it.forEach(function (x) {
+      var b = el("button", "olrow lv" + Math.min(3, x.lv - base + 1)); b.type = "button"; b.textContent = x.t;
+      b.addEventListener("click", function () { closeLayer("outline"); setTimeout(function () { jumpTo(x.at); }, 260); });
+      box.appendChild(b);
+    });
+    $("outline").hidden = false; pushLayer("outline");
+  }
+  registerLayer("outline", function () { $("outline").hidden = true; });
+  $("outlineClose").addEventListener("click", function () { closeLayer("outline"); });
+  $("outline").addEventListener("click", function (e) { if (e.target === $("outline")) closeLayer("outline"); });

@@ -60,6 +60,7 @@
     if (k === "draw") { openDraw(); return; }
     if (k === "dictate") { dictate(); return; }
     if (k === "sticker") { openStkMgr("note"); return; }
+    if (k === "outline") { openOutline(); return; }
     if (k === "find") { findOpen($("findBar").hidden); return; }
     if (k === "hl") { var hr = $("hlRow"); if (hr.hidden) findOpen(false); hr.hidden = !hr.hidden; b.setAttribute("aria-pressed", hr.hidden ? "false" : "true"); fitBody(); return; }
     if (k === "undo") { bodyEl.focus(); histGo(-1); return; }

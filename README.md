@@ -147,6 +147,8 @@ El número tiene la forma `X.Y.Z` y el último número (`Z`) cuenta cuántas cos
 
 ## Cambios
 
+**1.78.3**: Índice en las notas largas: salta a cualquier título de la nota desde Herramientas.
+
 **1.78.2**: Carpetas y etiquetas más claras: un botón abre una hoja con carpetas, etiquetas y búsquedas guardadas con contadores; arriba solo se ve el filtro activo; botón «Quitar filtros» e iconos nuevos.
 
 **1.77.7**: Lista de notas más visual: miniaturas de imágenes en las tarjetas e iconos nuevos.
