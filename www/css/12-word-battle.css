@@ -25,7 +25,8 @@
 @keyframes wbFloat { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-9px) rotate(2deg); } }
 .wb-title { margin: 0; font: 800 40px/1.02 var(--font-display); letter-spacing: -0.02em; }
 .wb-title em { font-style: normal; background: linear-gradient(120deg, #d8c8ff, #a78bfa 55%, #7c3aed); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.wb-sub { margin: 10px 0 20px; max-width: 30ch; color: var(--wb-mute); font-size: 15px; line-height: 1.45; }
+.wb-betatag { margin-top: 10px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: #fff; background: linear-gradient(135deg, var(--wb-acc), var(--wb-acc2)); border-radius: 999px; padding: 5px 13px; box-shadow: 0 6px 16px -6px rgba(124, 58, 237, 0.9); }
+.wb-sub { margin: 12px 0 20px; max-width: 30ch; color: var(--wb-mute); font-size: 15px; line-height: 1.45; }
 .wb-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; width: 100%; max-width: 340px; border-radius: 16px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--wb-line); }
 .wb-seg button { border: 0; border-radius: 12px; padding: 11px 6px; background: transparent; color: var(--wb-mute); font-weight: 600; font-size: 14px; cursor: pointer; transition: background 0.2s, color 0.2s, box-shadow 0.2s; }
 .wb-seg button[aria-pressed="true"] { color: #fff; background: linear-gradient(135deg, var(--wb-acc), var(--wb-acc2)); box-shadow: 0 6px 18px -6px rgba(124, 58, 237, 0.9); }
