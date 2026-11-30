@@ -3,7 +3,7 @@
    * Gana la más larga; si empatan, gana quien la completó primero.
    * El diccionario (js/wb-dict.js) se carga solo la primera vez que se abre el juego. */
   var WB_DUR = 60000, WB_N = 10, WB_LS = "tronx.wb.level";
-  var wbD = null, wbLoading = false, wbG = null, wbLevel = "normal", wbWins = { me: 0, ai: 0 }, wbTick = 0, wbTimers = [], wbOpenNow = false;
+  var wbD = null, wbLoading = false, wbFailed = false, wbG = null, wbLevel = "normal", wbWins = { me: 0, ai: 0 }, wbTick = 0, wbTimers = [], wbOpenNow = false;
   try { var wbSaved = localStorage.getItem(WB_LS); if (wbSaved === "easy" || wbSaved === "normal" || wbSaved === "hard") wbLevel = wbSaved; } catch (e) { /* sin almacenamiento */ }
 
   /* ----- diccionario ----- */
@@ -11,9 +11,9 @@
   function wbLoad(cb) {
     if (wbD) { cb(true); return; }
     if (wbLoading) return;
-    wbLoading = true;
+    wbLoading = true; wbFailed = false;
     function build() {
-      var D = window.__WB_DICT; if (!D) { wbLoading = false; cb(false); return; }
+      var D = window.__WB_DICT; if (!D) { wbLoading = false; wbFailed = true; cb(false); return; }
       var words = D.all.split(" "), n = words.length, masks = new Int32Array(n), tier = new Uint8Array(n);
       var easy = new Set(D.easy.split(" ")), mid = new Set(D.mid.split(" ")), i = 0;
       window.__WB_DICT = null;
@@ -31,7 +31,7 @@
     if (window.__WB_DICT) { setTimeout(build, 30); return; }
     var sc = document.createElement("script"); sc.src = "js/wb-dict.js";
     sc.onload = function () { setTimeout(build, 30); };
-    sc.onerror = function () { wbLoading = false; cb(false); };
+    sc.onerror = function () { wbLoading = false; wbFailed = true; cb(false); };
     document.head.appendChild(sc);
   }
   /* búsqueda binaria en la lista ordenada */
@@ -121,8 +121,7 @@
   }
   function wbStartUI() {
     var ready = !!wbD, b = $("wbPlay");
-    b.disabled = !ready; $("wbPlayTx").textContent = ready ? "Jugar" : wbLoading ? "Cargando diccionario…" : "Reintentar la carga";
-    if (!ready && !wbLoading) b.disabled = false;
+    b.disabled = !ready && !wbFailed; $("wbPlayTx").textContent = ready ? "Jugar" : wbFailed ? "No se pudo cargar · Reintentar" : "Cargando diccionario…";
     var s = $("wbScore0"); s.hidden = !(wbWins.me || wbWins.ai);
     s.textContent = "Marcador de esta sesión · Tú " + wbWins.me + " – " + wbWins.ai + " IA";
     wbLevelUI();
@@ -323,7 +322,7 @@
   });
   $("wbPlay").addEventListener("click", function () {
     if (wbD) { wbRound(); return; }
-    wbStartUI(); wbLoad(function () { if (wbOpenNow) { wbStartUI(); } }); wbStartUI();
+    wbLoad(function () { if (wbOpenNow) wbStartUI(); }); wbStartUI();
   });
   $("wbAgain").addEventListener("click", wbRound);
   $("wbOk").addEventListener("click", wbConfirm);
