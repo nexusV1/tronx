@@ -147,6 +147,8 @@ El número tiene la forma `X.Y.Z` y el último número (`Z`) cuenta cuántas cos
 
 ## Cambios
 
+**1.78.8**: Word Battle con sonido y festejo: sonidos sintetizados con botón para silenciar, destellos al ganar y palabras alternativas al final de la ronda.
+
 **1.78.7**: Word Battle carga mejor: el botón espera al diccionario y, si falla, permite reintentar.
 
 **1.78.6**: Word Battle más equilibrado: la IA usa palabras comunes y un largo parecido al de una persona en cada nivel.
