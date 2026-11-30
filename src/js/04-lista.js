@@ -313,6 +313,26 @@
       (n.pinned ? 1 : 0) + "|" + n.tags.join(",") + "|" + resolveBg(n, true) + "|" + (n.id === activeId ? 1 : 0) + "|" +
       (n.trashedAt || 0) + "|" + when(n.trashedAt || n.updatedAt) + "|" + n.folder + "|" + (n.remind ? n.remind.at + n.remind.rep + n.remind.seen + n.remind.snz + (n.remind.wd || []).join("") : "") + "|" + n.rems.map(function (r) { return r.at + r.rep + r.seen; }).join(",") + "|" + (n.lock ? n.lock.m : "") + "|" + n.images.length + "|" + (kidCount[n.id] || 0) + "|" + query.trim().toLowerCase() + "|" + (selMode ? (sel.has(n.id) ? 2 : 1) : 0);
   }
+  /* la lista dibuja primero las notas visibles y completa el resto en tandas, para que abrir y buscar sea inmediato */
+  var LIST_FIRST = 36, LIST_STEP = 48, listKey = "", listShown = 0, listRows = [], listFillT = 0;
+  function cardFor(n) {
+    var sig = cardSig(n), c = cards.get(n.id);
+    if (!c || c.n !== n || c.sig !== sig) {
+      if (c) { unwatchIcons(c.li); }
+      var li = makeItem(n); c = { li: li, sig: sig, n: n }; cards.set(n.id, c);
+      var ic = li.querySelector(".ic.sk"); if (ic) watchIcon(ic);
+    }
+    return c.li;
+  }
+  function listFillSoon() {
+    clearTimeout(listFillT);
+    if (listShown >= listRows.length) return;
+    listFillT = setTimeout(function () {
+      var listEl = $("list"), end = Math.min(listRows.length, listShown + LIST_STEP);
+      for (var i = listShown; i < end; i++) listEl.appendChild(cardFor(listRows[i]));
+      listShown = end; listFillSoon();
+    }, 40);
+  }
   function renderList() {
     syncChipRow();
     var listEl = $("list"), rows = visibleNotes();
@@ -321,16 +341,11 @@
     notes.forEach(function (k) { if (k.parent && !k.trashedAt && notes.has(k.parent)) kidCount[k.parent] = (kidCount[k.parent] || 0) + 1; });
     if (listEl.getAttribute("data-view") !== settings.view) listEl.setAttribute("data-view", settings.view);
     if (window.__fltReady) { fltSync(); tryCelebrate(); }
-    var want = [];
-    rows.forEach(function (n) {
-      var sig = cardSig(n), c = cards.get(n.id);
-      if (!c || c.n !== n || c.sig !== sig) {
-        if (c) { unwatchIcons(c.li); }
-        var li = makeItem(n); c = { li: li, sig: sig, n: n }; cards.set(n.id, c);
-        var ic = li.querySelector(".ic.sk"); if (ic) watchIcon(ic);
-      }
-      want.push(c.li);
-    });
+    var want = [], key = tab + "|" + query + "|" + tagFilter + "|" + folderFilter + "|" + kindFilter + "|" + whenFilter + "|" + allScope + "|" + settings.sort;
+    if (key !== listKey) { listKey = key; listShown = LIST_FIRST; }
+    var upto = Math.min(rows.length, Math.max(listShown, LIST_FIRST));
+    listRows = rows; listShown = upto;
+    for (var r = 0; r < upto; r++) want.push(cardFor(rows[r]));
     if (!rows.length) {
       var li0 = listEl.querySelector(".nores");
       if (!li0) { li0 = el("li", "nores"); }
@@ -359,6 +374,7 @@
     $("count").textContent = filtering() ? rows.length + " de " + total + label : total + label;
     $("emptyTrash").hidden = !(tab === "trash" && total > 0);
     renderBkBar();
+    listFillSoon();
   }
   /* mientras buscás texto, la fila de carpetas y etiquetas cede su lugar a las opciones de búsqueda */
   function syncChipRow() {

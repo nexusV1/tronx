@@ -208,3 +208,6 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 3px; paddi
   .side .opts select { min-height: 38px; }
   .side .search { padding-bottom: 2px; }
 }
+/* con muchas notas, el navegador omite las tarjetas fuera de pantalla */
+.list > li:not(.nores) { content-visibility: auto; contain-intrinsic-size: auto 96px; }
+.list[data-view="grid"] > li:not(.nores) { contain-intrinsic-size: auto 150px; }
