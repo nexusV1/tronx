@@ -83,23 +83,18 @@
     for (var i = 0; i < arr.length; i++) if (wbD.tier[arr[i]] <= maxTier) out.push(arr[i]);
     return out;
   }
-  /* la IA elige palabra y tiempo de respuesta según la dificultad */
+  /* la IA elige palabra y tiempo de respuesta según la dificultad. Usa palabras de uso común y un largo
+     parecido al que podría lograr una persona: Fácil 4-5 letras, Normal 6-7, Difícil 8-9 */
+  function wbLongest(sol, maxTier) { for (var len = WB_N; len >= 3; len--) if (wbFrom(sol, maxTier, len).length) return len; return 0; }
   function wbPlan(sol, level) {
-    var maxTier = level === "easy" ? 1 : level === "normal" ? 2 : 3, best = 0, len, pool = [], i;
-    for (len = WB_N; len >= 3; len--) if (wbFrom(sol, maxTier, len).length) { best = len; break; }
-    if (!best) { maxTier = 3; for (len = WB_N; len >= 3; len--) if (wbFrom(sol, 3, len).length) { best = len; break; } }
-    var target = best;
-    if (level === "easy") target = Math.max(3, best - (Math.random() < 0.5 ? 1 : 2));
-    else if (level === "normal") target = Math.max(3, best - (Math.random() < 0.3 ? 1 : 0));
+    var maxTier = level === "easy" ? 1 : 2, top = wbLongest(sol, maxTier), pool = [], len;
+    if (!top) { maxTier = 3; top = wbLongest(sol, 3); }
+    var span = level === "easy" ? [4, 5] : level === "normal" ? [6, 7] : [8, 9];
+    var target = Math.max(3, Math.min(top, span[0] + Math.floor(Math.random() * (span[1] - span[0] + 1))));
     for (len = target; len >= 3 && !pool.length; len--) pool = wbFrom(sol, maxTier, len);
     for (len = target + 1; len <= WB_N && !pool.length; len++) pool = wbFrom(sol, maxTier, len);
-    if (level === "hard") {
-      /* entre las más largas, prefiere las más comunes */
-      var lo = 4; for (i = 0; i < pool.length; i++) if (wbD.tier[pool[i]] < lo) lo = wbD.tier[pool[i]];
-      pool = pool.filter(function (x) { return wbD.tier[x] === lo; });
-    }
     var w = wbD.words[pool[Math.floor(Math.random() * pool.length)]];
-    var range = level === "easy" ? [22000, 44000] : level === "normal" ? [13000, 32000] : [8000, 24000];
+    var range = level === "easy" ? [24000, 46000] : level === "normal" ? [14000, 34000] : [9000, 24000];
     var at = wbRand(range[0], range[1]) + (w.length - 5) * 900;
     return { word: w, at: Math.round(Math.max(5000, Math.min(52000, at))), done: false };
   }
