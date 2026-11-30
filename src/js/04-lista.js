@@ -384,8 +384,6 @@
     query = ""; $("q").value = ""; tagFilter = null; folderFilter = null; kindFilter = "all"; whenFilter = "all"; allScope = false;
     $("kind").value = "all"; $("when").value = "all"; renderAll();
   }
-  /* cantidad de notas por etiqueta y por carpeta (según la pestaña actual) */
-  function chipCount(box, n) { var s = el("span", "cn"); s.textContent = String(n); box.appendChild(s); }
   function filtering() { return !!(query.trim() || tagFilter || folderFilter !== null || kindFilter !== "all" || whenFilter !== "all"); }
   function renderListSoon() {
     if (listRaf) return;

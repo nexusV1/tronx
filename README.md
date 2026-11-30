@@ -147,6 +147,8 @@ El número tiene la forma `X.Y.Z` y el último número (`Z`) cuenta cuántas cos
 
 ## Cambios
 
+**1.78.5**: Tronx Games y su primer minijuego en beta, Word Battle: duelo de palabras contra la IA con las mismas 10 letras, tres niveles y cronómetro. Diccionario español incluido, que se carga solo al abrir el juego.
+
 **1.78.4**: Notas más rápidas: la lista carga por tandas y omite lo que está fuera de pantalla; abrir, volver y buscar responden hasta el doble de rápido con muchas notas.
 
 **1.78.3**: Índice en las notas largas: salta a cualquier título de la nota desde Herramientas.
