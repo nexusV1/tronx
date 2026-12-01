@@ -6,6 +6,13 @@
   /* tiempo de la partida: 60 s para una palabra y 15 s más por cada palabra extra */
   function wbDur(n) { return 60000 + (n - 1) * 15000; }
   var wbD = null, wbLoading = false, wbFailed = false, wbG = null, wbLevel = "normal", wbWins = { me: 0, ai: 0 }, wbTick = 0, wbTimers = [], wbRaf = 0, wbOpenNow = false;
+  /* partida de WB_ROUNDS rondas (wbM) y rachas. Las estadísticas (wbSt) se guardan en el dispositivo */
+  var WB_ROUNDS = 3, WB_STK = "tronx.wb.stats", WB_FAST = 12000, WB_FAST1 = 18000;
+  var wbM = null, wbSp = 0, wbRecW = false, wbRecS = false, wbSt = { bw: 0, bs: 0, cw: 0, tw: 0, tm: 0 };
+  try {
+    var wbRaw = JSON.parse(localStorage.getItem(WB_STK) || "null");
+    if (wbRaw && typeof wbRaw === "object") Object.keys(wbSt).forEach(function (k) { if (isFinite(wbRaw[k]) && wbRaw[k] >= 0) wbSt[k] = Math.floor(wbRaw[k]); });
+  } catch (e) { /* sin almacenamiento */ }
   try { var wbSaved = localStorage.getItem(WB_LS); if (wbSaved === "easy" || wbSaved === "normal" || wbSaved === "hard") wbLevel = wbSaved; } catch (e) { /* sin almacenamiento */ }
 
   /* ----- sonidos (sintetizados, sin archivos). Respetan el ajuste de sonido de la app y tienen su propio botón ----- */
@@ -37,6 +44,9 @@
     lose: function () { wbNote(392, 0.25, "triangle", 0.06, 0, 330); wbNote(294, 0.4, "triangle", 0.06, 0.24, 240); },
     rtick: function (v) { wbNote(1500 + (v || 0) * 40, 0.025, "square", 0.028, 0); wbNote(240, 0.03, "triangle", 0.05, 0); },
     rcount: function (last) { wbNote(last ? 880 : 660, 0.1, "sine", 0.06, 0, last ? 1180 : 720); },
+    round: function () { [392, 523, 659].forEach(function (f, i) { wbNote(f, 0.22, "triangle", 0.055, i * 0.09); }); wbNote(784, 0.5, "sine", 0.045, 0.3); },
+    streak: function (n) { var b = 600 + Math.min(n, 20) * 18; [0, 4, 7].forEach(function (st, i) { wbNote(b * Math.pow(2, st / 12), 0.16, "triangle", 0.055, i * 0.06); }); },
+    record: function () { [523, 659, 784, 1047, 1319].forEach(function (f, i) { wbNote(f, 0.3, "triangle", 0.06, i * 0.07); }); wbNote(1568, 0.7, "sine", 0.045, 0.4); },
     rstart: function () { wbNote(300, 0.5, "sawtooth", 0.035, 0, 900); },
     rstop: function () { wbNote(110, 0.4, "sine", 0.16, 0, 60); [523, 659, 784, 1047].forEach(function (f, i) { wbNote(f, 0.5, "triangle", 0.06, 0.04 + i * 0.06); }); wbNote(1568, 0.7, "sine", 0.04, 0.3); },
     draw: function () { wbNote(440, 0.18, "triangle", 0.055, 0); wbNote(440, 0.18, "triangle", 0.055, 0.2); }
@@ -180,8 +190,9 @@
   }
   /* ----- pantalla ----- */
   function wbShow(name) {
-    $("wbStart").hidden = name !== "start"; $("wbRoul").hidden = name !== "roul"; $("wbGame").hidden = name === "start" || name === "roul"; $("wbRes").hidden = name !== "res";
-    $("wb").classList.toggle("ended", name === "res");
+    $("wbStart").hidden = name !== "start"; $("wbRoul").hidden = name !== "roul"; $("wbGame").hidden = name === "start" || name === "roul" || name === "trans" || name === "fin"; $("wbRes").hidden = name !== "res";
+    $("wbTrans").hidden = name !== "trans"; $("wbFin").hidden = name !== "fin";
+    $("wb").classList.toggle("ended", name === "res" || name === "fin");
   }
   function wbClearTimers() { wbTimers.forEach(clearTimeout); wbTimers = []; clearInterval(wbTick); wbTick = 0; if (wbRaf) { cancelAnimationFrame(wbRaf); wbRaf = 0; } }
   function wbLater(fn, ms) { var t = setTimeout(fn, ms); wbTimers.push(t); return t; }
@@ -194,20 +205,22 @@
     var ready = !!wbD, b = $("wbPlay");
     b.disabled = !ready && !wbFailed; $("wbPlayTx").textContent = ready ? "Jugar" : wbFailed ? "No se pudo cargar · Reintentar" : "Cargando diccionario…";
     var s = $("wbScore0"); s.hidden = !(wbWins.me || wbWins.ai);
-    s.textContent = "Marcador de esta sesión · Tú " + wbWins.me + " – " + wbWins.ai + " IA";
+    s.textContent = "Partidas de esta sesión · Tú " + wbWins.me + " – " + wbWins.ai + " IA";
     wbLevelUI();
+    var st = $("wbStats"); st.hidden = !wbSt.tw;
+    if (wbSt.tw) { $("wbSt1").textContent = wbSt.bw; $("wbSt2").textContent = wbSt.bs; $("wbSt3").textContent = wbSt.tw; $("wbSt4").textContent = wbFmtWpm(); }
   }
   function wbOpen() {
     if (!$("wb").hidden) return;
     var p = getProfile();
     $("wbMeName").textContent = (p.name || "Jugador").slice(0, 14);
     try { paintAvatar($("wbMeAv"), p); } catch (e) { $("wbMeAv").textContent = (p.name || "T").charAt(0).toUpperCase(); }
-    wbWins = { me: 0, ai: 0 };
+    wbWins = { me: 0, ai: 0 }; wbM = null;
     wbSkin("clasico"); wbSndUI();
     wbShow("start"); wbStartUI(); $("wb").hidden = false; wbOpenNow = true; pushLayer("wordbattle");
     if (!wbD) wbLoad(function () { if (wbOpenNow) wbStartUI(); });
   }
-  function wbStop() { wbClearTimers(); wbMatch.tok = null; wbG = null; wbOpenNow = false; }
+  function wbStop() { wbClearTimers(); wbMatch.tok = null; wbG = null; wbM = null; wbOpenNow = false; }
   registerLayer("wordbattle", function () { wbStop(); $("wb").hidden = true; });
 
   /* ----- partida ----- */
@@ -256,8 +269,8 @@
       b.addEventListener("click", function () { wbToggle(t); });
       stage.appendChild(b); G.tiles.push(t);
     });
-    $("wbFound").textContent = ""; $("wbFound").hidden = need < 2;
-    wbG = G; wbShow("game"); wbUI(); wbLayout(); wbClock();
+    $("wbFound").textContent = ""; $("wbFound").hidden = need < 2; G.lastAt = null;
+    wbG = G; wbShow("game"); wbUI(); wbLayout(); wbClock(); wbStreakUI();
     G.first = false;
     /* reparto: las fichas caen sobre la bandeja, una tras otra */
     G.tiles.forEach(function (t, i) {
@@ -341,6 +354,7 @@
     else if (G.locked && !G.ai.done) { tx = multi ? "Completaste todas · la IA sigue" : "Palabra enviada · la IA sigue pensando"; cls = "wait"; }
     else if (G.ai.done && !G.locked) { tx = "La IA ya terminó · ¡apurate!"; cls = "hurry"; }
     else { tx = multi ? "Formá " + G.need + " palabras distintas" : "Tu turno · armá tu palabra"; cls = "me"; }
+    if (G.flash) { tx = G.flash; cls = "hot"; }
     if (G.msg) { tx = G.msg; cls = "bad"; }
     turn.className = "wb-turn " + cls; turn.textContent = tx;
   }
@@ -358,6 +372,7 @@
     wbClock();
     var sec = Math.ceil((G.dur - el0) / 1000);
     if (sec <= 5 && sec > 0 && sec !== G.lastTick && !G.locked) { G.lastTick = sec; WB_SND.tick(sec <= 2); }
+    wbPace(el0);
     var moved = false;
     while (!G.ai.done && G.ai.n < G.ai.words.length && el0 >= G.ai.at[G.ai.n]) {
       G.ai.n++; moved = true;
@@ -370,7 +385,7 @@
     var G = wbG; if (!G || G.ended) return;
     if (!G.locked) {
       var w = wbWord();
-      if (w.length >= 3 && wbIsWord(w) && G.words.indexOf(w) < 0 && G.words.length < G.need) { G.words.push(w); G.pTime = G.dur; }
+      if (w.length >= 3 && wbIsWord(w) && G.words.indexOf(w) < 0 && G.words.length < G.need) { G.words.push(w); G.pTime = G.dur; wbStreakOk(G.dur); }
       G.locked = true;
     }
     if (!G.ai.done) { G.ai.n = G.ai.words.length; G.ai.done = true; G.ai.time = G.ai.at[G.ai.at.length - 1]; }
@@ -386,13 +401,13 @@
     if (w.length < 3) return;
     var why = !wbIsWord(w) ? "«" + w.toUpperCase() + "» no está en el diccionario" : G.words.indexOf(w) >= 0 ? "Ya usaste «" + w.toUpperCase() + "»" : "";
     if (why) {
-      G.badOn = true; G.msg = why;
+      G.badOn = true; G.msg = why; wbStreakBad();
       G.word.forEach(function (t) { t.el.classList.remove("bad"); void t.el.offsetWidth; t.el.classList.add("bad"); });
       wbBuzz([30, 40, 30]); WB_SND.bad(); wbUI();
       clearTimeout(G.msgT); G.msgT = setTimeout(function () { if (wbG === G) { G.msg = ""; G.word.forEach(function (t) { t.el.classList.remove("bad"); }); wbUI(); } }, 1700);
       return;
     }
-    G.msg = ""; G.words.push(w); G.pTime = Math.round(performance.now() - G.t0);
+    G.msg = ""; G.words.push(w); G.pTime = Math.round(performance.now() - G.t0); wbStreakOk(G.pTime);
     G.word.forEach(function (t, i) { t.el.style.setProperty("--d", i * 70 + "ms"); t.el.classList.add("lock"); wbHop(t, i * 70, true); });
     wbBuzz([12, 30, 18]); WB_SND.lock(); wbFoundUI();
     if (G.words.length >= G.need) { G.locked = true; wbUI(); wbCheck(); return; }
@@ -442,8 +457,13 @@
     } else if (G.pTime < G.ai.time) { outcome = "win"; why = (N === 1 ? "Mismas letras (" + pl + ")" : "Mismo total de letras (" + pl + ")") + ", pero terminaste primero."; }
     else if (G.pTime > G.ai.time) { outcome = "lose"; why = (N === 1 ? "Mismas letras (" + pl + ")" : "Mismo total de letras (" + pl + ")") + ", pero la IA terminó primero."; }
     else { outcome = "draw"; why = "Mismas letras y mismo tiempo."; }
-    if (outcome === "win") wbWins.me++; else if (outcome === "lose") wbWins.ai++;
-    var v = $("wbVerdict"); v.className = "wb-verdict " + outcome; v.textContent = outcome === "win" ? "¡Ganaste!" : outcome === "lose" ? "Perdiste" : "Empate";
+    var M = wbM || (wbM = wbNewState()), tMe = pDone ? G.pTime : G.dur, tAi = G.ai.time;
+    M.rounds.push({ need: N, me: G.words.slice(), ai: G.ai.words.slice(), tMe: tMe, tAi: tAi, out: outcome, pDone: pDone });
+    if (outcome === "win") M.won.me++; else if (outcome === "lose") M.won.ai++;
+    M.t.me += tMe; M.t.ai += tAi; wbSt.tm += tMe; wbSave();
+    $("wbRLab").textContent = "Ronda " + M.r + " de " + WB_ROUNDS;
+    var v = $("wbVerdict"); v.className = "wb-verdict " + outcome; v.textContent = outcome === "win" ? "Ganaste la ronda" : outcome === "lose" ? "Perdiste la ronda" : "Ronda empatada";
+    $("wbAgain").textContent = M.r < WB_ROUNDS ? "Siguiente ronda" : "Ver resultado general";
     $("wbWhy").textContent = why;
     wbCol($("wbColMe"), $("wbMeName").textContent, G.words, pTime, outcome === "win", "me");
     wbCol($("wbColAi"), $("wbAiName").textContent, G.ai.words, G.ai.time, outcome === "lose", "ai");
@@ -452,9 +472,128 @@
     $("wbBest").textContent = bw ? "Mejor palabra posible: " + bw.toUpperCase() + " (" + bw.length + " letras)" : "";
     var oth = wbOthers(G.sol, [bw].concat(G.words, G.ai.words), 4), ob = $("wbOthers"); ob.textContent = ""; ob.hidden = !oth.length;
     if (oth.length) { var ol = el("span", "lab"); ol.textContent = "También se podía"; ob.appendChild(ol); oth.forEach(function (w) { var c = el("span", "chp"); c.textContent = w.toUpperCase(); ob.appendChild(c); }); }
-    $("wbTally").textContent = "Marcador · Tú " + wbWins.me + " – " + wbWins.ai + " IA";
+    $("wbTally").textContent = "Rondas ganadas · Tú " + M.won.me + " – " + M.won.ai + " IA";
     wbShow("res"); wbBuzz(outcome === "win" ? [20, 40, 30, 40, 60] : 20); WB_SND[outcome]();
-    if (outcome === "win") wbConfetti();
+  }
+
+  /* ----- rachas y estadísticas ----- */
+  function wbSave() { try { localStorage.setItem(WB_STK, JSON.stringify(wbSt)); } catch (e) { /* sin almacenamiento */ } }
+  function wbWpm() { return wbSt.tm >= 5000 ? wbSt.tw / (wbSt.tm / 60000) : 0; }
+  function wbFmtWpm() { var w = wbWpm(); return w ? w.toFixed(1).replace(".", ",") : "—"; }
+  function wbNewState() { return { r: 1, rounds: [], won: { me: 0, ai: 0 }, t: { me: 0, ai: 0 }, recW: false, recS: false }; }
+  function wbMile(n) { return n === 3 || n === 5 || (n >= 10 && n % 5 === 0); }
+  /* chispas que salen del contador al llegar a un hito */
+  function wbBurst(chip, big) {
+    if (!chip || !chip.animate || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    var n = big ? 14 : 9, i;
+    for (i = 0; i < n; i++) {
+      var p = el("i", "wb-spk"), a = (i / n) * Math.PI * 2 + Math.random() * 0.4, d = (big ? 46 : 34) + Math.random() * 16;
+      chip.appendChild(p);
+      p.animate([{ transform: "translate(-50%,-50%) scale(1)", opacity: 1 }, { transform: "translate(calc(-50% + " + (Math.cos(a) * d).toFixed(0) + "px), calc(-50% + " + (Math.sin(a) * d).toFixed(0) + "px)) scale(0.2)", opacity: 0 }], { duration: big ? 800 : 600, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)" }).onfinish = function (n0) { n0.remove(); }.bind(null, p);
+    }
+    chip.animate([{ transform: "scale(1)" }, { transform: "scale(" + (big ? 1.34 : 1.2) + ")", offset: 0.35 }, { transform: "scale(1)" }], { duration: 520, easing: "ease-out" });
+  }
+  function wbFlash(txt) {
+    var G = wbG; if (!G) return;
+    G.flash = txt; clearTimeout(G.flT); wbUI();
+    G.flT = setTimeout(function () { if (wbG === G) { G.flash = ""; wbUI(); } }, 1500);
+  }
+  function wbStreakUI() {
+    var w = $("wbStW"), s = $("wbStS"), M = wbM;
+    w.querySelector("b").textContent = wbSt.cw; s.querySelector("b").textContent = wbSp;
+    w.classList.toggle("hot", wbSt.cw >= 3); s.classList.toggle("hot", wbSp >= 3);
+    w.classList.toggle("rec", wbRecW); s.classList.toggle("rec", wbRecS);
+    w.classList.toggle("on", wbSt.cw > 0); s.classList.toggle("on", wbSp > 0);
+    $("wbStR").textContent = M ? "Ronda " + M.r + "/" + WB_ROUNDS + " · " + M.won.me + "–" + M.won.ai : "";
+  }
+  /* palabra inválida o repetida: se corta la racha de palabras */
+  function wbStreakBad() {
+    if (!wbSt.cw) return;
+    var w = $("wbStW"); if (w.animate) w.animate([{ transform: "translateX(0)" }, { transform: "translateX(-5px)" }, { transform: "translateX(5px)" }, { transform: "translateX(-3px)" }, { transform: "translateX(0)" }], { duration: 320 });
+    wbSt.cw = 0; wbRecW = false; wbSave(); wbStreakUI();
+  }
+  /* palabra válida: suma a la racha y, si llegó a tiempo desde la anterior, a la de ritmo */
+  function wbStreakOk(now) {
+    var G = wbG, M = wbM; if (!G) return;
+    var ref = G.lastAt == null ? 0 : G.lastAt, lim = G.lastAt == null ? WB_FAST1 : WB_FAST, msg = "", big = false;
+    wbSt.cw++; wbSt.tw++;
+    if (wbSt.cw > wbSt.bw) {
+      var first = !wbRecW && wbSt.cw >= 3;
+      wbSt.bw = wbSt.cw; if (wbSt.cw >= 3) { wbRecW = true; if (M) M.recW = true; }
+      if (first) { msg = "¡Nuevo récord de racha!"; big = true; }
+    }
+    if (now - ref <= lim) {
+      wbSp++;
+      if (wbSp > wbSt.bs) {
+        var firstS = !wbRecS && wbSp >= 3;
+        wbSt.bs = wbSp; if (wbSp >= 3) { wbRecS = true; if (M) M.recS = true; }
+        if (firstS && !msg) { msg = "¡Nuevo récord de ritmo!"; big = true; }
+      }
+    } else { wbSp = 0; wbRecS = false; }
+    G.lastAt = now; wbSave(); wbStreakUI();
+    var mileW = wbMile(wbSt.cw), mileS = wbSp >= 3 && wbMile(wbSp);
+    if (mileW) wbBurst($("wbStW"), big);
+    if (mileS) wbBurst($("wbStS"), big);
+    if (!msg && mileW) msg = "¡Racha de " + wbSt.cw + " palabras!";
+    if (!msg && mileS) msg = "¡Buen ritmo! " + wbSp + " seguidas";
+    if (msg) { wbFlash(msg); if (big) { WB_SND.record(); wbBuzz([20, 40, 20, 40, 40]); } else { WB_SND.streak(Math.max(wbSt.cw, wbSp)); wbBuzz([14, 30, 14]); } }
+  }
+  /* la barra del ritmo se vacía: si llega a cero sin una palabra nueva, se pierde la racha de ritmo */
+  function wbPace(el0) {
+    var G = wbG, bar = $("wbStS"); if (!G) return;
+    if (G.locked || G.busy) { bar.style.setProperty("--p", "0"); return; }  /* ya terminaste: no se pierde el ritmo esperando a la IA */
+    if (wbSp > 0) {
+      var ref = G.lastAt == null ? 0 : G.lastAt, lim = G.lastAt == null ? WB_FAST1 : WB_FAST, left = lim - (el0 - ref);
+      if (left <= 0) { wbSp = 0; wbRecS = false; bar.style.setProperty("--p", "0"); wbStreakUI(); }
+      else bar.style.setProperty("--p", (left / lim).toFixed(3));
+    } else bar.style.setProperty("--p", "0");
+  }
+
+  /* ----- partida de 3 rondas ----- */
+  function wbNewMatch() { wbM = wbNewState(); wbSp = 0; wbRecS = false; wbStartRound(); }
+  /* pantalla de transición con el número de ronda; después gira la ruleta */
+  function wbStartRound() {
+    wbClearTimers(); wbMatch.tok = null; wbAudio();
+    var M = wbM, pips = $("wbPips"), i;
+    $("wbTN").textContent = M.r; $("wbTOf").textContent = M.r === WB_ROUNDS ? "ronda final" : "de " + WB_ROUNDS;
+    pips.textContent = "";
+    for (i = 0; i < WB_ROUNDS; i++) { var r = M.rounds[i], pp = el("i", "pip" + (r ? " " + r.out : i === M.r - 1 ? " cur" : "")); pips.appendChild(pp); }
+    $("wbTSc").textContent = M.r === 1 ? "Empieza la partida" : "Rondas ganadas · Tú " + M.won.me + " – " + M.won.ai + " IA";
+    var tn = $("wbTN"); tn.classList.remove("in"); void tn.offsetWidth; tn.classList.add("in");
+    wbShow("trans"); WB_SND.round();
+    wbLater(wbMatch, 1900);
+  }
+  function wbNext() {
+    var M = wbM; if (!M) { wbNewMatch(); return; }
+    if (M.r < WB_ROUNDS) { M.r++; wbStartRound(); } else wbFinal();
+  }
+  function wbFinal() {
+    var M = wbM; if (!M) return;
+    var a = M.won.me, b = M.won.ai, outcome, why;
+    if (a !== b) { outcome = a > b ? "win" : "lose"; why = (a > b ? "Ganaste " : "La IA ganó ") + Math.max(a, b) + " de " + WB_ROUNDS + " rondas."; }
+    else if (M.t.me !== M.t.ai) { outcome = M.t.me < M.t.ai ? "win" : "lose"; why = "Empate en rondas (" + a + " a " + b + "); decide el menor tiempo total."; }
+    else { outcome = "draw"; why = "Mismas rondas y mismo tiempo total."; }
+    if (outcome === "win") wbWins.me++; else if (outcome === "lose") wbWins.ai++;
+    var v = $("wbFVerdict"); v.className = "wb-verdict " + outcome; v.textContent = outcome === "win" ? "¡Ganaste la partida!" : outcome === "lose" ? "Perdiste la partida" : "Empate";
+    $("wbFWhy").textContent = why;
+    var box = $("wbFRounds"); box.textContent = "";
+    M.rounds.forEach(function (r, i) {
+      var row = el("div", "wbr " + r.out), h = el("div", "wbrh"), l1 = el("span"), l2 = el("em");
+      l1.textContent = "Ronda " + (i + 1) + " · " + r.need + (r.need === 1 ? " palabra" : " palabras");
+      l2.textContent = r.out === "win" ? "Ganada" : r.out === "lose" ? "Perdida" : "Empate"; h.appendChild(l1); h.appendChild(l2); row.appendChild(h);
+      var d = el("div", "wbrd"), m = el("span"), c = el("span");
+      m.innerHTML = "Tú <b>" + r.me.length + "/" + r.need + "</b> · " + (r.pDone ? wbFmt(r.tMe) : "tiempo agotado");
+      c.innerHTML = "IA <b>" + r.ai.length + "/" + r.need + "</b> · " + wbFmt(r.tAi);
+      d.appendChild(m); d.appendChild(c); row.appendChild(d); box.appendChild(row);
+    });
+    $("wbFTot").innerHTML = "<span>Tiempo total</span><b>Tú " + wbFmt(M.t.me) + "</b><b>IA " + wbFmt(M.t.ai) + "</b>";
+    var rec = $("wbFRec"); rec.textContent = "";
+    [["Mejor racha", wbSt.bw, M.recW], ["Mejor ritmo", wbSt.bs, M.recS], ["Palabras", wbSt.tw, false], ["Por minuto", wbFmtWpm(), false]].forEach(function (x) {
+      var c = el("div", "wbrc" + (x[2] ? " new" : "")), n = el("b"), t = el("span"); n.textContent = x[1]; t.textContent = x[2] ? "Nuevo récord" : x[0]; c.appendChild(n); c.appendChild(t); rec.appendChild(c);
+    });
+    $("wbFTally").textContent = "Partidas · Tú " + wbWins.me + " – " + wbWins.ai + " IA";
+    wbShow("fin"); wbBuzz(outcome === "win" ? [20, 40, 30, 40, 60] : 20); WB_SND[outcome]();
+    if (outcome === "win" || M.recW || M.recS) wbConfetti();
   }
 
   /* ----- ruleta de palabras: sortea cuántas palabras debe formar cada participante en la partida ----- */
@@ -529,7 +668,7 @@
 
   /* festejo: chispas violetas y fichas blancas que caen */
   function wbConfetti() {
-    var box = $("wbRes"), cols = ["#ffffff", "#c4b5fd", "#a78bfa", "#7c3aed", "#e9defe"];
+    var box = $("wbFin").hidden ? $("wbRes") : $("wbFin"), cols = ["#ffffff", "#c4b5fd", "#a78bfa", "#7c3aed", "#e9defe"];
     if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     for (var i = 0; i < 34; i++) {
       var p = el("i", "wb-conf"), w = 6 + Math.random() * 7;
@@ -548,10 +687,12 @@
   });
   $("wbPlay").addEventListener("click", function () {
     wbAudio();
-    if (wbD) { wbMatch(); return; }
+    if (wbD) { wbNewMatch(); return; }
     wbLoad(function () { if (wbOpenNow) wbStartUI(); }); wbStartUI();
   });
-  $("wbAgain").addEventListener("click", wbMatch);
+  $("wbAgain").addEventListener("click", wbNext);
+  $("wbFAgain").addEventListener("click", wbNewMatch);
+  $("wbFLeave").addEventListener("click", function () { closeLayer("wordbattle"); });
   $("wbOk").addEventListener("click", wbConfirm);
   $("wbUndo").addEventListener("click", wbUndo);
   $("wbClear").addEventListener("click", wbClearAll);

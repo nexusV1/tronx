@@ -890,19 +890,32 @@
     <div class="wb-hero" aria-hidden="true"><b class="wt">W</b><b class="wt">O</b><b class="wt">R</b><b class="wt">D</b></div>
     <h2 class="wb-title">Word <em>Battle</em></h2>
     <span class="wb-betatag">Versión beta</span>
-    <p class="wb-sub">Mismas letras para los dos. Una ruleta decide cuántas palabras hay que armar.</p>
+    <p class="wb-sub">Tres rondas contra la IA. En cada una, una ruleta decide cuántas palabras hay que armar.</p>
     <div class="wb-seg" id="wbLevel" role="group" aria-label="Dificultad de la IA">
       <button type="button" data-l="easy" aria-pressed="false">Fácil</button>
       <button type="button" data-l="normal" aria-pressed="true">Normal</button>
       <button type="button" data-l="hard" aria-pressed="false">Difícil</button>
     </div>
     <ul class="wb-rules">
-      <li><b>1</b><span>La ruleta sortea de 1 a 10: esa es la cantidad de palabras que deben formar los dos.</span></li>
+      <li><b>1</b><span>Son 3 rondas. En cada una la ruleta sortea de 1 a 10: esa es la cantidad de palabras que forman los dos.</span></li>
       <li><b>2</b><span>Con 10 letras compartidas, armá palabras distintas y válidas en español, sin tildes. Las letras se reutilizan entre palabras.</span></li>
-      <li><b>3</b><span>Gana quien complete todas con más letras. Si empatan, gana quien termine primero.</span></li>
+      <li><b>3</b><span>Gana la ronda quien completa todas con más letras. Gana la partida quien gane más rondas; si empatan, el menor tiempo total.</span></li>
     </ul>
     <button class="wb-play" id="wbPlay" type="button" disabled><span id="wbPlayTx">Cargando diccionario…</span></button>
+    <div class="wb-stats" id="wbStats" hidden aria-label="Tus récords">
+      <div><b id="wbSt1">0</b><span>Mejor racha</span></div>
+      <div><b id="wbSt2">0</b><span>Mejor ritmo</span></div>
+      <div><b id="wbSt3">0</b><span>Palabras</span></div>
+      <div><b id="wbSt4">0</b><span>Por minuto</span></div>
+    </div>
     <p class="wb-score0" id="wbScore0" hidden></p>
+  </section>
+  <section class="wb-trans" id="wbTrans" hidden aria-live="polite">
+    <p class="wb-tk">Ronda</p>
+    <div class="wb-tn" id="wbTN">1</div>
+    <p class="wb-tof" id="wbTOf">de 3</p>
+    <div class="wb-pips" id="wbPips" aria-hidden="true"></div>
+    <p class="wb-tsc" id="wbTSc"></p>
   </section>
   <section class="wb-roul" id="wbRoul" hidden aria-live="polite">
     <h2 class="wb-rt">Ruleta de palabras</h2>
@@ -924,6 +937,11 @@
       <div class="wb-pl ai" id="wbAi"><span class="av">IA</span><b id="wbAiName">Tronx IA</b><i class="st" id="wbAiSt"></i></div>
     </div>
     <div class="wb-turn" id="wbTurn" aria-live="polite"></div>
+    <div class="wb-streaks" id="wbStreaks">
+      <span class="wb-rpill" id="wbStR"></span>
+      <span class="wb-sk w" id="wbStW" title="Racha de palabras válidas seguidas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.500 2c.600 3.200-1.300 4.800-3 6.800C8 10.600 7 12.200 7 14.200a5 5 0 0 0 10 0c0-2.200-1-3.700-2-5-.500 1.200-1.200 1.800-2 2.200.700-3.200.200-6-.500-9.400z"/></svg><b>0</b><em>racha</em></span>
+      <span class="wb-sk s" id="wbStS" title="Palabras seguidas a buen ritmo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13.500h6L10 21l8-11h-6z"/></svg><b>0</b><em>ritmo</em><i class="bar"></i></span>
+    </div>
     <div class="wb-found" id="wbFound" hidden aria-label="Palabras formadas"></div>
     <div class="wb-stage" id="wbStage">
       <div class="wb-lab" id="wbLab">Tu palabra</div>
@@ -938,6 +956,7 @@
   </section>
   <section class="wb-res" id="wbRes" hidden aria-live="polite">
     <div class="wb-card">
+      <p class="wb-rlab" id="wbRLab"></p>
       <div class="wb-verdict" id="wbVerdict"></div>
       <p class="wb-why" id="wbWhy"></p>
       <div class="wb-cols">
@@ -950,6 +969,21 @@
       <div class="wb-acts">
         <button class="wb-play" id="wbAgain" type="button">Jugar otra vez</button>
         <button class="wb-sec" id="wbLeave" type="button">Salir</button>
+      </div>
+    </div>
+  </section>
+  <section class="wb-res wb-fin" id="wbFin" hidden aria-live="polite">
+    <div class="wb-card">
+      <p class="wb-rlab">Resultado general</p>
+      <div class="wb-verdict" id="wbFVerdict"></div>
+      <p class="wb-why" id="wbFWhy"></p>
+      <div class="wb-frounds" id="wbFRounds"></div>
+      <div class="wb-ftot" id="wbFTot"></div>
+      <div class="wb-frec" id="wbFRec"></div>
+      <div class="wb-tally" id="wbFTally"></div>
+      <div class="wb-acts">
+        <button class="wb-play" id="wbFAgain" type="button">Jugar otra vez</button>
+        <button class="wb-sec" id="wbFLeave" type="button">Salir</button>
       </div>
     </div>
   </section>

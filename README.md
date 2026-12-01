@@ -147,6 +147,8 @@ El número tiene la forma `X.Y.Z` y el último número (`Z`) cuenta cuántas cos
 
 ## Cambios
 
+**1.80.0**: Word Battle con partidas de 3 rondas (transición, ruleta y cronómetro por ronda, resumen y resultado general), rachas de palabras y de ritmo, y estadísticas guardadas (mejores rachas, palabras totales, promedio por minuto).
+
 **1.79.1**: Word Battle carga el diccionario más rápido (clasificación de palabras sin estructuras auxiliares).
 
 **1.79.0**: Word Battle con ruleta de palabras: cuenta regresiva, giro automático con desaceleración y un número de 1 a 10 que fija cuántas palabras forman el jugador y la IA.
