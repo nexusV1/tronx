@@ -174,6 +174,7 @@
     $("wbMeName").textContent = (p.name || "Jugador").slice(0, 14);
     try { paintAvatar($("wbMeAv"), p); } catch (e) { $("wbMeAv").textContent = (p.name || "T").charAt(0).toUpperCase(); }
     wbWins = { me: 0, ai: 0 };
+    wbSkin("clasico"); wbSndUI();
     wbShow("start"); wbStartUI(); $("wb").hidden = false; wbOpenNow = true; pushLayer("wordbattle");
     if (!wbD) wbLoad(function () { if (wbOpenNow) wbStartUI(); });
   }
