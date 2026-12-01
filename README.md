@@ -147,6 +147,8 @@ El número tiene la forma `X.Y.Z` y el último número (`Z`) cuenta cuántas cos
 
 ## Cambios
 
+**1.78.9**: Word Battle con tablero y fichas en 3D: casilleros, bandeja, vuelo en perspectiva de cada ficha y diseño listo para skins.
+
 **1.78.8**: Word Battle con sonido y festejo: sonidos sintetizados con botón para silenciar, destellos al ganar y palabras alternativas al final de la ronda.
 
 **1.78.7**: Word Battle carga mejor: el botón espera al diccionario y, si falla, permite reintentar.

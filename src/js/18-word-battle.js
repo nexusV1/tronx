@@ -181,34 +181,67 @@
   registerLayer("wordbattle", function () { wbStop(); $("wb").hidden = true; });
 
   /* ----- partida ----- */
-    function wbRound() {
+  /* ----- skins: cada una es solo un conjunto de variables de estilo (ver .wb en 12-word-battle.css) ----- */
+  var WB_SKINS = { clasico: {} };
+  function wbSkin(id) {
+    var box = $("wb"), sk = WB_SKINS[id] || WB_SKINS.clasico;
+    box.dataset.skin = WB_SKINS[id] ? id : "clasico";
+    Object.keys(sk).forEach(function (k) { box.style.setProperty(k, sk[k]); });
+  }
+  /* vuelo en 3D de una ficha: se levanta, gira en perspectiva y aterriza con un pequeño rebote */
+  function wbFly(t, up, slotEl) {
+    var lf = t.el.querySelector(".lift"), sh = t.el.querySelector(".sh"); if (!lf || !lf.animate) return;
+    var ry = (Math.random() < 0.5 ? -1 : 1) * (10 + Math.random() * 12), rise = up ? 34 : 22;
+    t.el.style.zIndex = 6; clearTimeout(t.zT); t.zT = setTimeout(function () { t.el.style.zIndex = ""; wbLayoutZ(t); }, 520);
+    lf.animate([
+      { transform: "translateY(0) translateZ(0) rotateX(0) rotateY(0) scale(1)" },
+      { transform: "translateY(-" + rise + "px) translateZ(90px) rotateX(" + (up ? -26 : -16) + "deg) rotateY(" + ry.toFixed(0) + "deg) scale(1.14)", offset: 0.36 },
+      { transform: "translateY(-6px) translateZ(26px) rotateX(9deg) rotateY(" + (-ry / 3).toFixed(0) + "deg) scale(1.04)", offset: 0.76 },
+      { transform: "translateY(0) translateZ(0) rotateX(-3deg) rotateY(0) scale(0.99)", offset: 0.9 },
+      { transform: "translateY(0) translateZ(0) rotateX(0) rotateY(0) scale(1)" }
+    ], { duration: 520, easing: "cubic-bezier(0.25, 0.8, 0.3, 1)" });
+    if (sh && sh.animate) sh.animate([{ opacity: 0.6, transform: "scale(1)" }, { opacity: 0.22, transform: "translateY(16px) scale(0.78)", offset: 0.36 }, { opacity: 0.6, transform: "scale(1)" }], { duration: 520 });
+    if (slotEl && slotEl.animate) slotEl.animate([{ boxShadow: "inset 0 3px 8px rgba(0,0,0,.65), 0 0 0 0 rgba(167,139,250,.95)" }, { boxShadow: "inset 0 3px 8px rgba(0,0,0,.65), 0 0 0 12px rgba(167,139,250,0)" }], { duration: 480, delay: 300 });
+  }
+  /* saltito de una ficha (al mezclar) y ola al confirmar */
+  function wbHop(t, delay, big) {
+    var lf = t.el.querySelector(".lift"); if (!lf || !lf.animate) return;
+    lf.animate([{ transform: "translateY(0) translateZ(0) rotateX(0)" }, { transform: "translateY(-" + (big ? 16 : 12) + "px) translateZ(" + (big ? 60 : 44) + "px) rotateX(-" + (big ? 22 : 16) + "deg)", offset: 0.45 }, { transform: "translateY(0) translateZ(0) rotateX(0)" }], { duration: big ? 520 : 380, delay: delay, easing: "ease-out" });
+  }
+  function wbLayoutZ(t) { var G = wbG; if (G && G.tiles.indexOf(t) >= 0) t.el.style.zIndex = G.word.indexOf(t) >= 0 ? 3 : 2; }
+  function wbRound() {
     wbClearTimers();
     var letters, sol, tries = 0;
     do { letters = wbDealLetters(); sol = wbSolve(letters); } while (++tries < 14 && sol.best < 6);
-    var cnt = $("wbCnt"); cnt.textContent = "";
-    var stage = $("wbStage"); stage.querySelectorAll(".wb-tile,.wb-hole,.wb-well,.wb-hint").forEach(function (x) { x.remove(); });
-    var well = el("div", "wb-well"), hint = el("div", "wb-hint"); hint.textContent = "Tocá las fichas para armar tu palabra";
-    stage.appendChild(well); stage.appendChild(hint);
-    var G = { letters: letters, sol: sol, best: wbBestWord(sol), tiles: [], word: [], ai: wbPlan(sol, wbLevel), locked: false, ended: false, pWord: "", pTime: null, t0: 0, live: false };
+    var stage = $("wbStage"); stage.querySelectorAll(".wb-tile,.wb-hole,.wb-board,.wb-tray,.wb-slot").forEach(function (x) { x.remove(); });
+    var board = el("div", "wb-board"), tray = el("div", "wb-tray"), slots = [], k;
+    stage.appendChild(board); stage.appendChild(tray);
+    for (k = 0; k < WB_N; k++) { var sl = el("div", "wb-slot"); stage.appendChild(sl); slots.push(sl); }
+    var G = { letters: letters, sol: sol, best: wbBestWord(sol), tiles: [], word: [], slots: slots, ai: wbPlan(sol, wbLevel), locked: false, ended: false, pWord: "", pTime: null, t0: 0, live: false, first: true };
     letters.forEach(function (ch, i) {
       var h = el("div", "wb-hole"); stage.appendChild(h);
-      var b = el("button", "wb-tile deal"); b.type = "button"; b.setAttribute("aria-label", "Letra " + ch.toUpperCase());
-      var f = el("span", "face"); f.textContent = ch.toUpperCase(); b.appendChild(f);
-      var t = { id: i, ch: ch, el: b, slot: i, hole: h };
+      var b = el("button", "wb-tile"); b.type = "button"; b.setAttribute("aria-label", "Letra " + ch.toUpperCase());
+      var sh = el("i", "sh"), lf = el("span", "lift"), f = el("span", "face"); f.textContent = ch.toUpperCase(); lf.appendChild(f); b.appendChild(sh); b.appendChild(lf);
+      var t = { id: i, ch: ch, el: b, slot: i, hole: h, zone: "r" };
       b.addEventListener("click", function () { wbToggle(t); });
       stage.appendChild(b); G.tiles.push(t);
     });
-    wbG = G; wbShow("game"); wbUI(); wbLayout(true);
-    /* reparto animado de las fichas */
+    wbG = G; wbShow("game"); wbUI(); wbLayout();
+    G.first = false;
+    /* reparto: las fichas caen sobre la bandeja, una tras otra */
+    G.tiles.forEach(function (t, i) {
+      var lf = t.el.querySelector(".lift");
+      if (lf.animate) lf.animate([
+        { transform: "translateY(-150px) translateZ(130px) rotateX(70deg) scale(0.7)", opacity: 0 },
+        { transform: "translateY(10px) translateZ(0) rotateX(-10deg) scale(1.02)", opacity: 1, offset: 0.68 },
+        { transform: "translateY(0) translateZ(0) rotateX(0) scale(1)", opacity: 1 }
+      ], { duration: 600, delay: 60 + i * 45, fill: "backwards", easing: "cubic-bezier(0.2, 0.8, 0.3, 1)" });
+    });
+    wbLater(function () { wbBuzz(10); G.tiles.forEach(function (t, i) { WB_SND.deal(i); }); }, 60);
     wbLater(function () {
-      G.tiles.forEach(function (t, i) { t.el.style.transitionDelay = i * 45 + "ms"; t.el.classList.remove("deal"); });
-      wbBuzz(10); G.tiles.forEach(function (t, i) { WB_SND.deal(i); });
-    }, 60);
-    wbLater(function () {
-      G.tiles.forEach(function (t) { t.el.style.transitionDelay = ""; });
       G.live = true; G.t0 = performance.now(); wbUI(); wbClock();
       wbTick = setInterval(wbStep, 100);
-    }, 60 + WB_N * 45 + 380);
+    }, 60 + WB_N * 45 + 560);
   }
   function wbWord() { return wbG.word.map(function (t) { return t.ch; }).join(""); }
   function wbClearBad() { var G = wbG; if (!G || (!G.msg && !G.badOn)) return; G.msg = ""; G.badOn = false; clearTimeout(G.msgT); G.tiles.forEach(function (t) { t.el.classList.remove("bad"); }); }
@@ -223,38 +256,37 @@
   function wbMix() {
     var G = wbG; if (!G || !G.live || G.locked || G.ended) return;
     var free = G.tiles.filter(function (t) { return G.word.indexOf(t) < 0; }), slots = wbShuffle(free.map(function (t) { return t.slot; }));
-    free.forEach(function (t, i) { t.slot = slots[i]; });
+    free.forEach(function (t, i) { t.slot = slots[i]; wbHop(t, i * 25); });
     wbBuzz(8); wbLayout();
   }
-  /* mide la mesa y coloca cada ficha con una transformación (así se animan los movimientos) */
-  function wbLayout(force) {
+  /* mide la mesa y coloca el tablero, la bandeja y cada ficha (las fichas se mueven con transform, así se animan) */
+  function wbLayout() {
     var G = wbG; if (!G) return;
     var st = $("wbStage"), W = st.clientWidth, H = st.clientHeight; if (!W || !H) return;
-    var gap = 10, T = Math.min(62, Math.floor((W - gap * 4) / 5)), g2 = 8;
-    var rackH = 2 * T + gap, rackY = H - rackH, top = 30, avail = Math.max(60, rackY - 22 - top);
-    var Tw = Math.max(34, Math.min(T, Math.floor((avail - 16 - g2) / 2))), per = Math.max(5, Math.floor((W + g2) / (Tw + g2)));
-    var wellH = avail;
+    var pad = 12, lab = 26, gap = 10;
+    var T = Math.max(34, Math.min(62, Math.floor((W - gap * 4 - pad * 2) / 5), Math.floor((H - lab - gap * 2 - 84) / 4)));
+    gap = T < 48 ? 8 : 10;
+    var rowW = 5 * T + 4 * gap, gx = (W - rowW) / 2, rackH = 2 * T + gap, boardH = pad * 2 + 2 * T + gap, mid = 38;
+    /* tablero y bandeja forman un bloque centrado; la etiqueta queda pegada al tablero */
+    var blockH = boardH + mid + rackH, top0 = Math.max(lab, (H - blockH) / 2 + lab / 2), boardY = top0, rackY = boardY + boardH + mid;
+    var lb = $("wbLab"), cn = $("wbCnt"); lb.style.top = cn.style.top = Math.max(0, boardY - 24) + "px";
     st.style.setProperty("--t", T + "px");
-    var well = st.querySelector(".wb-well"); well.style.cssText = "transform:translate(0," + top + "px);width:" + W + "px;height:" + wellH + "px";
-    var hint = st.querySelector(".wb-hint"); hint.style.transform = "translate(0," + (top + wellH / 2 - 10) + "px)"; hint.style.width = W + "px";
-    var n = G.word.length, rows = Math.max(1, Math.ceil(n / per)), pr = Math.ceil(Math.max(n, 1) / rows);
-    var blockH = rows * Tw + (rows - 1) * g2, y0 = top + (wellH - blockH) / 2;
+    function put(node, x, y, w, h) { node.style.width = w + "px"; node.style.height = h + "px"; node.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)"; }
+    put(st.querySelector(".wb-board"), gx - pad, boardY, rowW + pad * 2, boardH);
+    put(st.querySelector(".wb-tray"), gx - 8, rackY - 8, rowW + 16, rackH + 16);
+    var k;
+    for (k = 0; k < WB_N; k++) put(G.slots[k], gx + (k % 5) * (T + gap), boardY + pad + Math.floor(k / 5) * (T + gap), T, T);
     G.tiles.forEach(function (t) {
-      var x, y, s, k = G.word.indexOf(t);
-      if (k >= 0) {
-        var row = Math.floor(k / pr), inRow = Math.min(pr, n - row * pr), col = k - row * pr;
-        x = (W - (inRow * Tw + (inRow - 1) * g2)) / 2 + col * (Tw + g2); y = y0 + row * (Tw + g2); s = Tw / T;
-      } else {
-        var r = Math.floor(t.slot / 5), c = t.slot % 5;
-        x = (W - (5 * T + 4 * gap)) / 2 + c * (T + gap); y = rackY + r * (T + gap); s = 1;
-      }
+      var x, y, i = G.word.indexOf(t), zone = i >= 0 ? "b" : "r";
+      if (i >= 0) { x = gx + (i % 5) * (T + gap); y = boardY + pad + Math.floor(i / 5) * (T + gap); }
+      else { x = gx + (t.slot % 5) * (T + gap); y = rackY + Math.floor(t.slot / 5) * (T + gap); }
       t.el.style.width = t.el.style.height = T + "px";
-      t.el.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) scale(" + s.toFixed(3) + ")";
-      t.el.style.zIndex = k >= 0 ? 3 : 2;
-      t.el.classList.toggle("sel", k >= 0);
-      var r2 = Math.floor(t.id / 5), c2 = t.id % 5;
-      t.hole.style.width = t.hole.style.height = T + "px";
-      t.hole.style.transform = "translate(" + ((W - (5 * T + 4 * gap)) / 2 + c2 * (T + gap)).toFixed(1) + "px," + (rackY + r2 * (T + gap)).toFixed(1) + "px)";
+      t.el.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)";
+      t.el.style.zIndex = i >= 0 ? 3 : 2;
+      t.el.classList.toggle("sel", i >= 0);
+      if (!G.first && zone !== t.zone) wbFly(t, zone === "b", i >= 0 ? G.slots[i] : null);
+      t.zone = zone;
+      put(t.hole, gx + (t.id % 5) * (T + gap), rackY + Math.floor(t.id / 5) * (T + gap), T, T);
     });
   }
   function wbUI() {
@@ -262,6 +294,8 @@
     var n = G.word.length, ok = $("wbOk");
     $("wbCnt").textContent = n ? n + (n === 1 ? " letra" : " letras") : "";
     $("wbStage").classList.toggle("empty", !n);
+    $("wbLab").textContent = n ? "Tu palabra" : "Tu palabra · tocá las fichas";
+    G.slots.forEach(function (sl, k) { sl.classList.toggle("next", k === n && !G.locked && !G.ended && G.live && n < WB_N); sl.classList.toggle("full", k < n); });
     ok.disabled = !G.live || G.locked || G.ended || n < 3;
     ok.textContent = G.locked ? "Palabra enviada" : "Confirmar palabra";
     ["wbUndo", "wbClear", "wbShuffle"].forEach(function (id) { $(id).disabled = !G.live || G.locked || G.ended; });
@@ -315,7 +349,7 @@
       return;
     }
     G.locked = true; G.pWord = w; G.pTime = Math.round(performance.now() - G.t0); G.msg = "";
-    G.word.forEach(function (t, i) { t.el.style.setProperty("--d", i * 70 + "ms"); t.el.classList.add("lock"); });
+    G.word.forEach(function (t, i) { t.el.style.setProperty("--d", i * 70 + "ms"); t.el.classList.add("lock"); wbHop(t, i * 70, true); });
     wbBuzz([12, 30, 18]); WB_SND.lock(); wbUI(); wbCheck();
   }
   function wbCheck() { var G = wbG; if (G && G.locked && G.ai.done && !G.ended) wbFinish(); }
