@@ -52,14 +52,14 @@
     function build() {
       var D = window.__WB_DICT; if (!D) { wbLoading = false; wbFailed = true; cb(false); return; }
       var words = D.all.split(" "), n = words.length, masks = new Int32Array(n), tier = new Uint8Array(n);
-      var easy = new Set(D.easy.split(" ")), mid = new Set(D.mid.split(" ")), i = 0;
+      var easy = D.easy.split(" "), mid = D.mid.split(" "), i = 0, ei = 0, mi = 0;  /* las tres listas están ordenadas: "fáciles" y "medias" se recorren en paralelo, sin crear conjuntos */
       window.__WB_DICT = null;
       (function chunk() {
         var end = Math.min(n, i + 50000);
         for (; i < end; i++) {
           var w = words[i], m = 0;
           for (var c = 0; c < w.length; c++) m |= 1 << wbIdx(w.charCodeAt(c));
-          masks[i] = m; tier[i] = easy.has(w) ? 1 : mid.has(w) ? 2 : 3;
+          masks[i] = m; if (w === easy[ei]) { tier[i] = 1; ei++; } else if (w === mid[mi]) { tier[i] = 2; mi++; } else tier[i] = 3;
         }
         if (i < n) { setTimeout(chunk, 0); return; }
         wbD = { words: words, masks: masks, tier: tier }; wbLoading = false; cb(true);
