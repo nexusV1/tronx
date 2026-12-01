@@ -890,19 +890,29 @@
     <div class="wb-hero" aria-hidden="true"><b class="wt">W</b><b class="wt">O</b><b class="wt">R</b><b class="wt">D</b></div>
     <h2 class="wb-title">Word <em>Battle</em></h2>
     <span class="wb-betatag">Versión beta</span>
-    <p class="wb-sub">Mismas letras para los dos. Gana quien arme la palabra más larga.</p>
+    <p class="wb-sub">Mismas letras para los dos. Una ruleta decide cuántas palabras hay que armar.</p>
     <div class="wb-seg" id="wbLevel" role="group" aria-label="Dificultad de la IA">
       <button type="button" data-l="easy" aria-pressed="false">Fácil</button>
       <button type="button" data-l="normal" aria-pressed="true">Normal</button>
       <button type="button" data-l="hard" aria-pressed="false">Difícil</button>
     </div>
     <ul class="wb-rules">
-      <li><b>1</b><span>Recibís 10 letras, las mismas que la IA. Cada una se usa una sola vez.</span></li>
-      <li><b>2</b><span>Armá una palabra válida en español, sin tildes, antes de que se acabe el tiempo.</span></li>
-      <li><b>3</b><span>Gana la más larga. Si empatan, gana quien la termine primero.</span></li>
+      <li><b>1</b><span>La ruleta sortea de 1 a 10: esa es la cantidad de palabras que deben formar los dos.</span></li>
+      <li><b>2</b><span>Con 10 letras compartidas, armá palabras distintas y válidas en español, sin tildes. Las letras se reutilizan entre palabras.</span></li>
+      <li><b>3</b><span>Gana quien complete todas con más letras. Si empatan, gana quien termine primero.</span></li>
     </ul>
     <button class="wb-play" id="wbPlay" type="button" disabled><span id="wbPlayTx">Cargando diccionario…</span></button>
     <p class="wb-score0" id="wbScore0" hidden></p>
+  </section>
+  <section class="wb-roul" id="wbRoul" hidden aria-live="polite">
+    <h2 class="wb-rt">Ruleta de palabras</h2>
+    <div class="wb-wheel">
+      <svg class="wb-rim" viewBox="-100 -100 200 200" aria-hidden="true"><defs><linearGradient id="wbRimG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4b5fd"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><g id="wbRim"></g></svg>
+      <svg class="wb-disc" viewBox="-100 -100 200 200" aria-hidden="true"><g id="wbDisc"></g></svg>
+      <div class="wb-ptr" id="wbPtr" aria-hidden="true"><svg viewBox="0 0 24 30"><path d="M12 29L2 8a11 11 0 0 1 20 0z"/></svg></div>
+      <div class="wb-hub cd" id="wbHub"></div>
+    </div>
+    <p class="wb-rcap" id="wbRCap"></p>
   </section>
   <section class="wb-game" id="wbGame" hidden>
     <div class="wb-vs">
@@ -914,6 +924,7 @@
       <div class="wb-pl ai" id="wbAi"><span class="av">IA</span><b id="wbAiName">Tronx IA</b><i class="st" id="wbAiSt"></i></div>
     </div>
     <div class="wb-turn" id="wbTurn" aria-live="polite"></div>
+    <div class="wb-found" id="wbFound" hidden aria-label="Palabras formadas"></div>
     <div class="wb-stage" id="wbStage">
       <div class="wb-lab" id="wbLab">Tu palabra</div>
       <div class="wb-cnt" id="wbCnt"></div>

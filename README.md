@@ -147,6 +147,8 @@ El número tiene la forma `X.Y.Z` y el último número (`Z`) cuenta cuántas cos
 
 ## Cambios
 
+**1.79.0**: Word Battle con ruleta de palabras: cuenta regresiva, giro automático con desaceleración y un número de 1 a 10 que fija cuántas palabras forman el jugador y la IA.
+
 **1.78.9**: Word Battle con tablero y fichas en 3D: casilleros, bandeja, vuelo en perspectiva de cada ficha y diseño listo para skins.
 
 **1.78.8**: Word Battle con sonido y festejo: sonidos sintetizados con botón para silenciar, destellos al ganar y palabras alternativas al final de la ronda.

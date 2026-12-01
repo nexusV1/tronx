@@ -2,8 +2,10 @@
    * Duelo contra la IA: las dos partes reciben las mismas 10 letras y arman una palabra válida en español.
    * Gana la más larga; si empatan, gana quien la completó primero.
    * El diccionario (js/wb-dict.js) se carga solo la primera vez que se abre el juego. */
-  var WB_DUR = 60000, WB_N = 10, WB_LS = "tronx.wb.level";
-  var wbD = null, wbLoading = false, wbFailed = false, wbG = null, wbLevel = "normal", wbWins = { me: 0, ai: 0 }, wbTick = 0, wbTimers = [], wbOpenNow = false;
+  var WB_N = 10, WB_LS = "tronx.wb.level";
+  /* tiempo de la partida: 60 s para una palabra y 15 s más por cada palabra extra */
+  function wbDur(n) { return 60000 + (n - 1) * 15000; }
+  var wbD = null, wbLoading = false, wbFailed = false, wbG = null, wbLevel = "normal", wbWins = { me: 0, ai: 0 }, wbTick = 0, wbTimers = [], wbRaf = 0, wbOpenNow = false;
   try { var wbSaved = localStorage.getItem(WB_LS); if (wbSaved === "easy" || wbSaved === "normal" || wbSaved === "hard") wbLevel = wbSaved; } catch (e) { /* sin almacenamiento */ }
 
   /* ----- sonidos (sintetizados, sin archivos). Respetan el ajuste de sonido de la app y tienen su propio botón ----- */
@@ -33,6 +35,10 @@
     tick: function (hi) { wbNote(hi ? 1320 : 990, 0.04, "square", 0.03, 0); },
     win: function () { [523, 659, 784, 1047].forEach(function (f, i) { wbNote(f, 0.22, "triangle", 0.07, i * 0.1); }); wbNote(1047, 0.5, "sine", 0.05, 0.42); },
     lose: function () { wbNote(392, 0.25, "triangle", 0.06, 0, 330); wbNote(294, 0.4, "triangle", 0.06, 0.24, 240); },
+    rtick: function (v) { wbNote(1500 + (v || 0) * 40, 0.025, "square", 0.028, 0); wbNote(240, 0.03, "triangle", 0.05, 0); },
+    rcount: function (last) { wbNote(last ? 880 : 660, 0.1, "sine", 0.06, 0, last ? 1180 : 720); },
+    rstart: function () { wbNote(300, 0.5, "sawtooth", 0.035, 0, 900); },
+    rstop: function () { wbNote(110, 0.4, "sine", 0.16, 0, 60); [523, 659, 784, 1047].forEach(function (f, i) { wbNote(f, 0.5, "triangle", 0.06, 0.04 + i * 0.06); }); wbNote(1568, 0.7, "sine", 0.04, 0.3); },
     draw: function () { wbNote(440, 0.18, "triangle", 0.055, 0); wbNote(440, 0.18, "triangle", 0.055, 0.2); }
   };
   function wbSndUI() { var b = $("wbSnd"); b.setAttribute("aria-pressed", wbSndOn() ? "true" : "false"); b.classList.toggle("off", !wbSndOn()); }
@@ -117,17 +123,40 @@
   /* la IA elige palabra y tiempo de respuesta según la dificultad. Usa palabras de uso común y un largo
      parecido al que podría lograr una persona: Fácil 4-5 letras, Normal 6-7, Difícil 8-9 */
   function wbLongest(sol, maxTier) { for (var len = WB_N; len >= 3; len--) if (wbFrom(sol, maxTier, len).length) return len; return 0; }
-  function wbPlan(sol, level) {
-    var maxTier = level === "easy" ? 1 : 2, top = wbLongest(sol, maxTier), pool = [], len;
+  function wbFree(sol, maxTier, len, used) {
+    var out = [], arr = sol.by[len] || [], i;
+    for (i = 0; i < arr.length; i++) if (wbD.tier[arr[i]] <= maxTier && !used[arr[i]]) out.push(arr[i]);
+    return out;
+  }
+  function wbCountWords(sol) { var n = 0; for (var len = 3; len <= WB_N; len++) n += (sol.by[len] || []).length; return n; }
+  /* la IA arma `need` palabras distintas, con el largo propio de cada nivel, y un momento de finalización para cada una */
+  function wbPlan(sol, level, need) {
+    var maxTier = level === "easy" ? 1 : 2, top = wbLongest(sol, maxTier), used = {}, words = [], i, d, c, t, len;
     if (!top) { maxTier = 3; top = wbLongest(sol, 3); }
-    var span = level === "easy" ? [4, 5] : level === "normal" ? [6, 7] : [8, 9];
-    var target = Math.max(3, Math.min(top, span[0] + Math.floor(Math.random() * (span[1] - span[0] + 1))));
-    for (len = target; len >= 3 && !pool.length; len--) pool = wbFrom(sol, maxTier, len);
-    for (len = target + 1; len <= WB_N && !pool.length; len++) pool = wbFrom(sol, maxTier, len);
-    var w = wbD.words[pool[Math.floor(Math.random() * pool.length)]];
-    var range = level === "easy" ? [24000, 46000] : level === "normal" ? [14000, 34000] : [9000, 24000];
-    var at = wbRand(range[0], range[1]) + (w.length - 5) * 900;
-    return { word: w, at: Math.round(Math.max(5000, Math.min(52000, at))), done: false };
+    var span = level === "easy" ? [4, 5] : level === "normal" ? [6, 7] : [8, 9], tiers = [maxTier, 3];
+    for (i = 0; i < need; i++) {
+      var target = Math.max(3, Math.min(top, span[0] + Math.floor(Math.random() * (span[1] - span[0] + 1)))), pick = -1;
+      for (t = 0; t < 2 && pick < 0; t++) {
+        for (d = 0; d <= WB_N && pick < 0; d++) {
+          for (c = 0; c < 2 && pick < 0; c++) {
+            len = c ? target + d : target - d; if (len < 3 || len > WB_N) continue;
+            var pool = wbFree(sol, tiers[t], len, used);
+            if (pool.length) pick = pool[Math.floor(Math.random() * pool.length)];
+          }
+        }
+      }
+      if (pick < 0) break;
+      used[pick] = 1; words.push(wbD.words[pick]);
+    }
+    /* la primera palabra tarda lo que tardaba antes; cada una de las siguientes, un tramo más corto */
+    var first = level === "easy" ? [24000, 46000] : level === "normal" ? [14000, 34000] : [9000, 24000];
+    var per = level === "easy" ? [13000, 22000] : level === "normal" ? [9000, 15000] : [6000, 10000];
+    var at = [], tm = wbRand(first[0], first[1]) + (words[0].length - 5) * 900;
+    at.push(tm);
+    for (i = 1; i < words.length; i++) { tm += wbRand(per[0], per[1]) + (words[i].length - 5) * 600; at.push(tm); }
+    var limit = need === 1 ? 52000 : wbDur(need) * 0.86, k = tm > limit ? limit / tm : 1;
+    at = at.map(function (x) { return Math.round(Math.max(5000, x * k)); });
+    return { words: words, at: at, n: 0, done: false, time: at[at.length - 1] };
   }
   /* la mejor palabra posible (entre las más largas, la más común) */
   function wbBestWord(sol, forceAll) {
@@ -151,10 +180,10 @@
   }
   /* ----- pantalla ----- */
   function wbShow(name) {
-    $("wbStart").hidden = name !== "start"; $("wbGame").hidden = name === "start"; $("wbRes").hidden = name !== "res";
+    $("wbStart").hidden = name !== "start"; $("wbRoul").hidden = name !== "roul"; $("wbGame").hidden = name === "start" || name === "roul"; $("wbRes").hidden = name !== "res";
     $("wb").classList.toggle("ended", name === "res");
   }
-  function wbClearTimers() { wbTimers.forEach(clearTimeout); wbTimers = []; clearInterval(wbTick); wbTick = 0; }
+  function wbClearTimers() { wbTimers.forEach(clearTimeout); wbTimers = []; clearInterval(wbTick); wbTick = 0; if (wbRaf) { cancelAnimationFrame(wbRaf); wbRaf = 0; } }
   function wbLater(fn, ms) { var t = setTimeout(fn, ms); wbTimers.push(t); return t; }
   function wbBuzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* sin vibración */ } }
   function wbFmt(ms) { return (ms / 1000).toFixed(1).replace(".", ",") + " s"; }
@@ -178,7 +207,7 @@
     wbShow("start"); wbStartUI(); $("wb").hidden = false; wbOpenNow = true; pushLayer("wordbattle");
     if (!wbD) wbLoad(function () { if (wbOpenNow) wbStartUI(); });
   }
-  function wbStop() { wbClearTimers(); wbG = null; wbOpenNow = false; }
+  function wbStop() { wbClearTimers(); wbMatch.tok = null; wbG = null; wbOpenNow = false; }
   registerLayer("wordbattle", function () { wbStop(); $("wb").hidden = true; });
 
   /* ----- partida ----- */
@@ -210,15 +239,15 @@
     lf.animate([{ transform: "translateY(0) translateZ(0) rotateX(0)" }, { transform: "translateY(-" + (big ? 16 : 12) + "px) translateZ(" + (big ? 60 : 44) + "px) rotateX(-" + (big ? 22 : 16) + "deg)", offset: 0.45 }, { transform: "translateY(0) translateZ(0) rotateX(0)" }], { duration: big ? 520 : 380, delay: delay, easing: "ease-out" });
   }
   function wbLayoutZ(t) { var G = wbG; if (G && G.tiles.indexOf(t) >= 0) t.el.style.zIndex = G.word.indexOf(t) >= 0 ? 3 : 2; }
-  function wbRound() {
+  function wbRound(need) {
     wbClearTimers();
-    var letters, sol, tries = 0;
-    do { letters = wbDealLetters(); sol = wbSolve(letters); } while (++tries < 14 && sol.best < 6);
+    var letters, sol, tries = 0, minWords = Math.max(12, need * 3);
+    do { letters = wbDealLetters(); sol = wbSolve(letters); } while (++tries < 30 && (sol.best < 6 || wbCountWords(sol) < minWords));
     var stage = $("wbStage"); stage.querySelectorAll(".wb-tile,.wb-hole,.wb-board,.wb-tray,.wb-slot").forEach(function (x) { x.remove(); });
     var board = el("div", "wb-board"), tray = el("div", "wb-tray"), slots = [], k;
     stage.appendChild(board); stage.appendChild(tray);
     for (k = 0; k < WB_N; k++) { var sl = el("div", "wb-slot"); stage.appendChild(sl); slots.push(sl); }
-    var G = { letters: letters, sol: sol, best: wbBestWord(sol), tiles: [], word: [], slots: slots, ai: wbPlan(sol, wbLevel), locked: false, ended: false, pWord: "", pTime: null, t0: 0, live: false, first: true };
+    var G = { letters: letters, sol: sol, best: wbBestWord(sol), tiles: [], word: [], slots: slots, ai: wbPlan(sol, wbLevel, need), need: need, dur: wbDur(need), words: [], busy: false, locked: false, ended: false, pWord: "", pTime: null, t0: 0, live: false, first: true };
     letters.forEach(function (ch, i) {
       var h = el("div", "wb-hole"); stage.appendChild(h);
       var b = el("button", "wb-tile"); b.type = "button"; b.setAttribute("aria-label", "Letra " + ch.toUpperCase());
@@ -227,7 +256,8 @@
       b.addEventListener("click", function () { wbToggle(t); });
       stage.appendChild(b); G.tiles.push(t);
     });
-    wbG = G; wbShow("game"); wbUI(); wbLayout();
+    $("wbFound").textContent = ""; $("wbFound").hidden = need < 2;
+    wbG = G; wbShow("game"); wbUI(); wbLayout(); wbClock();
     G.first = false;
     /* reparto: las fichas caen sobre la bandeja, una tras otra */
     G.tiles.forEach(function (t, i) {
@@ -247,15 +277,15 @@
   function wbWord() { return wbG.word.map(function (t) { return t.ch; }).join(""); }
   function wbClearBad() { var G = wbG; if (!G || (!G.msg && !G.badOn)) return; G.msg = ""; G.badOn = false; clearTimeout(G.msgT); G.tiles.forEach(function (t) { t.el.classList.remove("bad"); }); }
   function wbToggle(t) {
-    var G = wbG; if (!G || !G.live || G.locked || G.ended) return;
+    var G = wbG; if (!G || !G.live || G.locked || G.busy || G.ended) return;
     var i = G.word.indexOf(t);
     if (i >= 0) { G.word.splice(i, 1); WB_SND.drop(); } else if (G.word.length < WB_N) { G.word.push(t); WB_SND.pick(); } else return;
     wbClearBad(); wbBuzz(6); wbLayout(); wbUI();
   }
-  function wbUndo() { var G = wbG; if (!G || !G.live || G.locked || G.ended || !G.word.length) return; G.word.pop(); WB_SND.drop(); wbClearBad(); wbBuzz(6); wbLayout(); wbUI(); }
-  function wbClearAll() { var G = wbG; if (!G || !G.live || G.locked || G.ended || !G.word.length) return; G.word = []; WB_SND.drop(); wbClearBad(); wbBuzz(8); wbLayout(); wbUI(); }
+  function wbUndo() { var G = wbG; if (!G || !G.live || G.locked || G.busy || G.ended || !G.word.length) return; G.word.pop(); WB_SND.drop(); wbClearBad(); wbBuzz(6); wbLayout(); wbUI(); }
+  function wbClearAll() { var G = wbG; if (!G || !G.live || G.locked || G.busy || G.ended || !G.word.length) return; G.word = []; WB_SND.drop(); wbClearBad(); wbBuzz(8); wbLayout(); wbUI(); }
   function wbMix() {
-    var G = wbG; if (!G || !G.live || G.locked || G.ended) return;
+    var G = wbG; if (!G || !G.live || G.locked || G.busy || G.ended) return;
     var free = G.tiles.filter(function (t) { return G.word.indexOf(t) < 0; }), slots = wbShuffle(free.map(function (t) { return t.slot; }));
     free.forEach(function (t, i) { t.slot = slots[i]; wbHop(t, i * 25); });
     wbBuzz(8); wbLayout();
@@ -292,66 +322,87 @@
   }
   function wbUI() {
     var G = wbG; if (!G) return;
-    var n = G.word.length, ok = $("wbOk");
+    var n = G.word.length, ok = $("wbOk"), multi = G.need > 1, k = G.words.length;
     $("wbCnt").textContent = n ? n + (n === 1 ? " letra" : " letras") : "";
     $("wbStage").classList.toggle("empty", !n);
-    $("wbLab").textContent = n ? "Tu palabra" : "Tu palabra · tocá las fichas";
-    G.slots.forEach(function (sl, k) { sl.classList.toggle("next", k === n && !G.locked && !G.ended && G.live && n < WB_N); sl.classList.toggle("full", k < n); });
-    ok.disabled = !G.live || G.locked || G.ended || n < 3;
-    ok.textContent = G.locked ? "Palabra enviada" : "Confirmar palabra";
-    ["wbUndo", "wbClear", "wbShuffle"].forEach(function (id) { $(id).disabled = !G.live || G.locked || G.ended; });
+    var base = multi ? "Palabra " + Math.min(k + 1, G.need) + " de " + G.need : "Tu palabra";
+    $("wbLab").textContent = n || !G.live ? base : base + " · tocá las fichas";
+    G.slots.forEach(function (sl, i) { sl.classList.toggle("next", i === n && !G.locked && !G.busy && !G.ended && G.live && n < WB_N); sl.classList.toggle("full", i < n); });
+    ok.disabled = !G.live || G.locked || G.busy || G.ended || n < 3;
+    ok.textContent = G.locked ? (multi ? "Palabras enviadas" : "Palabra enviada") : multi && k === G.need - 1 ? "Confirmar última palabra" : "Confirmar palabra";
+    ["wbUndo", "wbClear", "wbShuffle"].forEach(function (id) { $(id).disabled = !G.live || G.locked || G.busy || G.ended; });
     var me = $("wbMe"), ai = $("wbAi"), turn = $("wbTurn"), tx, cls;
     me.classList.toggle("on", G.live && !G.locked && !G.ended); ai.classList.toggle("on", G.live && !G.ai.done && !G.ended);
-    $("wbMeSt").textContent = G.locked ? "Palabra lista" : G.live ? "Armando" : "Preparando"; $("wbMeSt").className = "st" + (G.locked ? " done" : "");
-    $("wbAiSt").textContent = G.ai.done ? "Palabra lista" : G.live ? "Pensando" : "Preparando"; $("wbAiSt").className = "st" + (G.ai.done ? " done" : "");
+    $("wbMeSt").textContent = multi ? k + "/" + G.need : G.locked ? "Palabra lista" : G.live ? "Armando" : "Preparando"; $("wbMeSt").className = "st" + (G.locked ? " done" : "");
+    $("wbAiSt").textContent = multi ? G.ai.n + "/" + G.need : G.ai.done ? "Palabra lista" : G.live ? "Pensando" : "Preparando"; $("wbAiSt").className = "st" + (G.ai.done ? " done" : "");
     if (G.ended) { tx = "Ronda terminada"; cls = "end"; }
     else if (!G.live) { tx = "Se reparten las letras…"; cls = "wait"; }
-    else if (G.locked && !G.ai.done) { tx = "Palabra enviada · la IA sigue pensando"; cls = "wait"; }
+    else if (G.busy) { tx = "¡Bien! " + k + " de " + G.need + " palabras"; cls = "wait"; }
+    else if (G.locked && !G.ai.done) { tx = multi ? "Completaste todas · la IA sigue" : "Palabra enviada · la IA sigue pensando"; cls = "wait"; }
     else if (G.ai.done && !G.locked) { tx = "La IA ya terminó · ¡apurate!"; cls = "hurry"; }
-    else { tx = "Tu turno · armá tu palabra"; cls = "me"; }
+    else { tx = multi ? "Formá " + G.need + " palabras distintas" : "Tu turno · armá tu palabra"; cls = "me"; }
     if (G.msg) { tx = G.msg; cls = "bad"; }
     turn.className = "wb-turn " + cls; turn.textContent = tx;
   }
   function wbClock() {
     var G = wbG; if (!G) return;
-    var left = Math.max(0, WB_DUR - (G.live ? performance.now() - G.t0 : 0)), s = Math.ceil(left / 1000);
+    var left = Math.max(0, G.dur - (G.live ? performance.now() - G.t0 : 0)), s = Math.ceil(left / 1000);
     $("wbTime").textContent = Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60);
     var C = 2 * Math.PI * 44, ring = $("wbRing");
-    ring.style.strokeDasharray = C.toFixed(2); ring.style.strokeDashoffset = (C * (1 - left / WB_DUR)).toFixed(2);
+    ring.style.strokeDasharray = C.toFixed(2); ring.style.strokeDashoffset = (C * (1 - left / G.dur)).toFixed(2);
     $("wbClock").className = "wb-clock" + (left <= 6000 ? " crit" : left <= 15000 ? " warn" : "");
   }
   function wbStep() {
     var G = wbG; if (!G || G.ended) return;
     var el0 = performance.now() - G.t0;
     wbClock();
-    var sec = Math.ceil((WB_DUR - el0) / 1000);
+    var sec = Math.ceil((G.dur - el0) / 1000);
     if (sec <= 5 && sec > 0 && sec !== G.lastTick && !G.locked) { G.lastTick = sec; WB_SND.tick(sec <= 2); }
-    if (!G.ai.done && el0 >= G.ai.at) { G.ai.done = true; G.ai.time = G.ai.at; wbBuzz(12); WB_SND.ai(); wbUI(); wbCheck(); }
-    if (el0 >= WB_DUR) wbTimeUp();
+    var moved = false;
+    while (!G.ai.done && G.ai.n < G.ai.words.length && el0 >= G.ai.at[G.ai.n]) {
+      G.ai.n++; moved = true;
+      if (G.ai.n >= G.ai.words.length) { G.ai.done = true; G.ai.time = G.ai.at[G.ai.n - 1]; }
+    }
+    if (moved) { wbBuzz(12); WB_SND.ai(); wbUI(); wbCheck(); }
+    if (el0 >= G.dur) wbTimeUp();
   }
   function wbTimeUp() {
     var G = wbG; if (!G || G.ended) return;
     if (!G.locked) {
-      var w = wbWord(); G.locked = true; G.pTime = WB_DUR;
-      G.pWord = w.length >= 3 && wbIsWord(w) ? w : "";
+      var w = wbWord();
+      if (w.length >= 3 && wbIsWord(w) && G.words.indexOf(w) < 0 && G.words.length < G.need) { G.words.push(w); G.pTime = G.dur; }
+      G.locked = true;
     }
-    if (!G.ai.done) { G.ai.done = true; G.ai.time = G.ai.at; }
+    if (!G.ai.done) { G.ai.n = G.ai.words.length; G.ai.done = true; G.ai.time = G.ai.at[G.ai.at.length - 1]; }
     wbFinish();
   }
+  function wbFoundUI() {
+    var G = wbG, box = $("wbFound"); if (!G || G.need < 2) return;
+    box.textContent = ""; G.words.forEach(function (w) { var c = el("span", "chp"); c.textContent = w.toUpperCase(); box.appendChild(c); });
+  }
   function wbConfirm() {
-    var G = wbG; if (!G || !G.live || G.locked || G.ended) return;
+    var G = wbG; if (!G || !G.live || G.locked || G.busy || G.ended) return;
     var w = wbWord();
     if (w.length < 3) return;
-    if (!wbIsWord(w)) {
-      G.badOn = true; G.msg = "«" + w.toUpperCase() + "» no está en el diccionario";
+    var why = !wbIsWord(w) ? "«" + w.toUpperCase() + "» no está en el diccionario" : G.words.indexOf(w) >= 0 ? "Ya usaste «" + w.toUpperCase() + "»" : "";
+    if (why) {
+      G.badOn = true; G.msg = why;
       G.word.forEach(function (t) { t.el.classList.remove("bad"); void t.el.offsetWidth; t.el.classList.add("bad"); });
       wbBuzz([30, 40, 30]); WB_SND.bad(); wbUI();
       clearTimeout(G.msgT); G.msgT = setTimeout(function () { if (wbG === G) { G.msg = ""; G.word.forEach(function (t) { t.el.classList.remove("bad"); }); wbUI(); } }, 1700);
       return;
     }
-    G.locked = true; G.pWord = w; G.pTime = Math.round(performance.now() - G.t0); G.msg = "";
+    G.msg = ""; G.words.push(w); G.pTime = Math.round(performance.now() - G.t0);
     G.word.forEach(function (t, i) { t.el.style.setProperty("--d", i * 70 + "ms"); t.el.classList.add("lock"); wbHop(t, i * 70, true); });
-    wbBuzz([12, 30, 18]); WB_SND.lock(); wbUI(); wbCheck();
+    wbBuzz([12, 30, 18]); WB_SND.lock(); wbFoundUI();
+    if (G.words.length >= G.need) { G.locked = true; wbUI(); wbCheck(); return; }
+    /* quedan palabras: se despeja el tablero y las fichas vuelven a la bandeja */
+    G.busy = true; wbUI();
+    wbLater(function () {
+      if (wbG !== G || G.ended) return;
+      G.tiles.forEach(function (t) { t.el.classList.remove("lock"); });
+      G.word = []; G.busy = false; wbLayout(); wbUI();
+    }, 620);
   }
   function wbCheck() { var G = wbG; if (G && G.locked && G.ai.done && !G.ended) wbFinish(); }
   function wbFinish() {
@@ -361,38 +412,119 @@
   }
 
   /* ----- resultado ----- */
-  function wbCol(box, title, word, time, win, who) {
+  function wbLetters(a) { return a.join("").length; }
+  function wbCol(box, title, words, time, win, who) {
     box.textContent = ""; box.className = "wb-col " + who + (win ? " win" : "");
     var h = el("b", "who"); h.textContent = title; box.appendChild(h);
-    var row = el("div", "wrow");
-    if (word) word.split("").forEach(function (ch, i) {
+    var row = el("div", "wrow" + (words.length > 1 ? " many" : ""));
+    if (words.length === 1) words[0].split("").forEach(function (ch, i) {
       var t = el("span", "mt"); t.textContent = ch.toUpperCase(); t.style.animationDelay = 200 + i * 70 + "ms"; row.appendChild(t);
-    }); else { var no = el("i", "none"); no.textContent = "Sin palabra"; row.appendChild(no); }
+    });
+    else if (words.length) words.forEach(function (w, i) { var c = el("span", "chp"); c.textContent = w.toUpperCase(); c.style.animationDelay = 120 + i * 50 + "ms"; row.appendChild(c); });
+    else { var no = el("i", "none"); no.textContent = "Sin palabra"; row.appendChild(no); }
     box.appendChild(row);
     var n = el("div", "num"), l = el("span"), tm = el("span");
-    l.innerHTML = "<b>" + word.length + "</b> letras"; tm.innerHTML = "<b>" + (time == null ? "—" : wbFmt(time)) + "</b> de tiempo";
+    if (wbG.need > 1) { var c0 = el("span"); c0.innerHTML = "<b>" + words.length + "/" + wbG.need + "</b> palabras"; n.appendChild(c0); }
+    l.innerHTML = "<b>" + wbLetters(words) + "</b> letras"; tm.innerHTML = "<b>" + (time == null ? "—" : wbFmt(time)) + "</b> de tiempo";
     n.appendChild(l); n.appendChild(tm); box.appendChild(n);
   }
   function wbResult() {
     var G = wbG; if (!G) return;
-    var a = G.pWord.length, b = G.ai.word.length, outcome, why;
-    if (a > b) { outcome = "win"; why = "Tu palabra tiene más letras (" + a + " contra " + b + ")."; }
-    else if (a < b) { outcome = "lose"; why = a ? "La IA formó una palabra más larga (" + b + " contra " + a + ")." : "No llegaste a formar una palabra a tiempo."; }
-    else if (G.pTime < G.ai.at) { outcome = "win"; why = "Mismas letras (" + a + "), pero terminaste primero."; }
-    else if (G.pTime > G.ai.at) { outcome = "lose"; why = "Mismas letras (" + a + "), pero la IA terminó primero."; }
+    var pc = G.words.length, ac = G.ai.words.length, pl = wbLetters(G.words), al = wbLetters(G.ai.words), N = G.need, outcome, why;
+    var pDone = pc >= N, pTime = pDone ? G.pTime : null;
+    if (pc !== ac) {
+      outcome = pc > ac ? "win" : "lose";
+      why = N === 1 ? "No llegaste a formar una palabra a tiempo." : "Formaste " + pc + " de " + N + " palabras; la IA completó las " + N + ".";
+    } else if (pl !== al) {
+      outcome = pl > al ? "win" : "lose";
+      why = N === 1 ? (pl > al ? "Tu palabra tiene más letras (" + pl + " contra " + al + ")." : "La IA formó una palabra más larga (" + al + " contra " + pl + ").")
+        : (pl > al ? "Completaste las " + N + " palabras con más letras en total (" + pl + " contra " + al + ")." : "La IA sumó más letras en total (" + al + " contra " + pl + ").");
+    } else if (G.pTime < G.ai.time) { outcome = "win"; why = (N === 1 ? "Mismas letras (" + pl + ")" : "Mismo total de letras (" + pl + ")") + ", pero terminaste primero."; }
+    else if (G.pTime > G.ai.time) { outcome = "lose"; why = (N === 1 ? "Mismas letras (" + pl + ")" : "Mismo total de letras (" + pl + ")") + ", pero la IA terminó primero."; }
     else { outcome = "draw"; why = "Mismas letras y mismo tiempo."; }
     if (outcome === "win") wbWins.me++; else if (outcome === "lose") wbWins.ai++;
     var v = $("wbVerdict"); v.className = "wb-verdict " + outcome; v.textContent = outcome === "win" ? "¡Ganaste!" : outcome === "lose" ? "Perdiste" : "Empate";
     $("wbWhy").textContent = why;
-    wbCol($("wbColMe"), $("wbMeName").textContent, G.pWord, G.pWord ? G.pTime : null, outcome === "win", "me");
-    wbCol($("wbColAi"), $("wbAiName").textContent, G.ai.word, G.ai.time, outcome === "lose", "ai");
-    var bw = G.best; if (Math.max(a, b) > bw.length) bw = wbBestWord(G.sol, true);
+    wbCol($("wbColMe"), $("wbMeName").textContent, G.words, pTime, outcome === "win", "me");
+    wbCol($("wbColAi"), $("wbAiName").textContent, G.ai.words, G.ai.time, outcome === "lose", "ai");
+    var longest = Math.max.apply(null, G.words.concat(G.ai.words).map(function (w) { return w.length; }).concat([0]));
+    var bw = G.best; if (longest > bw.length) bw = wbBestWord(G.sol, true);
     $("wbBest").textContent = bw ? "Mejor palabra posible: " + bw.toUpperCase() + " (" + bw.length + " letras)" : "";
-    var oth = wbOthers(G.sol, [bw, G.pWord, G.ai.word], 4), ob = $("wbOthers"); ob.textContent = ""; ob.hidden = !oth.length;
+    var oth = wbOthers(G.sol, [bw].concat(G.words, G.ai.words), 4), ob = $("wbOthers"); ob.textContent = ""; ob.hidden = !oth.length;
     if (oth.length) { var ol = el("span", "lab"); ol.textContent = "También se podía"; ob.appendChild(ol); oth.forEach(function (w) { var c = el("span", "chp"); c.textContent = w.toUpperCase(); ob.appendChild(c); }); }
     $("wbTally").textContent = "Marcador · Tú " + wbWins.me + " – " + wbWins.ai + " IA";
     wbShow("res"); wbBuzz(outcome === "win" ? [20, 40, 30, 40, 60] : 20); WB_SND[outcome]();
     if (outcome === "win") wbConfetti();
+  }
+
+  /* ----- ruleta de palabras: sortea cuántas palabras debe formar cada participante en la partida ----- */
+  var WB_NS = "http://www.w3.org/2000/svg", WB_SPIN = 6400;
+  /* entero al azar entre a y b (inclusive); usa el generador criptográfico del navegador y descarta los valores sesgados */
+  function wbRandInt(a, b) {
+    var span = b - a + 1, c = window.crypto || window.msCrypto;
+    if (c && c.getRandomValues) {
+      var buf = new Uint32Array(1), lim = Math.floor(4294967296 / span) * span;
+      do { c.getRandomValues(buf); } while (buf[0] >= lim);
+      return a + (buf[0] % span);
+    }
+    return a + Math.floor(Math.random() * span);
+  }
+  function wbSvg(tag, attrs) { var n = document.createElementNS(WB_NS, tag); Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); }); return n; }
+  function wbPol(r, deg) { var a = (deg - 90) * Math.PI / 180; return [(r * Math.cos(a)).toFixed(2), (r * Math.sin(a)).toFixed(2)]; }
+  /* los números quedan siempre derechos (así un 6 nunca se confunde con un 9) aunque la rueda gire */
+  function wbUpright(node, i, ang) { node.setAttribute("transform", "rotate(" + i * 36 + ") translate(0,-62) rotate(" + (-(i * 36 + ang)).toFixed(1) + ")"); }
+  function wbBuildWheel() {
+    var disc = $("wbDisc"), rim = $("wbRim"), i, p1, p2, g;
+    disc.textContent = ""; rim.textContent = "";
+    var cols = ["#2a1b74", "#1a1250"];
+    for (i = 0; i < 10; i++) {
+      p1 = wbPol(88, i * 36 - 18); p2 = wbPol(88, i * 36 + 18);
+      disc.appendChild(wbSvg("path", { d: "M0 0L" + p1[0] + " " + p1[1] + "A88 88 0 0 1 " + p2[0] + " " + p2[1] + "Z", fill: cols[i % 2], stroke: "rgba(196,181,253,.35)", "stroke-width": "0.8", "data-i": i }));
+      g = wbSvg("text", { x: 0, y: 0, "text-anchor": "middle", "dominant-baseline": "central", "data-n": i, class: "wb-wn" }); wbUpright(g, i, 0); g.textContent = String(i + 1); disc.appendChild(g);
+    }
+    disc.appendChild(wbSvg("circle", { r: 88, fill: "none", stroke: "rgba(233,222,254,.55)", "stroke-width": "1.4" }));
+    rim.appendChild(wbSvg("circle", { r: 97, fill: "none", stroke: "url(#wbRimG)", "stroke-width": "6" }));
+    for (i = 0; i < 20; i++) { p1 = wbPol(93.500, i * 18); rim.appendChild(wbSvg("circle", { cx: p1[0], cy: p1[1], r: 1.5, class: "wb-led", style: "animation-delay:" + (i % 2 ? 0 : -0.45) + "s" })); }
+  }
+  function wbMatch() {
+    wbClearTimers(); wbAudio();
+    var N = wbRandInt(1, 10), box = $("wbRoul"), hub = $("wbHub"), cap = $("wbRCap"), pt = $("wbPtr"), disc = $("wbDisc");
+    var tok = {}; wbMatch.tok = tok;
+    box.classList.remove("spin", "stop"); disc.style.transform = "rotate(0deg)";
+    wbBuildWheel(); wbShow("roul");
+    function show(txt) { hub.textContent = txt; hub.classList.remove("pop"); void hub.offsetWidth; hub.classList.add("pop"); }
+    var c = 5; cap.textContent = "La ruleta empieza en…"; hub.className = "wb-hub cd"; show(String(c)); WB_SND.rcount(false);
+    function count() {
+      c--;
+      if (c > 0) { show(String(c)); WB_SND.rcount(c === 1); wbLater(count, 1000); }
+      else spin();
+    }
+    wbLater(count, 1000);
+    function spin() {
+      /* el número ya está decidido; la ruleta solo gira hasta mostrarlo. 5 a 7 vueltas y un pequeño desvío dentro del sector */
+      var idx = N - 1, rounds = 5 + Math.floor(Math.random() * 3), off = (Math.random() - 0.5) * 20;
+      var R = 360 * rounds + (360 - idx * 36) % 360 + off, t0 = performance.now(), last = -1, reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var nums = disc.querySelectorAll(".wb-wn");
+      cap.textContent = "Girando…"; hub.className = "wb-hub spin"; hub.textContent = ""; box.classList.add("spin"); WB_SND.rstart();
+      function frame(now) {
+        if (wbMatch.tok !== tok) return;
+        var p = Math.min(1, (now - t0) / WB_SPIN), e = 1 - Math.pow(1 - p, 4), ang = R * e;
+        disc.style.transform = "rotate(" + ang.toFixed(2) + "deg)";
+        for (var q = 0; q < nums.length; q++) wbUpright(nums[q], q, ang);
+        var seg = Math.floor((((-ang + 18) % 360) + 360) % 360 / 36);
+        if (seg !== last) { if (last >= 0) { WB_SND.rtick(seg); if (pt.animate && p < 0.97) pt.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(-22deg)", offset: 0.35 }, { transform: "rotate(0deg)" }], { duration: Math.min(260, 90 + p * 260) }); } last = seg; }
+        if (p < 1) wbRaf = requestAnimationFrame(frame); else { wbRaf = 0; done(); }
+      }
+      wbRaf = requestAnimationFrame(frame);
+    }
+    function done() {
+      box.classList.remove("spin"); box.classList.add("stop"); hub.className = "wb-hub res"; show(String(N));
+      cap.innerHTML = ""; var s1 = el("b"); s1.textContent = N === 1 ? "Debes formar 1 palabra" : "Debes formar " + N + " palabras"; cap.appendChild(s1);
+      var sub = el("small"); sub.textContent = N === 1 ? "La misma cantidad para la IA. ¡Prepará tus letras!" : "Todos forman " + N + " palabras distintas. ¡Prepará tus letras!"; cap.appendChild(sub);
+      WB_SND.rstop(); wbBuzz([30, 40, 60]);
+      var seg = $("wbDisc").querySelector('path[data-i="' + (N - 1) + '"]'); if (seg) seg.setAttribute("fill", "#7c3aed");
+      wbLater(function () { wbRound(N); }, 2600);
+    }
   }
 
   /* festejo: chispas violetas y fichas blancas que caen */
@@ -416,17 +548,17 @@
   });
   $("wbPlay").addEventListener("click", function () {
     wbAudio();
-    if (wbD) { wbRound(); return; }
+    if (wbD) { wbMatch(); return; }
     wbLoad(function () { if (wbOpenNow) wbStartUI(); }); wbStartUI();
   });
-  $("wbAgain").addEventListener("click", wbRound);
+  $("wbAgain").addEventListener("click", wbMatch);
   $("wbOk").addEventListener("click", wbConfirm);
   $("wbUndo").addEventListener("click", wbUndo);
   $("wbClear").addEventListener("click", wbClearAll);
   $("wbShuffle").addEventListener("click", wbMix);
   window.addEventListener("resize", function () { if (wbG) wbLayout(); });
   document.addEventListener("keydown", function (e) {
-    var G = wbG; if ($("wb").hidden || !G || !G.live || G.locked || G.ended || e.ctrlKey || e.metaKey || e.altKey) return;
+    var G = wbG; if ($("wb").hidden || !G || !G.live || G.locked || G.busy || G.ended || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "Enter") { e.preventDefault(); wbConfirm(); }
     else if (e.key === "Backspace") { e.preventDefault(); wbUndo(); }
     else if (e.key.length === 1) {
