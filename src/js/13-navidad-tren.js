@@ -53,13 +53,36 @@
   }
 
   /* ----- marcos del evento ----- */
-  FR_LIST.push({ id: "nv_esc", n: "Escarcha", r: "Evento", p: 0, c: "#7fc8ff", evt: "nav", f: function () {
-    var d = '<defs><linearGradient id="ef" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2fbff"/><stop offset=".5" stop-color="#7fc8ff"/><stop offset="1" stop-color="#cfe0ff"/></linearGradient></defs>', cr = "", k, p, a;
-    for (k = 0; k < 12; k++) { a = k * 30; p = frPt(58, a); cr += '<path d="M' + p[0].toFixed(1) + " " + (p[1] - (k % 2 ? 4 : 6.5)).toFixed(1) + "L" + (p[0] + 2.2).toFixed(1) + " " + p[1].toFixed(1) + "L" + p[0].toFixed(1) + " " + (p[1] + (k % 2 ? 4 : 6.5)).toFixed(1) + "L" + (p[0] - 2.2).toFixed(1) + " " + p[1].toFixed(1) + 'Z" transform="rotate(' + (a + 90) + " " + p[0].toFixed(1) + " " + p[1].toFixed(1) + ')" fill="#e6f7ff" fill-opacity="' + (k % 2 ? ".7" : ".95") + '"/>'; }
-    var s = '<circle cx="80" cy="80" r="54" stroke="#7fc8ff" stroke-opacity=".4" stroke-width="10" filter="url(#bl)"/><circle cx="80" cy="80" r="54" stroke="url(#ef)" stroke-width="5"/><circle cx="80" cy="80" r="54" stroke="#fff" stroke-opacity=".75" stroke-width="1"/>'
-      + '<circle cx="80" cy="80" r="50.4" pathLength="100" stroke="#e6f7ff" stroke-opacity=".7" stroke-width="1.6" stroke-dasharray=".5 2.6"/>'
-      + '<g class="spin" style="animation-duration:90s">' + cr + "</g>" + frSpark(80, 24, 7, "#fff", 0) + frSpark(136, 80, 5, "#cfeaff", 1.1) + frSpark(80, 136, 6, "#fff", 2.2) + frSpark(24, 80, 5, "#cfeaff", 0.6);
-    return ["", d + s];
+  FR_LIST.push({ id: "nv_esc", n: "Trineo Polar", r: "Evento", p: 0, c: "#7fc8ff", evt: "nav", f: function () {
+    var d = '<defs><linearGradient id="ef" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2fbff"/><stop offset=".5" stop-color="#7fc8ff"/><stop offset="1" stop-color="#cfe0ff"/></linearGradient>'
+      + '<linearGradient id="sl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a6e"/><stop offset="1" stop-color="#a3122c"/></linearGradient>'
+      + '<linearGradient id="rd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c58a55"/><stop offset="1" stop-color="#7a4a2a"/></linearGradient></defs>', k, p, a, caps = "", flakes = "", sp = "";
+    for (k = 0; k < 8; k++) { a = -146 + k * 16; p = frPt(56.4, a); caps += '<circle cx="' + p[0].toFixed(1) + '" cy="' + (p[1] - 0.6).toFixed(1) + '" r="' + (k % 2 ? 3.4 : 4.4) + '" fill="#fff"/>'; }
+    var fa = [-165, -148, -132, -116, -100, -84, -68, -52, -36, -20, -4, 12, 168, 150];
+    for (k = 0; k < fa.length; k++) {
+      p = frPt(64 + (k % 3) * 5, fa[k]); var dur = (3.4 + (k % 4) * 0.7).toFixed(1), bg = "-" + ((k * 0.83) % 4).toFixed(2) + "s", r = (1.1 + (k % 3) * 0.5).toFixed(1);
+      flakes += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + r + '" fill="#fff"><animateTransform attributeName="transform" type="translate" values="0 -4;' + (k % 2 ? "-3" : "3") + ' 16" dur="' + dur + 's" begin="' + bg + '" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.2;.7;1" dur="' + dur + 's" begin="' + bg + '" repeatCount="indefinite"/></circle>';
+    }
+    for (k = 0; k < 3; k++) sp += '<circle cx="' + (46 - k * 4) + '" cy="' + (143 - k * 2) + '" r="' + (2 + k * 0.7) + '" fill="#fff"><animate attributeName="opacity" values="0;.8;0" dur="1.8s" begin="-' + (k * 0.6) + 's" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 0;-9 -4" dur="1.8s" begin="-' + (k * 0.6) + 's" repeatCount="indefinite"/></circle>';
+    var ring = '<circle cx="80" cy="80" r="54" stroke="#7fc8ff" stroke-opacity=".4" stroke-width="10" filter="url(#bl)"/><circle cx="80" cy="80" r="54" stroke="url(#ef)" stroke-width="5"/><circle cx="80" cy="80" r="54" stroke="#fff" stroke-opacity=".75" stroke-width="1"/>'
+      + '<circle cx="80" cy="80" r="50.4" pathLength="100" stroke="#e6f7ff" stroke-opacity=".7" stroke-width="1.6" stroke-dasharray=".5 2.6"/>' + caps + frSpark(30, 40, 4, "#fff", 0.4) + frSpark(132, 46, 5, "#cfeaff", 1.3);
+    var leg = function (x, y, x2, y2, v) { return '<path d="M' + x + " " + y + "L" + x2 + " " + y2 + '" stroke="#6e4126" stroke-width="2.2" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" values="' + (-v) + " " + x + " " + y + ";" + v + " " + x + " " + y + ";" + (-v) + " " + x + " " + y + '" dur=".9s" repeatCount="indefinite"/></path>'; };
+    var sl = '<ellipse cx="80" cy="152.5" rx="34" ry="2.4" fill="#7fc8ff" fill-opacity=".35" filter="url(#bl2)"/><path d="M42 146 Q80 134 118 146 Q118 153 80 154 Q42 153 42 146Z" fill="#f4fbff"/><path d="M52 148 Q80 141 108 148" stroke="#cfe6ff" stroke-width="1" fill="none"/>' + sp
+      + '<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -1.3;0 0" dur="1.8s" repeatCount="indefinite"/>'
+      + '<rect x="62" y="119.5" width="9.5" height="9.5" rx="1.2" fill="#3aa0ff"/><rect x="66" y="119.5" width="1.8" height="9.5" fill="#ffd56a"/><rect x="62" y="123.5" width="9.5" height="1.8" fill="#ffd56a"/>'
+      + '<rect x="72.5" y="122.5" width="8" height="6.5" rx="1.2" fill="#2fbf71"/><rect x="76" y="122.5" width="1.6" height="6.5" fill="#fff"/>'
+      + '<path d="M55 128 L90 128 Q92 138 84 141 L63 141 Q55 138 55 128Z" fill="url(#sl)"/><path d="M54 128.4 L91 128.4" stroke="#ffd56a" stroke-width="2.2" stroke-linecap="round"/><path d="M90.5 128 Q96 127 96 122" stroke="#ffd56a" stroke-width="2" stroke-linecap="round" fill="none"/>'
+      + '<path d="M63 141 L63 146.5 M83 141 L83 146.5" stroke="#cfe0f5" stroke-width="1.6"/><path d="M53 147 L89 147 Q97 147 97 141.5" stroke="#eaf4ff" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M53 147 Q48.5 147 48.5 142" stroke="#eaf4ff" stroke-width="2" stroke-linecap="round" fill="none"/>'
+      + '<path d="M101 135 L92 135.5" stroke="#ffd56a" stroke-width="1.4"/><path d="M100 132 Q96.5 130 97.5 127.4" stroke="#f4fbff" stroke-width="2.4" stroke-linecap="round" fill="none"/>'
+      + leg(104, 138, 101, 148, 14) + leg(113, 138, 117, 148, -14)
+      + '<ellipse cx="108.5" cy="135" rx="9.4" ry="5.2" fill="url(#rd)"/><ellipse cx="114" cy="136.4" rx="4" ry="3" fill="#ecd0a6"/>'
+      + leg(107, 138, 104, 148, -14) + leg(116, 138, 120, 148, 14)
+      + '<path d="M113 132 L117 124 L122 126.4 L118 135Z" fill="#a66b3d"/><ellipse cx="121" cy="124" rx="4.4" ry="3.3" transform="rotate(-18 121 124)" fill="#b57843"/><ellipse cx="125.3" cy="126" rx="2.8" ry="2.1" fill="#8d5733"/>'
+      + '<path d="M118.6 121 L116 118 L120.6 119.4Z" fill="#7a4a2a"/><circle cx="122.4" cy="123.2" r=".9" fill="#1b1224"/>'
+      + '<path d="M120 121 L119 114.4 M119.2 116.8 L116.2 114.8 M119 114.4 L120.4 111.4 M119.6 118.6 L122.6 116.8 M123 121.4 L124.4 115 M124.2 117 L127 115.4 M124.4 115 L123.4 112" stroke="#eadbb8" stroke-width="1.4" stroke-linecap="round" fill="none"/>'
+      + '<circle cx="127" cy="126.4" r="4.5" fill="#ff3b3b" filter="url(#bl2)"><animate attributeName="fill-opacity" values=".25;.8;.25" dur="1.4s" repeatCount="indefinite"/></circle><circle cx="127" cy="126.4" r="1.8" fill="#ff4d4d"/>'
+      + '<path d="M114.4 131 L117.4 126.6" stroke="#e0354f" stroke-width="1.7"/><circle cx="113.2" cy="131.6" r="1.6" fill="#ffd56a"/></g>';
+    return ["", d + ring + '<g>' + flakes + '</g><g transform="translate(0 3)">' + sl + '</g>'];
   } });
   FR_LIST.push({ id: "nv_arb", n: "Árbol de Navidad", r: "Evento", p: 0, c: "#ffd56a", evt: "nav", f: function () {
     var d = '<defs><linearGradient id="ag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fe0c8"/><stop offset=".5" stop-color="#9ad8ff"/><stop offset="1" stop-color="#c39bff"/></linearGradient></defs>', cols = ["#ff6b7a", "#ffd56a", "#9ad8ff", "#c39bff"], lights = "", k, p;
@@ -210,7 +233,7 @@
     var ls = mk("div", "mx-card nv-sl");
     NV_ST.forEach(function (q, k) { var st = k < o.st ? "ok" : (run && r.i === k + 1) ? "now" : "", row = mk("div", "nv-s " + st); row.appendChild(mk("span", "n", k < o.st ? "✓" : String(k + 1))); row.appendChild(mk("b", null, k <= o.st || (run && r.i === k + 1) || k === 7 ? q.n : "???")); row.appendChild(mk("small", null, nvHours(q.h))); ls.appendChild(row); });
     box.appendChild(ls);
-    box.appendChild(mk("p", "mx-note", "En cada estación puede tocarte un montón de copos, uno de los 4 pines o el marco Escarcha. El Árbol de Navidad siempre da el mejor marco."));
+    box.appendChild(mk("p", "mx-note", "En cada estación puede tocarte un montón de copos, uno de los 4 pines o el marco Trineo Polar. El Árbol de Navidad siempre da el mejor marco."));
   }
   function nvMisCard(d, prog, claimed, n, kind, onClaim) {
     var done = prog >= d.t, pct = claimed ? 100 : Math.min(100, Math.floor(prog / d.t * 100)), card = mk("div", "mx-card mx-evm nv-m" + (claimed ? " ok" : done ? " rdy" : ""));
