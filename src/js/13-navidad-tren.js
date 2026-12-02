@@ -53,7 +53,7 @@
   }
 
   /* ----- marcos del evento ----- */
-  FR_LIST.push({ id: "nv_esc", n: "Trineo Polar", r: "Evento", p: 0, c: "#7fc8ff", evt: "nav", f: function () {
+  FR_LIST.push({ id: "nv_esc", n: "Trineo Polar", r: "Evento", p: 0, c: "#7fc8ff", evt: "nav", zt: 1, f: function () {
     var d = '<defs><linearGradient id="ef" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2fbff"/><stop offset=".5" stop-color="#7fc8ff"/><stop offset="1" stop-color="#cfe0ff"/></linearGradient>'
       + '<linearGradient id="sl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a6e"/><stop offset="1" stop-color="#a3122c"/></linearGradient>'
       + '<linearGradient id="rd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c58a55"/><stop offset="1" stop-color="#7a4a2a"/></linearGradient></defs>', k, p, a, caps = "", flakes = "";
@@ -65,21 +65,33 @@
     }
     var ring = '<circle cx="80" cy="80" r="54" stroke="#7fc8ff" stroke-opacity=".4" stroke-width="10" filter="url(#bl)"/><circle cx="80" cy="80" r="54" stroke="url(#ef)" stroke-width="5"/><circle cx="80" cy="80" r="54" stroke="#fff" stroke-opacity=".75" stroke-width="1"/>'
       + '<circle cx="80" cy="80" r="50.4" pathLength="100" stroke="#e6f7ff" stroke-opacity=".7" stroke-width="1.6" stroke-dasharray=".5 2.6"/>' + caps + frSpark(30, 40, 4, "#fff", 0.4) + frSpark(132, 46, 5, "#cfeaff", 1.3);
-    var sil = function (c) {
-      return '<g fill="' + c + '" stroke="' + c + '" stroke-linecap="round" stroke-linejoin="round">'
-        + '<ellipse cx="-5.6" cy="1.6" rx="3.6" ry="2" stroke="none"/><path d="M-8 0.4 L-9.6 -2.6 L-7.6 -3 L-6.4 0Z" stroke="none"/><ellipse cx="-10" cy="-3" rx="1.9" ry="1.3" stroke="none" transform="rotate(20 -10 -3)"/><ellipse cx="-11.6" cy="-2.3" rx="1.2" ry=".9" stroke="none"/>'
-        + '<path d="M-6.6 3.4 L-7.4 6.4 M-4.8 3.4 L-4 6.4 M-8 3 L-9.4 6 M-3.4 3 L-2 6" fill="none" stroke-width=".9"/><path d="M-2.2 0.8 Q-1 .2 -1.2 -.8" fill="none" stroke-width=".8"/>'
-        + '<path d="M-9.6 -4.2 L-9.8 -7 M-9.7 -5.8 L-11.2 -6.6 M-9.8 -7 L-8.8 -8 M-8.8 -4.4 L-8 -7 M-8.1 -6 L-6.8 -6.6" fill="none" stroke-width=".7"/>'
-        + '<path d="M-0.4 1.2 L9 1.2 Q9.4 4.2 6.8 4.8 L1.8 4.8 Q-.4 4 -.4 1.2Z" stroke="none"/><path d="M-.6 1.2 Q-3.2 1 -3.2 -1.2" fill="none" stroke-width="1"/><path d="M-2 6.4 L9 6.4 M-2 6.4 Q-3.6 6.4 -3.6 4.6" fill="none" stroke-width=".9"/>'
-        + '<rect x="1" y="-1.8" width="3.2" height="3.2" rx=".5" stroke="none"/><rect x="4.8" y="-.8" width="2.8" height="2.2" rx=".5" stroke="none"/><path d="M-2.4 2.2 L-0.6 2.2" fill="none" stroke-width=".6"/></g>';
-    };
-    var med = '<defs><linearGradient id="mag" gradientUnits="userSpaceOnUse" x1="-6" y1="-9" x2="5" y2="8"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#b4c0d3"/><stop offset=".7" stop-color="#eef3fa"/><stop offset="1" stop-color="#8f9db3"/></linearGradient></defs>'
-      + '<path d="M66 155.2 Q80 152.4 95 155.2" stroke="#fff" stroke-opacity=".85" stroke-width="1.4" stroke-linecap="round" fill="none"/>'
-      + '<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -.9;0 0" dur="1.8s" repeatCount="indefinite"/>'
-      + '<g transform="translate(81.9 147.6) scale(1.3)" opacity=".5">' + sil("#0a1226") + '</g>'
-      + '<g transform="translate(81.4 147) scale(1.3)">' + sil("url(#mag)") + '</g>'
-      + '<g transform="translate(81.4 147) scale(1.3)" opacity=".9"><path d="M-7.4 0.2 Q-5.6 -.6 -3.6 0" stroke="#fff" stroke-width=".5" fill="none"/><path d="M1.2 5.2 L8 5.2" stroke="#fff" stroke-width=".4"/></g></g>'
-      + frSpark(63.5, 145, 2.4, "#fff", 0.2) + frSpark(92, 143, 2, "#e8f3ff", 1.1);
+    var KS = 0.5, GR = 55, ST = "#4a5870";
+    function st(dd, w, ex) { return '<path d="' + dd + '" fill="none" stroke="' + ST + '" stroke-width="' + (w + 1.3) + '" stroke-linecap="round" stroke-linejoin="round"/><path d="' + dd + '" fill="none" stroke="url(#mag)" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"' + (ex || "") + '/>'; }
+    function fl(dd) { return '<path d="' + dd + '" fill="url(#mag)" stroke="' + ST + '" stroke-width=".7" stroke-linejoin="round"/>'; }
+    function hi(dd, w) { return '<path d="' + dd + '" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="' + (w || .7) + '" stroke-linecap="round"/>'; }
+    function leg(x, y, p, v, ph) { return '<g><animateTransform attributeName="transform" type="rotate" values="' + (-v) + " " + x + " " + y + ";" + v + " " + x + " " + y + ";" + (-v) + " " + x + " " + y + '" dur=".9s" begin="' + ph + 's" repeatCount="indefinite"/>' + st("M" + x + " " + y + p, 1.8) + "</g>"; }
+    var deer = '<g opacity=".7">' + st("M-23 -29 C-22 -35 -18 -39 -14 -41 M-19.6 -36 L-23 -39 M-16.6 -39 L-17.8 -43", 1.3) + leg(-9, -5, "L-5 1.5 L-6.5 8.5", 12, 0) + leg(1, -5, "L-3 2.5 L-7 8", -12, 0) + "</g>"
+      + fl("M-17 -9 C-17 -14 -9 -17 -2 -16 C4 -15 6 -10 5 -6 C4 -3 -2 -2 -8 -2 C-14 -2 -17 -5 -17 -9Z") + fl("M-16 -12 C-18 -17 -20 -21 -22 -25 L-17 -26.4 C-14.4 -21 -11.4 -17 -9 -14Z")
+      + fl("M5 -12 C9 -15 11 -11 8 -8 C7 -8 6 -9 5 -9Z")
+      + fl("M-24 -30 C-21 -31.6 -17.6 -30.4 -17.2 -27.6 C-17 -25.8 -18.4 -25 -20 -25 C-24 -24 -29 -23.4 -33.4 -22.2 C-35.4 -22 -35.6 -24 -33.6 -25 C-30 -26.4 -27 -29 -24 -30Z")
+      + '<circle cx="-34.4" cy="-23.4" r="1.1" fill="#232e45"/><circle cx="-24" cy="-28.4" r=".85" fill="#232e45"/>'
+      + fl("M-20.6 -30 L-21.4 -34.6 L-17.4 -31Z") + hi("M-15 -15 C-10 -17 -3 -16 2 -14", .9) + hi("M-22 -29 C-26 -27 -30 -25 -33 -24.4", .5)
+      + st("M-21.6 -30.4 C-20.6 -36 -17 -40 -12.4 -42 M-18.6 -37 L-22 -41 M-15.6 -40 L-17 -44 M-13.4 -41.6 L-10 -40", 1.4)
+      + '<circle cx="-14.8" cy="-13.4" r="1.4" fill="#ffe08a" stroke="' + ST + '" stroke-width=".4"/>'
+      + leg(-13, -5, "L-17.5 1.5 L-15.5 8.5", -12, .45) + leg(-1, -4, "L4.5 2.5 L2.5 8.5", 12, .45);
+    var sled = st("M12 1 L51 1 C54.4 1 55 -2.4 53.4 -5", 2.1) + st("M12 1 C8.4 1 7.4 -2.4 8.8 -5", 2.1) + st("M20 -2 L20 1 M42 -2 L42 1", 1.6)
+      + fl("M13 -13 L51 -13 L49.5 -5 C48.5 -2.6 45 -2.2 42 -2.2 L21 -2.2 C17 -2.2 14.6 -4.6 14 -8Z") + fl("M49 -13 L51.4 -25 C51.8 -27 48.2 -27.4 47.4 -25.4 L44.6 -13Z")
+      + st("M13 -12 C8.6 -12.6 7.4 -19 11.4 -20.6 C14.6 -21.4 15.6 -18 13.6 -17", 1.7) + '<path d="M13.4 -9 L50 -9" stroke="' + ST + '" stroke-width=".6" stroke-opacity=".8"/>'
+      + fl("M23 -21.4 L32.4 -21.4 L32.4 -13.4 L23 -13.4Z") + '<path d="M27.7 -21.4 V-13.4 M23 -17.4 H32.4" stroke="' + ST + '" stroke-width="1.1"/><circle cx="26" cy="-23" r="1.9" fill="url(#mag)" stroke="' + ST + '" stroke-width=".6"/><circle cx="29.6" cy="-23" r="1.9" fill="url(#mag)" stroke="' + ST + '" stroke-width=".6"/>'
+      + fl("M34.4 -18.4 L42 -18.4 L42 -13.4 L34.4 -13.4Z") + '<path d="M38.2 -18.4 V-13.4 M34.4 -15.9 H42" stroke="' + ST + '" stroke-width="1"/>'
+      + hi("M15 -12 L48 -12", .8) + hi("M46 -24 L45 -17", .6);
+    var gs = '<defs><linearGradient id="mag" gradientUnits="userSpaceOnUse" x1="0" y1="-44" x2="0" y2="3"><stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#cdd6e5"/><stop offset=".58" stop-color="#8996ad"/><stop offset=".66" stop-color="#e9eff8"/><stop offset="1" stop-color="#a8b4c7"/></linearGradient></defs>';
+    var all = deer + sled + st("M5 -8 L12 -8.4", 1.1), T = "translate(75.4 142) scale(.48)";
+    var med = gs + '<path d="M58 143.4 Q80 140 102 143.4" stroke="#fff" stroke-opacity=".9" stroke-width="1.6" stroke-linecap="round" fill="none"/>'
+      + '<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -.7;0 0" dur="1.8s" repeatCount="indefinite"/>'
+      + '<g opacity=".45" transform="translate(.7 .9) ' + T + '">' + all.replace(/url\\(#mag\\)/g, "#0a1226") + '</g>'
+      + '<g transform="' + T + '">' + all + '</g></g>'
+      + frSpark(58, 132, 2.4, "#fff", 0.2) + frSpark(104, 131, 2, "#e8f3ff", 1.1);
     return ["", d + ring + '<g>' + flakes + '</g>' + med];
   } });
   FR_LIST.push({ id: "nv_arb", n: "Árbol de Navidad", r: "Evento", p: 0, c: "#ffd56a", evt: "nav", f: function () {

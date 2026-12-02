@@ -327,7 +327,7 @@
     var m = frMarkup(f), sz = Math.round(D * 1.6), off = -Math.round(D * 0.3);
     function mkl(h) { var e = el("span", "fr"); if (f.ev) e.setAttribute("data-ev", "1"); e.setAttribute("aria-hidden", "true"); e.style.cssText = "width:" + sz + "px;height:" + sz + "px;left:" + off + "px;top:" + off + "px"; e.innerHTML = h; if (frIO) frIO.observe(e); return e; }
     if (m[0]) wrap.insertBefore(mkl(m[0]), av);
-    var fr = mkl(m[1]); if (av.nextSibling) wrap.insertBefore(fr, av.nextSibling); else wrap.appendChild(fr);
+    var fr = mkl(m[1]); if (f.zt) fr.style.zIndex = "2"; if (av.nextSibling) wrap.insertBefore(fr, av.nextSibling); else wrap.appendChild(fr);
     for (var li = 2; li < m.length; li++) { var lv = mkl(m[li]); lv.classList.add("lv"); if (fr.nextSibling) wrap.insertBefore(lv, fr.nextSibling); else wrap.appendChild(lv); fr = lv; }
     if (f.ev && !frEvT) frEvPlan(true);
   }
