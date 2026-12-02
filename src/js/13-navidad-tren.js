@@ -54,37 +54,70 @@
 
   /* ----- marcos del evento ----- */
   FR_LIST.push({ id: "nv_esc", n: "Regalos de Navidad", r: "Evento", p: 0, c: "#7fc8ff", evt: "nav", zt: 1, f: function () {
-    var d = '<defs><linearGradient id="ef" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2fbff"/><stop offset=".5" stop-color="#7fc8ff"/><stop offset="1" stop-color="#cfe0ff"/></linearGradient>'
-      + '<linearGradient id="sl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a6e"/><stop offset="1" stop-color="#a3122c"/></linearGradient>'
-      + '<linearGradient id="rd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c58a55"/><stop offset="1" stop-color="#7a4a2a"/></linearGradient></defs>', k, p, a, caps = "", flakes = "";
-    for (k = 0; k < 8; k++) { a = -146 + k * 16; p = frPt(56.4, a); caps += '<circle cx="' + p[0].toFixed(1) + '" cy="' + (p[1] - 0.6).toFixed(1) + '" r="' + (k % 2 ? 3.4 : 4.4) + '" fill="#fff"/>'; }
-    var fa = [-165, -148, -132, -116, -100, -84, -68, -52, -36, -20, -4, 12, 168, 150];
+    var k, a, p, q, s, defs = '<defs>'
+      + '<linearGradient id="ef" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#bfe3ff"/><stop offset=".7" stop-color="#5fa8f0"/><stop offset="1" stop-color="#cfe4ff"/></linearGradient>'
+      + '<linearGradient id="ic" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2fbff"/><stop offset="1" stop-color="#7fc2f5" stop-opacity=".85"/></linearGradient>'
+      + '<linearGradient id="sn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d4e9fb"/></linearGradient>'
+      + '<linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6c7c"/><stop offset=".55" stop-color="#e0243d"/><stop offset="1" stop-color="#a5122b"/></linearGradient>'
+      + '<linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#58e6a2"/><stop offset=".55" stop-color="#1f9d5a"/><stop offset="1" stop-color="#0f6a3a"/></linearGradient></defs>';
+    /* anillo de hielo */
+    var arc = function (r, a0, a1) { var A = frPt(r, a0), B = frPt(r, a1); return "M" + A[0].toFixed(1) + " " + A[1].toFixed(1) + " A" + r + " " + r + " 0 " + (Math.abs(a1 - a0) > 180 ? 1 : 0) + " 1 " + B[0].toFixed(1) + " " + B[1].toFixed(1); };
+    var ring = '<circle cx="80" cy="80" r="54" stroke="#7fc8ff" stroke-opacity=".45" stroke-width="12" filter="url(#bl)"/>'
+      + '<circle cx="80" cy="80" r="54" stroke="url(#ef)" stroke-width="6.4"/>'
+      + '<circle cx="80" cy="80" r="50.9" stroke="#2f6bb8" stroke-opacity=".55" stroke-width="1"/><circle cx="80" cy="80" r="57.2" stroke="#e9f6ff" stroke-opacity=".8" stroke-width=".8"/>'
+      + '<path d="' + arc(55.2, 196, 262) + '" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-opacity=".95"/><path d="' + arc(55.2, 300, 318) + '" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-opacity=".8"/>';
+    /* carámbanos */
+    var ics = "", ia = [-154, -137, -120, -105, -90, -75, -60, -44], il = [6, 10, 5, 13, 7, 11, 6, 9];
+    for (k = 0; k < ia.length; k++) {
+      p = frPt(51.4, ia[k]); q = frPt(51.4 - il[k], ia[k] + (k % 2 ? 0.5 : -0.5));
+      var t1 = frPt(51.6, ia[k] - 1.7), t2 = frPt(51.6, ia[k] + 1.7);
+      ics += '<path d="M' + t1[0].toFixed(1) + " " + t1[1].toFixed(1) + " L" + q[0].toFixed(1) + " " + q[1].toFixed(1) + " L" + t2[0].toFixed(1) + " " + t2[1].toFixed(1) + 'Z" fill="url(#ic)" stroke="#e9f6ff" stroke-width=".4" stroke-linejoin="round"/><path d="M' + p[0].toFixed(1) + " " + p[1].toFixed(1) + " L" + ((p[0] + q[0]) / 2).toFixed(1) + " " + ((p[1] + q[1]) / 2).toFixed(1) + '" stroke="#fff" stroke-width=".6" stroke-linecap="round" stroke-opacity=".9"/>';
+    }
+    /* nieve acumulada arriba */
+    var top = [], bot = [];
+    for (k = 0; k <= 40; k++) { a = -162 + k * 3.1; top.push(frPt(56.6 + (2.9 + 1.2 * Math.sin(k * 0.8) + 0.9 * Math.sin(k * 0.33 + 1)) * Math.pow(Math.sin(k / 40 * Math.PI), 0.55), a)); }
+    for (k = 40; k >= 0; k--) { a = -162 + k * 3.1; bot.push(frPt(53.6 - 1.8 * Math.pow(Math.sin(k / 40 * Math.PI), 0.7) + 0.5 * Math.sin(k * 0.9), a)); }
+    var snow = '<path d="M' + top.map(function (z) { return z[0].toFixed(1) + " " + z[1].toFixed(1); }).join(" L") + " L" + bot.map(function (z) { return z[0].toFixed(1) + " " + z[1].toFixed(1); }).join(" L") + 'Z" fill="url(#sn)" stroke="#c9e3fa" stroke-width=".6" stroke-linejoin="round"/>';
+    /* luces frías */
+    var lt = "", la = [18, 32, 46, 60, 120, 134, 148, 162], lc = ["#dff3ff", "#7fc8ff", "#ffffff", "#a9d8ff"];
+    lt += '<path d="' + arc(56, 14, 62) + '" stroke="#16315f" stroke-width=".8" fill="none"/><path d="' + arc(56, 118, 166) + '" stroke="#16315f" stroke-width=".8" fill="none"/>';
+    for (k = 0; k < la.length; k++) { p = frPt(56, la[k]); lt += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.6" fill="' + lc[k % 4] + '" fill-opacity=".35"><animate attributeName="fill-opacity" values=".12;.55;.12" dur="1.9s" begin="-' + (k * 0.37).toFixed(2) + 's" repeatCount="indefinite"/></circle><circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="1.7" fill="' + lc[k % 4] + '" stroke="#16315f" stroke-width=".4"><animate attributeName="opacity" values=".55;1;.55" dur="1.9s" begin="-' + (k * 0.37).toFixed(2) + 's" repeatCount="indefinite"/></circle>'; }
+    /* copos cayendo (cristales y puntos) */
+    var flakes = "", fa = [-168, -150, -128, -108, -88, -68, -46, -26, -6, 14, 166, 184], fs = ["c", "d", "d", "c", "d", "d", "c", "d", "d", "c", "d", "d"];
     for (k = 0; k < fa.length; k++) {
-      p = frPt(64 + (k % 3) * 5, fa[k]); var dur = (3.4 + (k % 4) * 0.7).toFixed(1), bg = "-" + ((k * 0.83) % 4).toFixed(2) + "s", r = (1.1 + (k % 3) * 0.5).toFixed(1);
-      flakes += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + r + '" fill="#fff"><animateTransform attributeName="transform" type="translate" values="0 -4;' + (k % 2 ? "-3" : "3") + ' 16" dur="' + dur + 's" begin="' + bg + '" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.2;.7;1" dur="' + dur + 's" begin="' + bg + '" repeatCount="indefinite"/></circle>';
+      p = frPt(63 + (k % 3) * 5, fa[k]); var dur = (3.6 + (k % 4) * 0.7).toFixed(1), bg = "-" + ((k * 0.83) % 4).toFixed(2) + "s", R = 2.6 + (k % 3) * 0.5, body;
+      if (fs[k] === "c") body = '<g transform="translate(' + p[0].toFixed(1) + " " + p[1].toFixed(1) + ')" stroke="#fff" stroke-width=".9" stroke-linecap="round"><path d="M' + (-R) + " 0 L" + R + " 0 M" + (-R / 2) + " " + (-R * 0.87).toFixed(2) + " L" + (R / 2) + " " + (R * 0.87).toFixed(2) + " M" + (-R / 2) + " " + (R * 0.87).toFixed(2) + " L" + (R / 2) + " " + (-R * 0.87).toFixed(2) + '"/></g>';
+      else body = '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (1.1 + (k % 3) * 0.45).toFixed(1) + '" fill="#fff"/>';
+      flakes += '<g>' + body + '<animateTransform attributeName="transform" type="translate" values="0 -4;' + (k % 2 ? "-3" : "3") + ' 16" dur="' + dur + 's" begin="' + bg + '" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.2;.7;1" dur="' + dur + 's" begin="' + bg + '" repeatCount="indefinite"/></g>';
     }
-    var ring = '<circle cx="80" cy="80" r="54" stroke="#7fc8ff" stroke-opacity=".4" stroke-width="10" filter="url(#bl)"/><circle cx="80" cy="80" r="54" stroke="url(#ef)" stroke-width="5"/><circle cx="80" cy="80" r="54" stroke="#fff" stroke-opacity=".75" stroke-width="1"/>'
-      + '<circle cx="80" cy="80" r="50.4" pathLength="100" stroke="#e6f7ff" stroke-opacity=".7" stroke-width="1.6" stroke-dasharray=".5 2.6"/>' + caps + frSpark(30, 40, 4, "#fff", 0.4) + frSpark(132, 46, 5, "#cfeaff", 1.3);
-    function box(x, y, w, h, c1, c2, rb1, rb2, bw, ph) {
-      var cx2 = x + w / 2, lh = Math.max(4, h * 0.26), s = '<rect x="' + (x + 0.6) + '" y="' + (y + 1) + '" width="' + w + '" height="' + h + '" rx="1.6" fill="#0a1226" fill-opacity=".35"/>';
-      s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="1.6" fill="url(#' + c1 + ')" stroke="' + c2 + '" stroke-width=".7"/>';
-      s += '<rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="' + (w * 0.22) + '" height="' + (h - 2) + '" rx=".8" fill="#fff" fill-opacity=".2"/>';
-      s += '<rect x="' + (cx2 - w * 0.09) + '" y="' + y + '" width="' + (w * 0.18) + '" height="' + h + '" fill="' + rb1 + '"/>';
-      s += '<rect x="' + (x - 1) + '" y="' + (y - 1) + '" width="' + (w + 2) + '" height="' + lh + '" rx="1.4" fill="url(#' + c1 + ')" stroke="' + c2 + '" stroke-width=".7"/><rect x="' + (x - 1) + '" y="' + (y - 1) + '" width="' + (w + 2) + '" height="' + (lh * 0.3) + '" rx="1" fill="#fff" fill-opacity=".25"/>';
-      s += '<rect x="' + (cx2 - w * 0.09) + '" y="' + (y - 1) + '" width="' + (w * 0.18) + '" height="' + lh + '" fill="' + rb1 + '"/>';
-      s += '<g><animateTransform attributeName="transform" type="rotate" values="-3 ' + cx2 + " " + (y - 1) + ";3 " + cx2 + " " + (y - 1) + ";-3 " + cx2 + " " + (y - 1) + '" dur="3.2s" begin="' + ph + 's" repeatCount="indefinite"/>'
-        + '<ellipse cx="' + (cx2 - bw * 0.62) + '" cy="' + (y - 1 - bw * 0.4) + '" rx="' + (bw * 0.62) + '" ry="' + (bw * 0.42) + '" transform="rotate(-24 ' + (cx2 - bw * 0.62) + " " + (y - 1 - bw * 0.4) + ')" fill="' + rb1 + '" stroke="' + rb2 + '" stroke-width=".6"/>'
-        + '<ellipse cx="' + (cx2 + bw * 0.62) + '" cy="' + (y - 1 - bw * 0.4) + '" rx="' + (bw * 0.62) + '" ry="' + (bw * 0.42) + '" transform="rotate(24 ' + (cx2 + bw * 0.62) + " " + (y - 1 - bw * 0.4) + ')" fill="' + rb1 + '" stroke="' + rb2 + '" stroke-width=".6"/>'
-        + '<circle cx="' + cx2 + '" cy="' + (y - 1 - bw * 0.1) + '" r="' + (bw * 0.28) + '" fill="' + rb1 + '" stroke="' + rb2 + '" stroke-width=".6"/></g>';
-      s += '<path d="M' + (x - 0.4) + " " + (y - 1.2) + " Q" + (x + w * 0.2) + " " + (y - 3.4) + " " + (x + w * 0.42) + " " + (y - 1.2) + " Q" + (x + w * 0.5) + " " + (y - 0.4) + " " + (x + w * 0.3) + " " + (y + 0.6) + "L" + (x - 0.4) + " " + (y + 0.6) + 'Z" fill="#fff"/>';
-      return s;
+    /* regalos con volumen */
+    function bow(x, y, w, c1, c2) {
+      var r = w * 0.5, g = '<g><animateTransform attributeName="transform" type="rotate" values="-2.5 ' + x + " " + y + ";2.5 " + x + " " + y + ";-2.5 " + x + " " + y + '" dur="3.4s" repeatCount="indefinite"/>';
+      g += '<path d="M' + x + " " + y + " L" + (x - r * 0.7) + " " + (y + r * 1.5) + " L" + (x - r * 0.1) + " " + (y + r * 1.1) + 'Z" fill="' + c2 + '"/><path d="M' + x + " " + y + " L" + (x + r * 0.7) + " " + (y + r * 1.5) + " L" + (x + r * 0.1) + " " + (y + r * 1.1) + 'Z" fill="' + c2 + '"/>';
+      g += '<path d="M' + x + " " + y + " C" + (x - r * 1.9) + " " + (y - r * 1.5) + " " + (x - r * 1.9) + " " + (y + r * 0.2) + " " + x + " " + y + 'Z" fill="' + c1 + '" stroke="' + c2 + '" stroke-width=".5"/><path d="M' + x + " " + y + " C" + (x + r * 1.9) + " " + (y - r * 1.5) + " " + (x + r * 1.9) + " " + (y + r * 0.2) + " " + x + " " + y + 'Z" fill="' + c1 + '" stroke="' + c2 + '" stroke-width=".5"/>';
+      return g + '<circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.42) + '" fill="' + c1 + '" stroke="' + c2 + '" stroke-width=".5"/><path d="M' + (x - r * 1.1) + " " + (y - r * 0.9) + " Q" + (x - r * 0.8) + " " + (y - r * 1.2) + " " + (x - r * 0.4) + " " + (y - r * 0.7) + '" stroke="#fff" stroke-opacity=".6" stroke-width=".6" fill="none"/></g>';
     }
-    var gd = '<defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6575"/><stop offset=".55" stop-color="#e0243d"/><stop offset="1" stop-color="#a5122b"/></linearGradient><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fe09a"/><stop offset=".55" stop-color="#1f9d5a"/><stop offset="1" stop-color="#0f6a3a"/></linearGradient></defs>';
-    var med = gd + '<ellipse cx="80" cy="152.6" rx="31" ry="2.6" fill="#7fc8ff" fill-opacity=".35" filter="url(#bl2)"/><path d="M47 151.6 Q80 145.6 113 151.6 Q113 154.6 80 155 Q47 154.6 47 151.6Z" fill="#f4fbff"/>'
-      + '<g>' + box(48, 142.4, 13, 9.2, "gg", "#0c5a31", "#e0243d", "#8e0f24", 6.4, 0.6) + box(88.5, 138, 17, 13.6, "gg", "#0c5a31", "#e0243d", "#8e0f24", 8.2, 1.4) + box(63, 132.4, 23, 19.2, "gr", "#8e0f24", "#1f9d5a", "#0c5a31", 10.6, 0) + '</g>'
-      + '<path d="M58 152 Q64 150.4 70 152 Q76 150.4 82 152 Q88 150.4 94 152" stroke="#fff" stroke-opacity=".9" stroke-width="1.2" fill="none"/>'
-      + frSpark(50, 134, 2.6, "#fff", 0.2) + frSpark(110, 138, 2.2, "#ffe9a8", 1.1) + frSpark(98, 128, 1.8, "#fff", 1.8);
-    return ["", d + ring + '<g>' + flakes + '</g>' + med];
+    function gift(x, y, w, h, d, g1, dk, rb, rbd, bw, ns) {
+      var dy = d * 0.7, s2 = "", cx2 = x + w / 2, rw = Math.max(2.6, w * 0.2);
+      if (!ns) s2 += '<ellipse cx="' + (x + w / 2 + d / 2) + '" cy="' + (y + h + 0.4) + '" rx="' + (w / 2 + d) + '" ry="1.6" fill="#0a1226" fill-opacity=".35"/>';
+      s2 += '<path d="M' + (x + w) + " " + y + " L" + (x + w + d) + " " + (y - dy) + " L" + (x + w + d) + " " + (y + h - dy) + " L" + (x + w) + " " + (y + h) + 'Z" fill="' + dk + '"/>';
+      s2 += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="url(#' + g1 + ')"/><rect x="' + x + '" y="' + y + '" width="' + (w * 0.2) + '" height="' + h + '" fill="#fff" fill-opacity=".18"/>';
+      s2 += '<path d="M' + x + " " + y + " L" + (x + d) + " " + (y - dy) + " L" + (x + w + d) + " " + (y - dy) + " L" + (x + w) + " " + y + 'Z" fill="url(#' + g1 + ')"/><path d="M' + x + " " + y + " L" + (x + d) + " " + (y - dy) + " L" + (x + w + d) + " " + (y - dy) + " L" + (x + w) + " " + y + 'Z" fill="#fff" fill-opacity=".28"/>';
+      s2 += '<rect x="' + (cx2 - rw / 2) + '" y="' + y + '" width="' + rw + '" height="' + h + '" fill="' + rb + '"/>';
+      s2 += '<path d="M' + (cx2 - rw / 2) + " " + y + " L" + (cx2 - rw / 2 + d) + " " + (y - dy) + " L" + (cx2 + rw / 2 + d) + " " + (y - dy) + " L" + (cx2 + rw / 2) + " " + y + 'Z" fill="' + rb + '"/>';
+      s2 += '<path d="M' + (x + w) + " " + (y + h * 0.42) + " L" + (x + w + d) + " " + (y + h * 0.42 - dy) + " L" + (x + w + d) + " " + (y + h * 0.58 - dy) + " L" + (x + w) + " " + (y + h * 0.58) + 'Z" fill="' + rbd + '"/>';
+      s2 += '<rect x="' + x + '" y="' + (y + h * 0.42) + '" width="' + w + '" height="' + (h * 0.16) + '" fill="' + rb + '" fill-opacity=".0"/>';
+      s2 += '<path d="M' + (x - 0.4) + " " + (y + 0.4) + " Q" + (x + w * 0.18) + " " + (y - 2.6) + " " + (x + w * 0.38) + " " + (y - 0.6) + " Q" + (x + w * 0.5) + " " + (y + 1.2) + " " + (x + w * 0.66) + " " + (y - 0.4) + " Q" + (x + w * 0.8) + " " + (y - 1.8) + " " + (x + w + d * 0.8) + " " + (y - dy - 0.2) + " L" + (x + d) + " " + (y - dy - 0.2) + 'Z" fill="#fff" stroke="#d6e9fa" stroke-width=".4"/>';
+      return s2 + bow(cx2 + d / 2, y - dy - 0.6, bw, rb, rbd);
+    }
+    var holly = '<g><path d="M96 150.4 C99 146.6 103 147 104.6 149.6 C101.4 151.6 98 152 96 150.4Z" fill="#1f9d5a" stroke="#0c5a31" stroke-width=".5"/><path d="M96 150.4 C94 146.6 90 147 88.6 149.6 C91.8 151.6 95 152 96 150.4Z" fill="#2fbf71" stroke="#0c5a31" stroke-width=".5"/><circle cx="96" cy="150.2" r="1.5" fill="#e0243d"/><circle cx="94.2" cy="151.6" r="1.2" fill="#e0243d"/><circle cx="97.8" cy="151.6" r="1.2" fill="#c01530"/><circle cx="95.6" cy="149.6" r=".5" fill="#fff" fill-opacity=".8"/></g>';
+    var gifts = '<ellipse cx="80" cy="153.8" rx="34" ry="2.8" fill="#7fc8ff" fill-opacity=".35" filter="url(#bl2)"/><path d="M44 152.4 Q80 146.2 116 152.4 Q116 155.6 80 156 Q44 155.6 44 152.4Z" fill="url(#sn)" stroke="#c9e3fa" stroke-width=".5"/>'
+      + gift(47, 143.2, 11, 9, 4, "gg", "#0c6a3a", "#e0243d", "#9b1228", 7.4)
+      + gift(101, 140.4, 12, 11.6, 4.4, "gg", "#0c6a3a", "#e0243d", "#9b1228", 8.2)
+      + gift(63, 135, 19, 16.6, 6.2, "gr", "#8a0f24", "#1f9d5a", "#0c5a31", 11.4)
+      + gift(68.4, 125.4, 9.6, 8, 3.4, "gg", "#0c6a3a", "#e0243d", "#9b1228", 6.6, 1)
+      + holly + frSpark(52, 132, 2.6, "#fff", 0.2) + frSpark(116, 134, 2.2, "#dff3ff", 1.1) + frSpark(98, 124, 1.8, "#fff", 1.8);
+    return ["", defs + ring + snow + ics + lt + '<g>' + flakes + '</g>' + frSpark(30, 40, 4, "#fff", 0.4) + frSpark(132, 46, 5, "#cfeaff", 1.3) + gifts];
   } });
   FR_LIST.push({ id: "nv_arb", n: "Árbol de Navidad", r: "Evento", p: 0, c: "#ffd56a", evt: "nav", f: function () {
     var d = '<defs><linearGradient id="ag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fe0c8"/><stop offset=".5" stop-color="#9ad8ff"/><stop offset="1" stop-color="#c39bff"/></linearGradient></defs>', cols = ["#ff6b7a", "#ffd56a", "#9ad8ff", "#c39bff"], lights = "", k, p;
