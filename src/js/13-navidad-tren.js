@@ -95,14 +95,27 @@
     if (r.k === "c") o.coal = Math.min(NV_COALMAX, o.coal + r.n); else if (r.k === "x") grantXp(r.n, 0); else grantXp(0, r.n);
     maxSave(); toast("Regalo del día " + (idx + 1) + ": " + nvLgText(r)); mxRender();
   }
+  /* aviso del tren fuera de la app (Android): le pasa al sistema el viaje en curso */
+  var nvNatKey = "";
+  function nvNative(force) {
+    try {
+      var nat = window.TronxNative; if (!nat || typeof nat.setTrain !== "function") return;
+      var o = nvS(getMax()), r = o.run, key = "", js = "";
+      if (r && nvPhase() === "on" && nvProg(r) < 1) { key = r.i + "|" + r.ts + "|" + r.x; var now = Date.now(); js = JSON.stringify({ n0: now, p0: nvProg(r), end: now + nvRemMs(r), name: NV_STN[r.i] }); }
+      if (!force && key === nvNatKey) return;
+      nvNatKey = key; nat.setTrain(js);
+    } catch (e) { /* sin puente */ }
+  }
+  document.addEventListener("visibilitychange", function () { if (document.hidden) nvNative(true); });
+  setTimeout(function () { nvNative(true); }, 2500);
   function nvStart() {
     var m = getMax(), o = nvS(m); if (nvPhase() !== "on" || o.run || o.st >= 8 || o.coal < NV_COST) return;
-    o.coal -= NV_COST; o.run = { i: o.st + 1, p: 0, ts: Date.now(), x: 0 }; maxSave(); toast("El tren salió hacia " + NV_STN[o.st + 1]); mxRender();
+    o.coal -= NV_COST; o.run = { i: o.st + 1, p: 0, ts: Date.now(), x: 0 }; maxSave(); toast("El tren salió hacia " + NV_STN[o.st + 1]); nvNative(); mxRender();
   }
   function nvFeed(n) {
     var m = getMax(), o = nvS(m), r = o.run; if (!r || nvPhase() !== "on" || nvProg(r) >= 1) return;
     var k = Math.min(n, NV_XMAX - r.x, o.coal); if (k <= 0) return;
-    r.p = nvProg(r); r.ts = Date.now(); r.x += k; o.coal -= k; maxSave(); mxRender();
+    r.p = nvProg(r); r.ts = Date.now(); r.x += k; o.coal -= k; maxSave(); nvNative(); mxRender();
   }
   function nvRoll(m, o, i) {
     if (i === 8) { m.inv.nv_arb = Date.now(); return { k: "frame", id: "nv_arb", top: 1 }; }
@@ -116,7 +129,7 @@
   }
   function nvClaim() {
     var m = getMax(), o = nvS(m), r = o.run; if (!r || nvProg(r) < 1) return;
-    var i = r.i, pr = nvRoll(m, o, i); o.st = i; o.run = null; maxSave(); mxRender(); nvModal(i, pr);
+    var i = r.i, pr = nvRoll(m, o, i); o.st = i; o.run = null; maxSave(); nvNative(); mxRender(); nvModal(i, pr);
   }
   function nvModal(i, pr) {
     var root = $("max"); if (!root) return;
@@ -154,7 +167,7 @@
     box.appendChild(ec);
   }
   function nvRender(box, m, prof) {
-    var o = nvS(m), ph = nvPhase();
+    var o = nvS(m), ph = nvPhase(); nvNative();
     var bk = mk("button", "mx-evback", "‹ Eventos"); bk.type = "button"; bk.addEventListener("click", function () { mxEvSel = ""; mxRender(); }); box.appendChild(bk);
     var hd = mk("div", "nv-hd"); hd.appendChild(mk("span", "mx-evch", ph === "on" ? "EVENTO · ACTIVO" : "EVENTO · FINALIZADO")); hd.appendChild(mk("h2", null, "Navidad Helada"));
     hd.appendChild(mk("p", null, "Juntá carbón, hacé andar el Tren Expreso Polar y llegá hasta el Árbol de Navidad."));
