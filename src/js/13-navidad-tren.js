@@ -117,7 +117,7 @@
         + E(cx - tw * 0.28, cy + dy / 2 + 1.6, 1.3, 1.9, "#f6fbff") + E(cx + tw * 0.12, cy + dy / 2 + 2.2, 1.5, 2.4, "#f6fbff") + E(cx + tw * 0.36, cy + dy / 2 + 1.5, 1.2, 1.6, "#f6fbff");
       var s2 = E(cx, cy - 1.2, tw / 2, dy / 2 + 2.8, "url(#sn)") + E(cx - tw * 0.22, cy - 0.4, tw * 0.28, dy / 2 + 2, "url(#sn)") + E(cx + tw * 0.24, cy - 0.2, tw * 0.26, dy / 2 + 1.8, "url(#sn)");
       var s3 = E(cx - tw * 0.1, cy - 3.2, tw * 0.3, 2.4, "#fff") + E(cx + tw * 0.18, cy - 2.6, tw * 0.22, 2, "#fff") + E(bx, by - 1.2, brx, bry, "#fff") + E(bx - brx * 0.3, by - 2.4, brx * 0.55, bry * 0.7, "#fff");
-      return st("nv-s1", s1, t0, sw + 0.7) + st("nv-s2", s2, t0 + 2.2, sw + 0.35) + st("nv-s3", s3, t0 + 4.6, sw);
+      return st("nv-s1", s1, t0 * 2, sw + 0.7) + st("nv-s2", s2, t0 * 2 + 4.6, sw + 0.35) + st("nv-s3", s3, t0 * 2 + 9.6, sw);
     }
     var snowcaps = mound(54.5, 141.8, 15, 2.8, 54.5, 138.8, 4.6, 2.8, 2.0, 0.2) + mound(109.2, 138.9, 16.4, 3.1, 109.2, 135.6, 5, 3, 0.8, 0.8) + mound(75.6, 132.8, 25.2, 4.3, 75.6, 128.6, 6.4, 3.6, 0, 0.5) + mound(74.9, 124.2, 13, 2.4, 74.9, 121.4, 4.2, 2.6, 3.2, 0.3);
     var gust = '<g class="nv-gust">', k2;
@@ -125,8 +125,8 @@
     gust += "</g>";
     var sw = '<g class="nv-swg"><path class="nv-sw" d="M38 124 Q58 117 78 123 T124 119" style="--g:.1s"/><path class="nv-sw" d="M40 132 Q64 126 84 131 T126 128" style="--g:.45s"/><path class="nv-sw" d="M42 118 Q66 112 90 117 T128 112" style="--g:.8s"/><path class="nv-sw" d="M44 137 Q70 132 92 136 T126 134" style="--g:.3s"/></g>';
     var fall = '<g class="nv-fall">', gl = '<g class="nv-glg">';
-    for (k2 = 0; k2 < 16; k2++) fall += '<circle cx="' + (50 + ps(k2 + 11) * 64).toFixed(1) + '" cy="' + (109 + ps(k2 + 13) * 8).toFixed(1) + '" r="' + (0.8 + ps(k2 + 15) * 0.9).toFixed(1) + '" fill="#fff" style="--g:' + (ps(k2 + 17) * 6).toFixed(2) + "s;--t:" + (2.8 + ps(k2 + 19) * 1.4).toFixed(2) + "s;--fx:" + ((ps(k2 + 21) - 0.5) * 10).toFixed(1) + 'px"/>';
-    [[56, 140], [70, 124], [85, 128], [106, 135], [64, 131]].forEach(function (q, i) { gl += '<path class="nv-gl" d="M' + q[0] + " " + (q[1] - 2.6) + " L" + (q[0] + 0.6) + " " + (q[1] - 0.6) + " L" + (q[0] + 2.6) + " " + q[1] + " L" + (q[0] + 0.6) + " " + (q[1] + 0.6) + " L" + q[0] + " " + (q[1] + 2.6) + " L" + (q[0] - 0.6) + " " + (q[1] + 0.6) + " L" + (q[0] - 2.6) + " " + q[1] + " L" + (q[0] - 0.6) + " " + (q[1] - 0.6) + 'Z" fill="#fff" style="--g:' + (11.5 + i * 1.3).toFixed(1) + 's"/>'; });
+    for (k2 = 0; k2 < 16; k2++) fall += '<circle cx="' + (50 + ps(k2 + 11) * 64).toFixed(1) + '" cy="' + (109 + ps(k2 + 13) * 8).toFixed(1) + '" r="' + (0.8 + ps(k2 + 15) * 0.9).toFixed(1) + '" fill="#fff" style="--g:' + (ps(k2 + 17) * 12).toFixed(2) + "s;--t:" + (3 + ps(k2 + 19) * 1.6).toFixed(2) + "s;--fx:" + ((ps(k2 + 21) - 0.5) * 10).toFixed(1) + 'px"/>';
+    [[56, 140], [70, 124], [85, 128], [106, 135], [64, 131]].forEach(function (q, i) { gl += '<path class="nv-gl" d="M' + q[0] + " " + (q[1] - 2.6) + " L" + (q[0] + 0.6) + " " + (q[1] - 0.6) + " L" + (q[0] + 2.6) + " " + q[1] + " L" + (q[0] + 0.6) + " " + (q[1] + 0.6) + " L" + q[0] + " " + (q[1] + 2.6) + " L" + (q[0] - 0.6) + " " + (q[1] + 0.6) + " L" + (q[0] - 2.6) + " " + q[1] + " L" + (q[0] - 0.6) + " " + (q[1] - 0.6) + 'Z" fill="#fff" style="--g:' + (25 + i * 1.7).toFixed(1) + 's"/>'; });
     fall += "</g>"; gl += "</g>";
     var holly = '<g><path d="M96 150.4 C99 146.6 103 147 104.6 149.6 C101.4 151.6 98 152 96 150.4Z" fill="#1f9d5a" stroke="#0c5a31" stroke-width=".5"/><path d="M96 150.4 C94 146.6 90 147 88.6 149.6 C91.8 151.6 95 152 96 150.4Z" fill="#2fbf71" stroke="#0c5a31" stroke-width=".5"/><circle cx="96" cy="150.2" r="1.5" fill="#e0243d"/><circle cx="94.2" cy="151.6" r="1.2" fill="#e0243d"/><circle cx="97.8" cy="151.6" r="1.2" fill="#c01530"/><circle cx="95.6" cy="149.6" r=".5" fill="#fff" fill-opacity=".8"/></g>';
     var gifts = '<ellipse cx="80" cy="153.8" rx="34" ry="2.8" fill="#7fc8ff" fill-opacity=".35" filter="url(#bl2)"/><path d="M44 152.4 Q80 146.2 116 152.4 Q116 155.6 80 156 Q44 155.6 44 152.4Z" fill="url(#sn)" stroke="#c9e3fa" stroke-width=".5"/>'
@@ -181,7 +181,7 @@
     setTimeout(function () {
       b.classList.remove("nv-sn-grow"); b.classList.add("nv-sn-wind");
       setTimeout(function () { b.classList.remove("nv-sn-wind"); nvSnowNext(10); }, 3600);
-    }, 19000);
+    }, 36000);
   }
   nvSnowNext(1);
   /* aviso del tren fuera de la app (Android): le pasa al sistema el viaje en curso */

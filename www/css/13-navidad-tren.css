@@ -86,9 +86,9 @@
 .fr .nv-fall circle, .fr .nv-gust circle, .fr .nv-gl, .fr .nv-sw { opacity: 0; }
 .fr .nv-gust circle, .fr .nv-gl { transform-box: fill-box; transform-origin: center; }
 .fr .nv-sw { fill: none; stroke: #fff; stroke-width: 1.1; stroke-linecap: round; stroke-dasharray: 34 160; stroke-dashoffset: 120; }
-body.nv-sn-grow .fr .nv-s { transform: scale(1, 1); opacity: 1; transition: transform 4s cubic-bezier(0.22, 0.7, 0.3, 1) var(--d, 0s), opacity 1.4s linear var(--d, 0s); }
-body.nv-sn-grow .fr .nv-s1 { transition-duration: 2.2s, 1s; }
-body.nv-sn-grow .fr .nv-fall circle { animation: nvfall var(--t, 3.2s) linear var(--g, 0s) 3 both; }
+body.nv-sn-grow .fr .nv-s { transform: scale(1, 1); opacity: 1; transition: transform 8.5s cubic-bezier(0.22, 0.7, 0.3, 1) var(--d, 0s), opacity 2.6s linear var(--d, 0s); }
+body.nv-sn-grow .fr .nv-s1 { transition-duration: 5s, 2s; }
+body.nv-sn-grow .fr .nv-fall circle { animation: nvfall var(--t, 3.4s) linear var(--g, 0s) 7 both; }
 body.nv-sn-grow .fr .nv-gl { animation: nvgl 2.2s ease-in-out var(--g, 12s) infinite both; }
 body.nv-sn-wind .fr .nv-s { transform: translate(30px, -7px) skewX(-38deg) scale(0.55, 0.22); opacity: 0; transition: transform 1.5s cubic-bezier(0.5, 0, 0.9, 0.6) var(--w, 0s), opacity 1.1s ease-in calc(var(--w, 0s) + 0.45s); }
 body.nv-sn-wind .fr .nv-gust circle { animation: nvgust 1.9s ease-in var(--g, 0s) both; }
