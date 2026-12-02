@@ -73,15 +73,13 @@
         + '<path d="M-0.4 1.2 L9 1.2 Q9.4 4.2 6.8 4.8 L1.8 4.8 Q-.4 4 -.4 1.2Z" stroke="none"/><path d="M-.6 1.2 Q-3.2 1 -3.2 -1.2" fill="none" stroke-width="1"/><path d="M-2 6.4 L9 6.4 M-2 6.4 Q-3.6 6.4 -3.6 4.6" fill="none" stroke-width=".9"/>'
         + '<rect x="1" y="-1.8" width="3.2" height="3.2" rx=".5" stroke="none"/><rect x="4.8" y="-.8" width="2.8" height="2.2" rx=".5" stroke="none"/><path d="M-2.4 2.2 L-0.6 2.2" fill="none" stroke-width=".6"/></g>';
     };
-    var med = '<circle cx="80" cy="131" r="3.3" stroke="#cdd7e6" stroke-width="1.5"/>'
-      + '<defs><clipPath id="mcl"><circle cx="80" cy="144" r="13"/></clipPath><linearGradient id="mrm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#aab6c8"/><stop offset="1" stop-color="#eef3fa"/></linearGradient><radialGradient id="mfc" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#f4f8fd"/><stop offset="1" stop-color="#b7c3d6"/></radialGradient></defs>'
-      + '<circle cx="80" cy="144.6" r="14" fill="#0a1226" fill-opacity=".35" filter="url(#bl2)"/><circle cx="80" cy="144" r="14" fill="url(#mrm)"/><circle cx="80" cy="144" r="12" fill="url(#mfc)" stroke="#8795ac" stroke-width=".6"/>'
-      + '<circle cx="80" cy="144" r="13" pathLength="100" stroke="#fff" stroke-opacity=".8" stroke-width=".7" stroke-dasharray=".8 2.4"/>'
-      + '<g transform="translate(81.5 144.9) scale(1.06)" opacity=".9">' + sil("#ffffff") + '</g><g transform="translate(81.15 144.55) scale(1.06)">' + sil("#232e45") + '</g>'
-      + '<path d="M70.4 151.2 Q80 148.6 89.6 151.2" stroke="#fff" stroke-opacity=".9" stroke-width=".9" fill="none"/>'
-      + '<circle cx="75" cy="137.2" r=".7" fill="#fff"/><circle cx="85.4" cy="138.6" r=".6" fill="#fff"/><circle cx="87.2" cy="135.6" r=".5" fill="#fff"/>'
-      + '<g clip-path="url(#mcl)"><rect x="60" y="128" width="7" height="34" fill="#fff" fill-opacity=".38" transform="rotate(22 80 144)"><animate attributeName="x" values="56;98" dur="3.6s" keyTimes="0;1" repeatCount="indefinite"/></rect></g>'
-      + '<circle cx="80" cy="144" r="14" stroke="#fff" stroke-opacity=".7" stroke-width=".6"/>';
+    var med = '<defs><linearGradient id="mag" gradientUnits="userSpaceOnUse" x1="-6" y1="-9" x2="5" y2="8"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#b4c0d3"/><stop offset=".7" stop-color="#eef3fa"/><stop offset="1" stop-color="#8f9db3"/></linearGradient></defs>'
+      + '<path d="M66 155.2 Q80 152.4 95 155.2" stroke="#fff" stroke-opacity=".85" stroke-width="1.4" stroke-linecap="round" fill="none"/>'
+      + '<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -.9;0 0" dur="1.8s" repeatCount="indefinite"/>'
+      + '<g transform="translate(81.9 147.6) scale(1.3)" opacity=".5">' + sil("#0a1226") + '</g>'
+      + '<g transform="translate(81.4 147) scale(1.3)">' + sil("url(#mag)") + '</g>'
+      + '<g transform="translate(81.4 147) scale(1.3)" opacity=".9"><path d="M-7.4 0.2 Q-5.6 -.6 -3.6 0" stroke="#fff" stroke-width=".5" fill="none"/><path d="M1.2 5.2 L8 5.2" stroke="#fff" stroke-width=".4"/></g></g>'
+      + frSpark(63.5, 145, 2.4, "#fff", 0.2) + frSpark(92, 143, 2, "#e8f3ff", 1.1);
     return ["", d + ring + '<g>' + flakes + '</g>' + med];
   } });
   FR_LIST.push({ id: "nv_arb", n: "Árbol de Navidad", r: "Evento", p: 0, c: "#ffd56a", evt: "nav", f: function () {
