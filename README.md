@@ -147,7 +147,7 @@ El número tiene la forma `X.Y.Z` y el último número (`Z`) cuenta cuántas cos
 
 ## Cambios
 
-**1.81.2**: Nuevo marco del evento Navidad Helada, Trineo Polar (anillo helado con nieve cayendo y un trineo con reno).
+**1.81.2**: Nuevo marco del evento Navidad Helada, Trineo Polar (anillo helado con nieve cayendo y una medalla de plata con un reno y su trineo).
 
 **1.81.1**: Aviso del Tren Expreso Polar fuera de la app (Android): línea con un punto que avanza hacia la estación, cuenta regresiva hh:mm:ss y aviso de llegada.
 
