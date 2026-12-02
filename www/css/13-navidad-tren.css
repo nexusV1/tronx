@@ -1,0 +1,82 @@
+/* Evento Navidad Helada: Tren Expreso Polar */
+.nv-ico { display: inline-block; vertical-align: -4px; flex: none; }
+.nv-evb { position: relative; overflow: hidden; border-radius: 22px; padding: 18px 16px 16px; margin-bottom: 12px; color: #fff; border: 1px solid rgba(255, 255, 255, 0.2); background: linear-gradient(135deg, #14397a 0%, #2f7fd1 55%, #9fd8ff 130%); text-align: left; width: 100%; font: inherit; cursor: pointer; display: block; }
+.nv-evb::after { content: ""; position: absolute; right: -24px; bottom: -40px; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #ffffff, #bfe6ff 45%, rgba(159, 216, 255, 0) 72%); opacity: 0.8; }
+.nv-evb > * { position: relative; z-index: 1; }
+.nv-evb h3 { margin: 8px 0 4px; font-size: 26px; letter-spacing: -0.02em; text-shadow: 0 2px 14px rgba(0, 20, 60, 0.5); }
+.nv-evb p { margin: 0; max-width: 80%; font-size: 13px; line-height: 1.4; color: #eaf6ff; }
+.nv-evb.pre { cursor: default; background: linear-gradient(135deg, #1a2447 0%, #2a3f73 60%, #3d5a96 130%); }
+.nv-evb:disabled { opacity: 1; }
+.nv-evr { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 800; color: #06122b; background: #ffe27a; }
+.nv-hd { border-radius: 22px; padding: 18px 16px; margin: 6px 0 12px; color: #fff; background: radial-gradient(120% 90% at 85% 0%, rgba(127, 214, 255, 0.35), transparent 60%), linear-gradient(160deg, #16305e, #0b1a3a 60%, #0a1230); border: 1px solid rgba(143, 216, 255, 0.28); }
+.nv-hd h2 { margin: 6px 0 4px; font-size: 28px; letter-spacing: -0.02em; text-shadow: 0 0 18px rgba(127, 214, 255, 0.5); }
+.nv-hd p { margin: 0; font-size: 13px; color: #cfe6ff; line-height: 1.4; }
+.nv-res { display: flex; gap: 8px; margin-top: 12px; }
+.nv-chip { display: flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 99px; background: rgba(5, 15, 40, 0.55); border: 1px solid rgba(190, 230, 255, 0.25); }
+.nv-chip b { font-size: 16px; font-variant-numeric: tabular-nums; }
+.nv-chip small { font-size: 11px; color: #a8dcff; font-weight: 700; }
+.nv-tabs button.on { background: linear-gradient(90deg, #cfeeff, #7fc8ff); color: #06122b; }
+.nv-scene { border-radius: 20px; overflow: hidden; border: 1px solid rgba(154, 216, 255, 0.25); margin-bottom: 10px; background: #0a1530; }
+.nv-cv { display: block; width: 100%; height: 320px; }
+.nv-trip { display: flex; flex-direction: column; gap: 10px; border-color: rgba(154, 216, 255, 0.3); }
+.nv-tt { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+.nv-tt small { display: block; font-size: 10.5px; letter-spacing: 0.12em; font-weight: 800; color: #9ad8ff; text-transform: uppercase; }
+.nv-tt h3 { margin: 3px 0 0; font-size: 22px; letter-spacing: -0.01em; }
+.nv-dur { flex: none; font-size: 12px; font-weight: 700; color: #cfe6ff; padding: 4px 10px; border-radius: 99px; background: rgba(154, 216, 255, 0.14); white-space: nowrap; }
+.nv-go { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 2px; font-size: 15px; font-weight: 800; color: #06122b; border: 0; background: linear-gradient(135deg, #e8f8ff, #8fd3ff); box-shadow: 0 6px 22px rgba(79, 183, 255, 0.28); }
+.nv-go:disabled { color: #8a9bc2; background: rgba(255, 255, 255, 0.08); box-shadow: none; }
+.nv-eta { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.nv-pb { height: 9px; border-radius: 99px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.nv-pb i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #7fc8ff, #e6f7ff); box-shadow: 0 0 10px rgba(127, 200, 255, 0.6); }
+.nv-sp { font-size: 12px; color: #a9acd6; font-variant-numeric: tabular-nums; }
+.nv-fd { display: flex; gap: 8px; }
+.nv-fb { flex: 1; min-height: 44px; border-radius: 14px; font: inherit; font-weight: 800; font-size: 13.5px; color: #cfeeff; background: rgba(127, 200, 255, 0.14); border: 1px solid rgba(154, 216, 255, 0.4); cursor: pointer; }
+.nv-fb:disabled { opacity: 0.45; cursor: default; }
+.nv-sl { padding: 6px 12px; }
+.nv-s { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid rgba(255, 255, 255, 0.07); font-size: 13.5px; }
+.nv-s:first-child { border-top: 0; }
+.nv-s .n { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #a9acd6; background: rgba(255, 255, 255, 0.08); }
+.nv-s b { flex: 1; font-weight: 700; }
+.nv-s small { color: #a9acd6; font-size: 12px; }
+.nv-s.ok .n { color: #06122b; background: #9ad8ff; }
+.nv-s.ok b { color: #cfe6ff; }
+.nv-s.now .n { color: #06122b; background: #ffe27a; }
+.nv-s.now b { color: #fff; }
+.nv-m.rdy { border-color: rgba(154, 216, 255, 0.7); box-shadow: 0 0 0 1px rgba(154, 216, 255, 0.3), 0 8px 22px rgba(79, 183, 255, 0.14); }
+.nv-m .mx-evm-pb i { background: linear-gradient(90deg, #7fc8ff, #e6f7ff); }
+.nv-m .mx-evm-k { background: rgba(154, 216, 255, 0.16); color: #bfe6ff; }
+.nv-m .mx-evm-k.h { background: rgba(255, 200, 87, 0.18); color: #ffd76a; }
+.nv-m .mx-evm-bt { color: #06122b; background: linear-gradient(135deg, #e8f8ff, #8fd3ff); }
+.nv-m .mx-evm-bt:disabled { color: #8d90bd; background: rgba(255, 255, 255, 0.08); }
+.nv-m .mx-evm-r b { color: #fff; }
+.nv-fg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+.nv-fc { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 8px 12px; text-align: center; margin-bottom: 0; }
+.nv-fc.gold { border-color: rgba(255, 213, 106, 0.5); }
+.nv-fc .mx-fst { padding: 40px 0 6px; }
+.nv-fc .mx-fpw { width: 76px; height: 76px; }
+.nv-fc b { font-size: 13.5px; margin-top: 4px; }
+.nv-fc small { font-size: 11px; color: #a9acd6; }
+.nv-fc.nol .mx-fpa { filter: grayscale(1) brightness(0.45); }
+.nv-eq { margin-top: 8px; width: 100%; min-height: 38px; border-radius: 12px; font: inherit; font-weight: 800; font-size: 12.5px; color: #06122b; background: linear-gradient(135deg, #e8f8ff, #8fd3ff); border: 0; cursor: pointer; }
+.nv-eq:disabled { color: #8d90bd; background: rgba(255, 255, 255, 0.08); cursor: default; }
+.nv-pins { grid-template-columns: repeat(2, 1fr); }
+.nv-pins .mx-pn.on { border-color: #9ad8ff; background: rgba(154, 216, 255, 0.14); }
+.nv-pins .mx-pn.on small { color: #bfe6ff; }
+.nv-bal { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+.nv-bal small { display: block; color: #b9bce4; font-size: 12px; }
+.nv-bal b { font-size: 30px; letter-spacing: -0.02em; color: #e6f7ff; }
+.nv-ov { position: absolute; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(2, 5, 14, 0.76); }
+.nv-mc { width: 100%; max-width: 340px; text-align: center; border-radius: 24px; padding: 22px 18px; color: #fff; background: radial-gradient(90% 70% at 50% 0%, rgba(95, 196, 255, 0.28), transparent 70%), #0c1736; border: 1px solid rgba(143, 216, 255, 0.35); box-shadow: 0 0 50px rgba(58, 168, 255, 0.2); animation: nvpop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.nv-mc.gold { border-color: rgba(255, 213, 106, 0.55); background: radial-gradient(90% 70% at 50% 0%, rgba(255, 213, 106, 0.22), transparent 70%), #141a36; }
+@keyframes nvpop { from { transform: scale(0.85); opacity: 0; } }
+.nv-mc small { font-size: 10.5px; letter-spacing: 0.14em; color: #9ad8ff; font-weight: 800; }
+.nv-mc h3 { margin: 6px 0 2px; font-size: 23px; }
+.nv-mc p { margin: 0 0 14px; color: #bcd3f2; font-size: 13px; }
+.nv-mp { display: flex; align-items: center; justify-content: center; min-height: 112px; margin-bottom: 10px; }
+.nv-mn { font-weight: 800; font-size: 18px; }
+.nv-mr { font-size: 12.5px; font-weight: 700; color: #9ad8ff; margin-top: 2px; }
+.nv-mb { margin-top: 16px; width: 100%; min-height: 46px; border: 0; border-radius: 14px; font: inherit; font-weight: 800; font-size: 15px; color: #06122b; background: linear-gradient(135deg, #e8f8ff, #8fd3ff); cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .nv-mc { animation: none; } }
+.nv-tabs button { white-space: nowrap; }
+.nv-tb { display: inline-block; margin-left: 5px; min-width: 18px; padding: 0 5px; border-radius: 99px; font-style: normal; font-size: 11px; line-height: 18px; font-weight: 800; color: #06122b; background: #ffe27a; }
+.nv-mp .mx-fpw { width: 110px; height: 110px; position: relative; flex: none; }

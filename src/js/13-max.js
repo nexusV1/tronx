@@ -485,6 +485,7 @@
   }
   function pinSvg(id, px) {
     if (id === "cub") return cbPinSvg(px);
+    if (id.indexOf("nv_") === 0) return nvPinSvg(id, px);
     var u = "pn" + (++pinN), D = "#12051f", I = ["sol", "gat", "cas", "gta", "pal", "vi"].indexOf(id); if (I === 5) return '<svg class="pin" width="' + px + '" height="' + px + '" viewBox="-2 -2 52 52" aria-hidden="true"><image href="img/pin-vi.webp" x="1.9" y="-.97" width="48.65" height="47.07"/></svg>'; if (I > 1) return pinStk(I, px, u); var tier = I < 2 ? 0 : I < 4 ? 1 : I === 4 ? 2 : 3;
     function poly(R, n, a0, k) { var o = ""; for (var i = 0; i < n; i++) { var a = (a0 + i * 360 / n) * Math.PI / 180; o += (i ? "L" : "M") + (24 + R * Math.cos(a)).toFixed(2) + " " + (24 + R * Math.sin(a)).toFixed(2); } return o + "Z"; }
     var teeth = ""; for (var i = 0; i < 40; i++) { var a = (i * 9) * Math.PI / 180, R = i % 2 ? 20.6 : 23.4; teeth += (i ? "L" : "M") + (24 + R * Math.cos(a)).toFixed(2) + " " + (24 + R * Math.sin(a)).toFixed(2); } teeth += "Z";
@@ -931,7 +932,7 @@
   }
   function mxEvKey(kind, c, id) { return (kind === "d" ? "ed:" + c.dk : "ew:" + c.wk) + ":" + id; }
   function mxEvReady() {
-    var c = mxCtx(), m = getMax(), n = 0; if (mxLgDue(m)) n++;
+    var c = mxCtx(), m = getMax(), n = 0; if (mxLgDue(m)) n++; n += nvReady(m);
     mxEvDaily(c).forEach(function (id) { if (MX_EVD[id].g(c) >= MX_EVD[id].t && !m.cl[mxEvKey("d", c, id)]) n++; });
     mxEvWeekly(c).forEach(function (id) { if (MX_EVW[id].g(c) >= MX_EVW[id].t && !m.cl[mxEvKey("w", c, id)]) n++; });
     return n;
@@ -1015,15 +1016,17 @@
     mxEvWeekly(c).forEach(function (id, i) { var d = MX_EVW[id], rw = i >= 3 ? MX_EVR.h : MX_EVR.f, key = mxEvKey("w", c, id); box.appendChild(mxEvCard(d, d.g(c), !!m.cl[key], rw, function () { mxEvClaim(key, rw); })); });
   }
   function mxEvRender(box, m, prof) {
+    if (mxEvSel === "nav") { nvRender(box, m, prof); return; }
     if (mxEvSel !== "gta") {
       box.appendChild(mk("div", "mx-sec", "Eventos activos"));
-      var ec = mk("button", "mx-evb"); ec.type = "button"; ec.appendChild(mk("span", "mx-evch", "EVENTO · ACTIVO")); ec.appendChild(mk("h3", null, "GTA VI")); ec.appendChild(mk("p", null, "Conseguí el marco exclusivo «VI»: completá misiones para obtener sobres de la suerte y acumular puntos SEIS.")); ec.appendChild(mxCdLine());
+      nvListCard(box);
+      var ec = mk("button", "mx-evb"); ec.type = "button"; ec.appendChild(mk("span", "mx-evch", Date.now() > MX_EV_END ? "EVENTO · FINALIZADO" : "EVENTO · ACTIVO")); ec.appendChild(mk("h3", null, "GTA VI")); ec.appendChild(mk("p", null, "Conseguí el marco exclusivo «VI»: completá misiones para obtener sobres de la suerte y acumular puntos SEIS.")); ec.appendChild(mxCdLine());
       ec.addEventListener("click", function () { mxEvSel = "gta"; mxEvTab = "mis"; mxRender(); $("mxSc").scrollTop = 0; }); box.appendChild(ec);
       box.appendChild(mk("div", "mx-evb2", "Próximamente: más eventos con XP, estrellas, marcos y portadas."));
       return;
     }
     var bk = mk("button", "mx-evback", "‹ Eventos"); bk.type = "button"; bk.addEventListener("click", function () { mxEvSel = ""; mxRender(); }); box.appendChild(bk);
-    var hd = mk("div", "mx-evh"); hd.appendChild(mk("span", "mx-evch", "EVENTO · ACTIVO")); hd.appendChild(mk("h2", null, "GTA VI")); hd.appendChild(mk("p", null, "Completá misiones para ganar sobres, mejoralos con toques y probá suerte para conseguir el marco exclusivo «VI»."));
+    var hd = mk("div", "mx-evh"); hd.appendChild(mk("span", "mx-evch", Date.now() > MX_EV_END ? "EVENTO · FINALIZADO" : "EVENTO · ACTIVO")); hd.appendChild(mk("h2", null, "GTA VI")); hd.appendChild(mk("p", null, "Completá misiones para ganar sobres, mejoralos con toques y probá suerte para conseguir el marco exclusivo «VI»."));
     var sxp = mk("div", "mx-sxp"); sxp.innerHTML = sixIco(18); sxp.appendChild(mk("b", null, fmtMx(mxSx(m).p || 0))); sxp.appendChild(mk("span", null, "SEIS")); hd.appendChild(sxp); hd.appendChild(mxCdBox()); box.appendChild(hd);
     var nt = mk("div", "mx-evn"), ni = mk("span", "mx-evni", "!"), nb = mk("div"); nb.appendChild(mk("b", null, "Nuevas recompensas en camino")); nb.appendChild(mk("p", null, "Durante el evento se irán sumando nuevas recompensas a los sobres. Volvé a revisar con frecuencia.")); nt.appendChild(ni); nt.appendChild(nb); box.appendChild(nt);
     var gf = getMax().gf || {}, gt = mk("div", "mx-evn"), gi = mk("span", "mx-evni", "🎁"), gb = mk("div");
@@ -1044,13 +1047,13 @@
     box.appendChild(act);
     if (!inv.gta6) box.appendChild(mk("p", "mx-note", test ? "Estás en modo prueba: restablecé tu nivel real para comprar." : "Cuesta ⭐ " + fmtMx(f.p) + ". También podés ganarlo gratis abriendo sobres."));
     box.appendChild(mk("div", "mx-sec", "Pines del evento"));
-    var pg = mk("div", "mx-pins"), owned = MX_PINS.filter(function (q) { return !!m.pins[q.id]; }).length;
+    var pg = mk("div", "mx-pins"), gtaPins = MX_PINS.filter(function (q) { return !q.ev; }), owned = gtaPins.filter(function (q) { return !!m.pins[q.id]; }).length;
     /* los pines se dibujan en el cuadro siguiente; mientras tanto el espacio queda reservado */
     pg.style.minHeight = "280px";
     requestAnimationFrame(function () {
       if (!pg.isConnected) return;
       pg.style.minHeight = "";
-      MX_PINS.forEach(function (q) {
+      gtaPins.forEach(function (q) {
         var has = !!m.pins[q.id], on = m.eq.pin === q.id; 
         var b = mk("button", "mx-pn" + (has ? "" : " nol") + (on ? " on" : "")); b.type = "button";
         var ic = mk("span", "mx-pni"); ic.innerHTML = pinSvg(q.id, 62); b.appendChild(ic); b.appendChild(mk("b", null, has ? q.n : "???")); b.appendChild(mk("small", null, has ? (on ? "Equipado" : q.r) : q.r));
@@ -1059,7 +1062,7 @@
       });
     });
     box.appendChild(pg);
-    box.appendChild(mk("p", "mx-note", "Todos los sobres pueden incluir un pin: cuantas más estrellas tiene el sobre, mayor es la probabilidad, desde " + String(MX_PIN.ch[1]).replace(".", ",") + " % en los de 1 estrella hasta " + MX_PIN.ch[6] + " % en los de 6. Cada sobre trae como máximo uno y, cuando sale, reemplaza las demás recompensas del sobre. Equipalo para mostrarlo junto a tu nombre. Tenés " + owned + " de " + MX_PINS.length + "."));
+    box.appendChild(mk("p", "mx-note", "Todos los sobres pueden incluir un pin: cuantas más estrellas tiene el sobre, mayor es la probabilidad, desde " + String(MX_PIN.ch[1]).replace(".", ",") + " % en los de 1 estrella hasta " + MX_PIN.ch[6] + " % en los de 6. Cada sobre trae como máximo uno y, cuando sale, reemplaza las demás recompensas del sobre. Equipalo para mostrarlo junto a tu nombre. Tenés " + owned + " de " + gtaPins.length + "."));
     mxCubeCard(box, m, test);
     var l = mxPkList(m);
     box.appendChild(mk("div", "mx-sec", "Mis sobres" + (l.length ? " (" + l.length + ")" : "")));

@@ -147,6 +147,8 @@ El número tiene la forma `X.Y.Z` y el último número (`Z`) cuenta cuántas cos
 
 ## Cambios
 
+**1.81.0**: Evento Navidad Helada (18 dic – 4 ene): Tren Expreso Polar con 8 estaciones, viajes en tiempo real que se aceleran con carbón, misiones diarias y semanales, regalos de inicio de sesión, pines, marcos y tienda de copos.
+
 **1.80.0**: Word Battle con partidas de 3 rondas (transición, ruleta y cronómetro por ronda, resumen y resultado general), rachas de palabras y de ritmo, y estadísticas guardadas (mejores rachas, palabras totales, promedio por minuto).
 
 **1.79.1**: Word Battle carga el diccionario más rápido (clasificación de palabras sin estructuras auxiliares).
