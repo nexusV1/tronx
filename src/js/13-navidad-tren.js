@@ -110,26 +110,18 @@
       return s2 + bow(cx2 + d / 2, y - dy - 0.6, bw, rb, rbd);
     }
     function ps(k) { var z = Math.sin(k * 12.9898 + 4.1) * 43758.5453; return z - Math.floor(z); }
-    var lpn = 0;
-    function lp(tag, grow, x0, wind) {
-      var j = lpn++, w = ((x0 - 44) / 72) * 1.25 + ps(j) * 0.35, tx = 40 + ps(j + 7) * 50, ty = -(8 + ps(j + 3) * 28), rr = (ps(j + 5) - 0.5) * 220;
-      return tag.replace("<", '<').replace(/^<(\w+)/, '<$1 class="nv-lp" style="--d:' + grow.toFixed(2) + "s;--w:" + w.toFixed(2) + "s;--tx:" + tx.toFixed(0) + "px;--ty:" + ty.toFixed(0) + "px;--r:" + rr.toFixed(0) + 'deg"');
+    function E(cx, cy, rx, ry, f) { return '<ellipse cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" rx="' + rx.toFixed(1) + '" ry="' + ry.toFixed(1) + '" fill="' + f + '"/>'; }
+    function mound(cx, cy, tw, dy, bx, by, brx, bry, t0, sw) {
+      var st = function (c, body, dl, wv) { return '<g class="nv-s ' + c + '" style="--d:' + dl.toFixed(2) + "s;--w:" + wv.toFixed(2) + 's">' + body + "</g>"; };
+      var s1 = E(cx, cy + 0.9, tw / 2 + 0.9, dy / 2 + 1.5, "#cfe3f6") + E(cx, cy + 0.1, tw / 2 + 0.4, dy / 2 + 1.1, "#edf6ff")
+        + E(cx - tw * 0.28, cy + dy / 2 + 1.6, 1.3, 1.9, "#f6fbff") + E(cx + tw * 0.12, cy + dy / 2 + 2.2, 1.5, 2.4, "#f6fbff") + E(cx + tw * 0.36, cy + dy / 2 + 1.5, 1.2, 1.6, "#f6fbff");
+      var s2 = E(cx, cy - 1.2, tw / 2, dy / 2 + 2.8, "url(#sn)") + E(cx - tw * 0.22, cy - 0.4, tw * 0.28, dy / 2 + 2, "url(#sn)") + E(cx + tw * 0.24, cy - 0.2, tw * 0.26, dy / 2 + 1.8, "url(#sn)");
+      var s3 = E(cx - tw * 0.1, cy - 3.2, tw * 0.3, 2.4, "#fff") + E(cx + tw * 0.18, cy - 2.6, tw * 0.22, 2, "#fff") + E(bx, by - 1.2, brx, bry, "#fff") + E(bx - brx * 0.3, by - 2.4, brx * 0.55, bry * 0.7, "#fff");
+      return st("nv-s1", s1, t0, sw + 0.7) + st("nv-s2", s2, t0 + 2.2, sw + 0.35) + st("nv-s3", s3, t0 + 4.6, sw);
     }
-    function cap(x, y, w, h, d, bw, t0) {
-      var dy = d * 0.7, cx2 = x + w / 2 + d / 2, r = bw * 0.5, s3 = "", k, n = Math.max(5, Math.round(w / 2.6)), ex, ey, rx, ry;
-      s3 += lp('<path d="M' + (x - 0.8) + " " + (y + 0.7) + " L" + (x + d - 0.4) + " " + (y - dy - 0.8) + " L" + (x + w + d + 0.8) + " " + (y - dy - 0.8) + " L" + (x + w + 0.8) + " " + (y + 0.7) + 'Z" fill="url(#sn)" stroke="#d3e8fb" stroke-width=".5" stroke-linejoin="round"/>', t0, x);
-      for (k = 0; k < n; k++) {
-        ex = x + d * 0.4 + (w + d * 0.5) * (k + 0.5 + (ps(k + x) - 0.5) * 0.5) / n; ey = y - dy * (0.25 + 0.7 * ps(k * 3 + x)) + 0.4;
-        rx = w * 0.12 + 0.9 + ps(k + 9 + x) * 1.2; ry = 1.5 + ps(k + 2 + x) * 1.6;
-        s3 += lp('<ellipse cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" rx="' + rx.toFixed(1) + '" ry="' + ry.toFixed(1) + '" fill="url(#sn)"/>', t0 + 0.7 + k * 0.95 + ps(k) * 0.6, ex);
-      }
-      for (k = 0; k < 3; k++) s3 += lp('<ellipse cx="' + (x + w * (0.2 + k * 0.32)).toFixed(1) + '" cy="' + (y + 1 + (k % 2) * 0.6).toFixed(1) + '" rx="' + (w * 0.13 + 0.8) + '" ry="' + (1.5 + k % 2 * 0.5) + '" fill="#fff"/>', t0 + 1.2 + k * 1.3, x + w * (0.2 + k * 0.32));
-      s3 += lp('<ellipse cx="' + cx2.toFixed(1) + '" cy="' + (y - dy - 1.5).toFixed(1) + '" rx="' + (r * 1.5).toFixed(1) + '" ry="' + (r * 0.95).toFixed(1) + '" fill="url(#sn)" stroke="#d3e8fb" stroke-width=".4"/>', t0 + 6 + ps(x) * 1.5, cx2);
-      return s3;
-    }
-    var snowcaps = cap(47, 143.2, 11, 9, 4, 7.4, 2.2) + cap(101, 140.4, 12, 11.6, 4.4, 8.2, 0.8) + cap(63, 135, 19, 16.6, 6.2, 11.4, 0) + cap(68.4, 125.4, 9.6, 8, 3.4, 6.6, 3.4);
+    var snowcaps = mound(54.5, 141.8, 15, 2.8, 54.5, 138.8, 4.6, 2.8, 2.0, 0.2) + mound(109.2, 138.9, 16.4, 3.1, 109.2, 135.6, 5, 3, 0.8, 0.8) + mound(75.6, 132.8, 25.2, 4.3, 75.6, 128.6, 6.4, 3.6, 0, 0.5) + mound(74.9, 124.2, 13, 2.4, 74.9, 121.4, 4.2, 2.6, 3.2, 0.3);
     var gust = '<g class="nv-gust">', k2;
-    for (k2 = 0; k2 < 22; k2++) gust += '<circle cx="' + (52 + ps(k2 + 1) * 62).toFixed(1) + '" cy="' + (121 + ps(k2 + 4) * 17).toFixed(1) + '" r="' + (0.7 + ps(k2 + 8) * 1.1).toFixed(1) + '" fill="#fff" style="--dx:' + (50 + ps(k2 + 2) * 60).toFixed(0) + "px;--dy:" + (-(4 + ps(k2 + 6) * 30)).toFixed(0) + "px;--g:" + (0.15 + ps(k2 + 3) * 1.8).toFixed(2) + 's"/>';
+    for (k2 = 0; k2 < 34; k2++) gust += '<circle cx="' + (52 + ps(k2 + 1) * 62).toFixed(1) + '" cy="' + (121 + ps(k2 + 4) * 17).toFixed(1) + '" r="' + (0.7 + ps(k2 + 8) * 1.1).toFixed(1) + '" fill="#fff" style="--dx:' + (50 + ps(k2 + 2) * 60).toFixed(0) + "px;--dy:" + (-(4 + ps(k2 + 6) * 30)).toFixed(0) + "px;--g:" + (0.15 + ps(k2 + 3) * 1.8).toFixed(2) + 's"/>';
     gust += "</g>";
     var sw = '<g class="nv-swg"><path class="nv-sw" d="M38 124 Q58 117 78 123 T124 119" style="--g:.1s"/><path class="nv-sw" d="M40 132 Q64 126 84 131 T126 128" style="--g:.45s"/><path class="nv-sw" d="M42 118 Q66 112 90 117 T128 112" style="--g:.8s"/><path class="nv-sw" d="M44 137 Q70 132 92 136 T126 134" style="--g:.3s"/></g>';
     var fall = '<g class="nv-fall">', gl = '<g class="nv-glg">';
