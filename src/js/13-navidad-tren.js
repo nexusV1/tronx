@@ -109,25 +109,40 @@
       s2 += '<rect x="' + x + '" y="' + (y + h * 0.42) + '" width="' + w + '" height="' + (h * 0.16) + '" fill="' + rb + '" fill-opacity=".0"/>';
       return s2 + bow(cx2 + d / 2, y - dy - 0.6, bw, rb, rbd);
     }
-    function cap(x, y, w, h, d, bw, dg, dw) {
-      var dy = d * 0.7, cx2 = x + w / 2 + d / 2, r = bw * 0.5, s3 = '<g class="nv-cap" style="--d:' + dg + "s;--w:" + dw + 's">';
-      s3 += '<path d="M' + (x - 0.8) + " " + (y + 0.6) + " L" + (x + d - 0.4) + " " + (y - dy - 0.8) + " L" + (x + w + d + 0.8) + " " + (y - dy - 0.8) + " L" + (x + w + 0.8) + " " + (y + 0.6) + 'Z" fill="#fff" stroke="#cfe5f9" stroke-width=".5" stroke-linejoin="round"/>';
-      s3 += '<ellipse cx="' + (x + w * 0.22) + '" cy="' + (y + 0.9) + '" rx="' + (w * 0.2 + 0.8) + '" ry="1.9" fill="#fff"/><ellipse cx="' + (x + w * 0.58) + '" cy="' + (y + 1.3) + '" rx="' + (w * 0.18 + 0.8) + '" ry="2.3" fill="#fff"/><ellipse cx="' + (x + w * 0.88) + '" cy="' + (y + 0.7) + '" rx="' + (w * 0.12 + 0.8) + '" ry="1.7" fill="#fff"/>';
-      s3 += '<ellipse cx="' + (x + d + w * 0.3) + '" cy="' + (y - dy - 0.8) + '" rx="' + (w * 0.22 + 1) + '" ry="2.2" fill="#fff"/><ellipse cx="' + (x + d + w * 0.72) + '" cy="' + (y - dy - 1.1) + '" rx="' + (w * 0.2 + 1) + '" ry="2.4" fill="#fff"/>';
-      s3 += '<ellipse cx="' + cx2 + '" cy="' + (y - dy - 1.6) + '" rx="' + (r * 1.5) + '" ry="' + (r * 0.95) + '" fill="#fff" stroke="#cfe5f9" stroke-width=".4"/>';
-      return s3 + "</g>";
+    function ps(k) { var z = Math.sin(k * 12.9898 + 4.1) * 43758.5453; return z - Math.floor(z); }
+    var lpn = 0;
+    function lp(tag, grow, x0, wind) {
+      var j = lpn++, w = ((x0 - 44) / 72) * 1.25 + ps(j) * 0.35, tx = 40 + ps(j + 7) * 50, ty = -(8 + ps(j + 3) * 28), rr = (ps(j + 5) - 0.5) * 220;
+      return tag.replace("<", '<').replace(/^<(\w+)/, '<$1 class="nv-lp" style="--d:' + grow.toFixed(2) + "s;--w:" + w.toFixed(2) + "s;--tx:" + tx.toFixed(0) + "px;--ty:" + ty.toFixed(0) + "px;--r:" + rr.toFixed(0) + 'deg"');
     }
-    var gu = [[56, 128, 70, -22, 0], [64, 124, 84, -14, .12], [74, 121, 64, -26, .25], [84, 126, 92, -10, .08], [92, 130, 74, -20, .33], [101, 133, 60, -12, .2], [108, 136, 78, -24, .4], [60, 134, 88, -8, .5], [96, 124, 96, -18, .6], [70, 130, 80, -28, .7], [88, 120, 66, -16, .45], [110, 130, 72, -6, .55]], gust = '<g class="nv-gust">';
-    gu.forEach(function (q, i) { gust += '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + (0.8 + (i % 3) * 0.45) + '" fill="#fff" style="--dx:' + q[2] + "px;--dy:" + q[3] + "px;--g:" + (q[4] + 0.1) + 's"/>'; });
+    function cap(x, y, w, h, d, bw, t0) {
+      var dy = d * 0.7, cx2 = x + w / 2 + d / 2, r = bw * 0.5, s3 = "", k, n = Math.max(5, Math.round(w / 2.6)), ex, ey, rx, ry;
+      s3 += lp('<path d="M' + (x - 0.8) + " " + (y + 0.7) + " L" + (x + d - 0.4) + " " + (y - dy - 0.8) + " L" + (x + w + d + 0.8) + " " + (y - dy - 0.8) + " L" + (x + w + 0.8) + " " + (y + 0.7) + 'Z" fill="url(#sn)" stroke="#d3e8fb" stroke-width=".5" stroke-linejoin="round"/>', t0, x);
+      for (k = 0; k < n; k++) {
+        ex = x + d * 0.4 + (w + d * 0.5) * (k + 0.5 + (ps(k + x) - 0.5) * 0.5) / n; ey = y - dy * (0.25 + 0.7 * ps(k * 3 + x)) + 0.4;
+        rx = w * 0.12 + 0.9 + ps(k + 9 + x) * 1.2; ry = 1.5 + ps(k + 2 + x) * 1.6;
+        s3 += lp('<ellipse cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" rx="' + rx.toFixed(1) + '" ry="' + ry.toFixed(1) + '" fill="url(#sn)"/>', t0 + 0.7 + k * 0.95 + ps(k) * 0.6, ex);
+      }
+      for (k = 0; k < 3; k++) s3 += lp('<ellipse cx="' + (x + w * (0.2 + k * 0.32)).toFixed(1) + '" cy="' + (y + 1 + (k % 2) * 0.6).toFixed(1) + '" rx="' + (w * 0.13 + 0.8) + '" ry="' + (1.5 + k % 2 * 0.5) + '" fill="#fff"/>', t0 + 1.2 + k * 1.3, x + w * (0.2 + k * 0.32));
+      s3 += lp('<ellipse cx="' + cx2.toFixed(1) + '" cy="' + (y - dy - 1.5).toFixed(1) + '" rx="' + (r * 1.5).toFixed(1) + '" ry="' + (r * 0.95).toFixed(1) + '" fill="url(#sn)" stroke="#d3e8fb" stroke-width=".4"/>', t0 + 6 + ps(x) * 1.5, cx2);
+      return s3;
+    }
+    var snowcaps = cap(47, 143.2, 11, 9, 4, 7.4, 2.2) + cap(101, 140.4, 12, 11.6, 4.4, 8.2, 0.8) + cap(63, 135, 19, 16.6, 6.2, 11.4, 0) + cap(68.4, 125.4, 9.6, 8, 3.4, 6.6, 3.4);
+    var gust = '<g class="nv-gust">', k2;
+    for (k2 = 0; k2 < 22; k2++) gust += '<circle cx="' + (52 + ps(k2 + 1) * 62).toFixed(1) + '" cy="' + (121 + ps(k2 + 4) * 17).toFixed(1) + '" r="' + (0.7 + ps(k2 + 8) * 1.1).toFixed(1) + '" fill="#fff" style="--dx:' + (50 + ps(k2 + 2) * 60).toFixed(0) + "px;--dy:" + (-(4 + ps(k2 + 6) * 30)).toFixed(0) + "px;--g:" + (0.15 + ps(k2 + 3) * 1.8).toFixed(2) + 's"/>';
     gust += "</g>";
-    var snowcaps = cap(47, 143.2, 11, 9, 4, 7.4, 1.6, 0.5) + cap(101, 140.4, 12, 11.6, 4.4, 8.2, 0.9, 0.3) + cap(63, 135, 19, 16.6, 6.2, 11.4, 0, 0) + cap(68.4, 125.4, 9.6, 8, 3.4, 6.6, 1.8, 0.6);
+    var sw = '<g class="nv-swg"><path class="nv-sw" d="M38 124 Q58 117 78 123 T124 119" style="--g:.1s"/><path class="nv-sw" d="M40 132 Q64 126 84 131 T126 128" style="--g:.45s"/><path class="nv-sw" d="M42 118 Q66 112 90 117 T128 112" style="--g:.8s"/><path class="nv-sw" d="M44 137 Q70 132 92 136 T126 134" style="--g:.3s"/></g>';
+    var fall = '<g class="nv-fall">', gl = '<g class="nv-glg">';
+    for (k2 = 0; k2 < 16; k2++) fall += '<circle cx="' + (50 + ps(k2 + 11) * 64).toFixed(1) + '" cy="' + (109 + ps(k2 + 13) * 8).toFixed(1) + '" r="' + (0.8 + ps(k2 + 15) * 0.9).toFixed(1) + '" fill="#fff" style="--g:' + (ps(k2 + 17) * 6).toFixed(2) + "s;--t:" + (2.8 + ps(k2 + 19) * 1.4).toFixed(2) + "s;--fx:" + ((ps(k2 + 21) - 0.5) * 10).toFixed(1) + 'px"/>';
+    [[56, 140], [70, 124], [85, 128], [106, 135], [64, 131]].forEach(function (q, i) { gl += '<path class="nv-gl" d="M' + q[0] + " " + (q[1] - 2.6) + " L" + (q[0] + 0.6) + " " + (q[1] - 0.6) + " L" + (q[0] + 2.6) + " " + q[1] + " L" + (q[0] + 0.6) + " " + (q[1] + 0.6) + " L" + q[0] + " " + (q[1] + 2.6) + " L" + (q[0] - 0.6) + " " + (q[1] + 0.6) + " L" + (q[0] - 2.6) + " " + q[1] + " L" + (q[0] - 0.6) + " " + (q[1] - 0.6) + 'Z" fill="#fff" style="--g:' + (11.5 + i * 1.3).toFixed(1) + 's"/>'; });
+    fall += "</g>"; gl += "</g>";
     var holly = '<g><path d="M96 150.4 C99 146.6 103 147 104.6 149.6 C101.4 151.6 98 152 96 150.4Z" fill="#1f9d5a" stroke="#0c5a31" stroke-width=".5"/><path d="M96 150.4 C94 146.6 90 147 88.6 149.6 C91.8 151.6 95 152 96 150.4Z" fill="#2fbf71" stroke="#0c5a31" stroke-width=".5"/><circle cx="96" cy="150.2" r="1.5" fill="#e0243d"/><circle cx="94.2" cy="151.6" r="1.2" fill="#e0243d"/><circle cx="97.8" cy="151.6" r="1.2" fill="#c01530"/><circle cx="95.6" cy="149.6" r=".5" fill="#fff" fill-opacity=".8"/></g>';
     var gifts = '<ellipse cx="80" cy="153.8" rx="34" ry="2.8" fill="#7fc8ff" fill-opacity=".35" filter="url(#bl2)"/><path d="M44 152.4 Q80 146.2 116 152.4 Q116 155.6 80 156 Q44 155.6 44 152.4Z" fill="url(#sn)" stroke="#c9e3fa" stroke-width=".5"/>'
       + gift(47, 143.2, 11, 9, 4, "gg", "#0c6a3a", "#e0243d", "#9b1228", 7.4)
       + gift(101, 140.4, 12, 11.6, 4.4, "gg", "#0c6a3a", "#e0243d", "#9b1228", 8.2)
       + gift(63, 135, 19, 16.6, 6.2, "gr", "#8a0f24", "#1f9d5a", "#0c5a31", 11.4)
       + gift(68.4, 125.4, 9.6, 8, 3.4, "gg", "#0c6a3a", "#e0243d", "#9b1228", 6.6, 1)
-      + holly + snowcaps + gust;
+      + holly + fall + snowcaps + gl + sw + gust;
     return ["", defs + ring + snow + ics + lt + '<g>' + flakes + '</g>' + frSpark(30, 40, 4, "#fff", 0.4) + frSpark(132, 46, 5, "#cfeaff", 1.3) + gifts];
   } });
   FR_LIST.push({ id: "nv_arb", n: "Árbol de Navidad", r: "Evento", p: 0, c: "#ffd56a", evt: "nav", f: function () {
