@@ -92,7 +92,7 @@
     }
     /* regalos con volumen */
     function bow(x, y, w, c1, c2) {
-      var r = w * 0.5, g = '<g><animateTransform attributeName="transform" type="rotate" values="-2.5 ' + x + " " + y + ";2.5 " + x + " " + y + ";-2.5 " + x + " " + y + '" dur="3.4s" repeatCount="indefinite"/>';
+      var r = w * 0.5, g = '<g>';
       g += '<path d="M' + x + " " + y + " L" + (x - r * 0.7) + " " + (y + r * 1.5) + " L" + (x - r * 0.1) + " " + (y + r * 1.1) + 'Z" fill="' + c2 + '"/><path d="M' + x + " " + y + " L" + (x + r * 0.7) + " " + (y + r * 1.5) + " L" + (x + r * 0.1) + " " + (y + r * 1.1) + 'Z" fill="' + c2 + '"/>';
       g += '<path d="M' + x + " " + y + " C" + (x - r * 1.9) + " " + (y - r * 1.5) + " " + (x - r * 1.9) + " " + (y + r * 0.2) + " " + x + " " + y + 'Z" fill="' + c1 + '" stroke="' + c2 + '" stroke-width=".5"/><path d="M' + x + " " + y + " C" + (x + r * 1.9) + " " + (y - r * 1.5) + " " + (x + r * 1.9) + " " + (y + r * 0.2) + " " + x + " " + y + 'Z" fill="' + c1 + '" stroke="' + c2 + '" stroke-width=".5"/>';
       return g + '<circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.42) + '" fill="' + c1 + '" stroke="' + c2 + '" stroke-width=".5"/><path d="M' + (x - r * 1.1) + " " + (y - r * 0.9) + " Q" + (x - r * 0.8) + " " + (y - r * 1.2) + " " + (x - r * 0.4) + " " + (y - r * 0.7) + '" stroke="#fff" stroke-opacity=".6" stroke-width=".6" fill="none"/></g>';
@@ -110,13 +110,26 @@
       s2 += '<path d="M' + (x - 0.4) + " " + (y + 0.4) + " Q" + (x + w * 0.18) + " " + (y - 2.6) + " " + (x + w * 0.38) + " " + (y - 0.6) + " Q" + (x + w * 0.5) + " " + (y + 1.2) + " " + (x + w * 0.66) + " " + (y - 0.4) + " Q" + (x + w * 0.8) + " " + (y - 1.8) + " " + (x + w + d * 0.8) + " " + (y - dy - 0.2) + " L" + (x + d) + " " + (y - dy - 0.2) + 'Z" fill="#fff" stroke="#d6e9fa" stroke-width=".4"/>';
       return s2 + bow(cx2 + d / 2, y - dy - 0.6, bw, rb, rbd);
     }
+    function cov(x, y, w, h, d, bw) {
+      var dy = d * 0.7, cx2 = x + w / 2 + d / 2, by = y - dy - 0.6, r = bw * 0.5, s3 = "";
+      s3 += '<path d="M' + (x - 1.2) + " " + (y + h + 0.8) + " L" + (x - 1.2) + " " + (y - 0.4) + " L" + (x + d - 0.6) + " " + (y - dy - 1.2) + " L" + (x + w + d + 1.2) + " " + (y - dy - 1.2) + " L" + (x + w + d + 1.2) + " " + (y + h - dy + 0.8) + " L" + (x + w + 1.2) + " " + (y + h + 0.8) + 'Z" fill="url(#sn)" stroke="#cfe5f9" stroke-width=".6" stroke-linejoin="round"/>';
+      s3 += '<path d="M' + (x + w + 0.4) + " " + (y + 0.6) + " L" + (x + w + d + 1.2) + " " + (y - dy - 0.4) + " L" + (x + w + d + 1.2) + " " + (y + h - dy + 0.8) + " L" + (x + w + 1.2) + " " + (y + h + 0.8) + 'Z" fill="#c9e1f7" fill-opacity=".75"/>';
+      s3 += '<ellipse cx="' + (x + d + w * 0.22) + '" cy="' + (y - dy - 0.6) + '" rx="' + (w * 0.2 + 1) + '" ry="2.2" fill="#fff"/><ellipse cx="' + (x + d + w * 0.58) + '" cy="' + (y - dy - 1.4) + '" rx="' + (w * 0.24 + 1) + '" ry="2.6" fill="#fff"/><ellipse cx="' + (x + d + w * 0.9) + '" cy="' + (y - dy - 0.4) + '" rx="' + (w * 0.15 + 1) + '" ry="2" fill="#fff"/>';
+      s3 += '<ellipse cx="' + (x + w * 0.3) + '" cy="' + (y + 0.2) + '" rx="' + (w * 0.26 + 1) + '" ry="1.8" fill="#fff"/><ellipse cx="' + (x + w * 0.74) + '" cy="' + (y - 0.2) + '" rx="' + (w * 0.2 + 1) + '" ry="1.6" fill="#fff"/>';
+      s3 += '<ellipse cx="' + cx2 + '" cy="' + (by - r * 0.2) + '" rx="' + (r * 1.5) + '" ry="' + (r * 1.1) + '" fill="#fff" stroke="#cfe5f9" stroke-width=".5"/>';
+      return s3;
+    }
+    var cover = '<clipPath id="nvc"><rect x="38" y="112" width="86" height="0"><animate attributeName="height" values="0;0;46;46;46;0" keyTimes="0;.35;.6;.88;.99;1" dur="10s" repeatCount="indefinite"/></rect></clipPath>'
+      + '<g clip-path="url(#nvc)"><g><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.76;.9;1" dur="10s" repeatCount="indefinite"/>'
+      + cov(47, 143.2, 11, 9, 4, 7.4) + cov(101, 140.4, 12, 11.6, 4.4, 8.2) + cov(63, 135, 19, 16.6, 6.2, 11.4) + cov(68.4, 125.4, 9.6, 8, 3.4, 6.6)
+      + '<path d="M43 152.6 Q80 146 117 152.6 Q117 156 80 156.4 Q43 156 43 152.6Z" fill="#fff"/></g></g>';
     var holly = '<g><path d="M96 150.4 C99 146.6 103 147 104.6 149.6 C101.4 151.6 98 152 96 150.4Z" fill="#1f9d5a" stroke="#0c5a31" stroke-width=".5"/><path d="M96 150.4 C94 146.6 90 147 88.6 149.6 C91.8 151.6 95 152 96 150.4Z" fill="#2fbf71" stroke="#0c5a31" stroke-width=".5"/><circle cx="96" cy="150.2" r="1.5" fill="#e0243d"/><circle cx="94.2" cy="151.6" r="1.2" fill="#e0243d"/><circle cx="97.8" cy="151.6" r="1.2" fill="#c01530"/><circle cx="95.6" cy="149.6" r=".5" fill="#fff" fill-opacity=".8"/></g>';
     var gifts = '<ellipse cx="80" cy="153.8" rx="34" ry="2.8" fill="#7fc8ff" fill-opacity=".35" filter="url(#bl2)"/><path d="M44 152.4 Q80 146.2 116 152.4 Q116 155.6 80 156 Q44 155.6 44 152.4Z" fill="url(#sn)" stroke="#c9e3fa" stroke-width=".5"/>'
       + gift(47, 143.2, 11, 9, 4, "gg", "#0c6a3a", "#e0243d", "#9b1228", 7.4)
       + gift(101, 140.4, 12, 11.6, 4.4, "gg", "#0c6a3a", "#e0243d", "#9b1228", 8.2)
       + gift(63, 135, 19, 16.6, 6.2, "gr", "#8a0f24", "#1f9d5a", "#0c5a31", 11.4)
       + gift(68.4, 125.4, 9.6, 8, 3.4, "gg", "#0c6a3a", "#e0243d", "#9b1228", 6.6, 1)
-      + holly + frSpark(52, 132, 2.6, "#fff", 0.2) + frSpark(116, 134, 2.2, "#dff3ff", 1.1) + frSpark(98, 124, 1.8, "#fff", 1.8);
+      + holly + cover + frSpark(52, 132, 2.6, "#fff", 0.2) + frSpark(116, 134, 2.2, "#dff3ff", 1.1) + frSpark(98, 124, 1.8, "#fff", 1.8);
     return ["", defs + ring + snow + ics + lt + '<g>' + flakes + '</g>' + frSpark(30, 40, 4, "#fff", 0.4) + frSpark(132, 46, 5, "#cfeaff", 1.3) + gifts];
   } });
   FR_LIST.push({ id: "nv_arb", n: "Árbol de Navidad", r: "Evento", p: 0, c: "#ffd56a", evt: "nav", f: function () {
