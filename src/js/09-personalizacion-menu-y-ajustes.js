@@ -306,6 +306,7 @@
   $("settingsClose").addEventListener("click", function () { closeLayer("settings"); });
   $("settings").addEventListener("click", function (e) { if (e.target === $("settings")) closeLayer("settings"); });
   var NEWS = [
+    { v: "1.81.3", d: "3 dic 2026", t: "Se viene el evento de Navidad", lv: "Hipernova", nm: "Navidad Helada", cat: "nuevo", ep: "nav", l: ["Del 18 de diciembre al 4 de enero llega Navidad Helada, el nuevo evento de Tronx.", "Sube al Tren Expreso Polar: recorre 8 estaciones nevadas, desde el Bosque Nevado hasta el Árbol de Navidad. Cada viaje tarda de 1 hora a 4 días en llegar y cada estación queda más lejos que la anterior.", "Cada viaje usa 8 de carbón. Cada carbón acelera el tren un 25 %, hasta 8 por viaje. Se consigue con las misiones diarias y semanales y con los regalos por iniciar sesión.", "Recompensas: en cada estación te espera un premio al azar, ya sean copos, uno de los 4 pines del evento (Copo, Reno, Farol y Estrella) o uno de los 2 marcos de Navidad.", "Marcos del evento: Regalos de Navidad, con nieve que cae sobre los regalos, y al final del recorrido el Árbol de Navidad, el mejor del evento.", "Gasta tus copos en la tienda del evento.", "En Android, el tren te acompaña fuera de la app con un aviso que muestra el avance y la cuenta regresiva."] },
     { v: "1.81.2", d: "2 dic 2026", t: "Marco Regalos de Navidad", lv: "Eclipse", cat: "nuevo", l: ["Un marco helado con nieve que cae y, abajo, regalos rojos y verdes con moños.", "Lo encuentras en las estaciones del Tren Expreso Polar."] },
     { v: "1.81.1", d: "2 dic 2026", t: "El tren te acompaña fuera de la app", lv: "Eclipse", cat: "nuevo", l: ["Cuando sales de Tronx con el tren en viaje, aparece un aviso con una línea: un punto avanza hacia la estación.", "Debajo ves la cuenta regresiva en horas, minutos y segundos.", "Al llegar, te avisamos para que reclames tu premio."] },
     { v: "1.81.0", d: "1 dic 2026", t: "El Tren Expreso Polar", lv: "Hipernova", nm: "Navidad Helada", cat: "nuevo", l: ["Del 18 de diciembre al 4 de enero, un tren recorre 8 estaciones nevadas hasta llegar al Árbol de Navidad.", "Cada viaje tarda en llegar, y cada estación queda más lejos que la anterior. Con más carbón, el tren va más rápido.", "Consigue carbón con las misiones diarias y semanales y con los regalos por iniciar sesión.", "En cada estación te espera un premio al azar: copos, 4 pines o 2 marcos. Al final, el mejor marco de Navidad.", "Gasta tus copos en la tienda del evento."] },
@@ -456,7 +457,7 @@
     return b;
   }
   function nwRich(node, text) {
-    text.split(/(\bVI\b)/).forEach(function (p) { if (p === "VI") { var e = el("span", "nwvi"); e.textContent = p; node.appendChild(e); } else if (p) node.appendChild(document.createTextNode(p)); });
+    text.split(/(\bVI\b|\bHelada\b)/).forEach(function (p) { if (p === "VI" || p === "Helada") { var e = el("span", p === "VI" ? "nwvi" : "nwhe"); e.textContent = p; node.appendChild(e); } else if (p) node.appendChild(document.createTextNode(p)); });
   }
   function newsCard(n, fresh) {
     var L = VLEVELS[n.lv], c = el("article", "nw" + (n.v === APP_VERSION ? " cur" : "") + (n.ep ? " ep-" + n.ep : "") + (L ? " lvl lv-" + VLEVEL_ORDER.indexOf(n.lv) : ""));

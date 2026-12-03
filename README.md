@@ -147,6 +147,7 @@ El número tiene la forma `X.Y.Z` y el último número (`Z`) cuenta cuántas cos
 
 ## Cambios
 
+**1.81.3**: Novedades: anuncio del evento Navidad Helada (18 de diciembre al 4 de enero) con tarjeta nevada, recorrido del tren y recompensas.
 **1.81.2**: Nuevo marco del evento Navidad Helada, Regalos de Navidad (anillo helado con nieve cayendo y regalos rojos y verdes con moños).
 
 **1.81.1**: Aviso del Tren Expreso Polar fuera de la app (Android): línea con un punto que avanza hacia la estación, cuenta regresiva hh:mm:ss y aviso de llegada.
