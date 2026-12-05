@@ -147,7 +147,7 @@ El número tiene la forma `X.Y.Z` y el último número (`Z`) cuenta cuántas cos
 
 ## Cambios
 
-**1.81.4**: Marco Regalos de Navidad (anillo helado con nieve cayendo y regalos rojos y verdes con moños) disponible en la tienda de marcos; se quita el evento Navidad Helada.
+**1.81.4**: Marco de Navidad legendario (Regalos de Navidad): se reclama gratis el 25 de diciembre; se quita el evento Navidad Helada.
 
 
 

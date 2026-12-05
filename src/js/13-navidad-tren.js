@@ -1,5 +1,5 @@
   /* ---------- Marco Regalos de Navidad: nieve que se acumula sobre las cajas y el viento la sopla ---------- */
-  FR_LIST.push({ id: "nv_esc", n: "Regalos de Navidad", r: "Épico", p: 1000, c: "#7fc8ff", zt: 1, f: function () {
+  FR_LIST.push({ id: "nv_esc", n: "Regalos de Navidad", r: "Legendario", p: 0, cl: 1, c: "#ffd25a", zt: 1, f: function () {
     var k, a, p, q, s, defs = '<defs>'
       + '<linearGradient id="ef" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#bfe3ff"/><stop offset=".7" stop-color="#5fa8f0"/><stop offset="1" stop-color="#cfe4ff"/></linearGradient>'
       + '<linearGradient id="ic" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2fbff"/><stop offset="1" stop-color="#7fc2f5" stop-opacity=".85"/></linearGradient>'
