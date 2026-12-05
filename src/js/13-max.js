@@ -1082,7 +1082,7 @@
     oc.appendChild(tb); oc.appendChild(mk("p", "mx-note", "Los sobres vienen con 1 a 3 estrellas, según la dificultad de la misión. Cada toque (hasta 6 por sobre) puede subirlo una estrella, hasta un máximo de 6. La columna «Marco» indica la probabilidad de ganar el marco GTA VI al abrir ese sobre. Los puntos SEIS de misiones y sobres te hacen subir de nivel en el Camino SEIS."));
     box.appendChild(oc); box.appendChild(mk("p", "mx-note", "Próximamente: portadas del evento."));
   }
-  var mxTab = "home", mxMisTab = "d", mxFrSel = "", mxFrFil = "", mxPkGen = 0;
+  var mxTab = "home", mxMisTab = "d", mxFrSel = "", mxFrFil = "", mxShopSec = "fr", mxPkGen = 0;
   function mk(tag, cls, txt) { var e = el(tag, cls); if (txt != null) e.textContent = txt; return e; }
   function fmtMx(n) { return Number(n).toLocaleString("es"); }
   // La estrella de las recompensas se muestra como una moneda dorada (solo dentro de MAX, subida de nivel y avisos).
@@ -1146,9 +1146,21 @@
       var gd = mk("button", "mx-btn", "Ver guía de MAX"); gd.type = "button"; gd.addEventListener("click", function () { mxTourShow(0); }); box.appendChild(gd);
     } else if (mxTab === "shop") {
       var inv = m.inv, test = !!m.bk, cards = {};
+      var shTabs = mk("div", "mx-shs");
+      [["fr", "Marcos", "\ud83d\uddbc\ufe0f"], ["pn", "Pines", "\ud83d\udccc"], ["sb", "Sobres", "\ud83c\udf81"]].forEach(function (a) {
+        var b = mk("button", null); b.type = "button"; b.setAttribute("aria-pressed", a[0] === mxShopSec ? "true" : "false");
+        b.appendChild(mk("i", null, a[2])); b.appendChild(mk("span", null, a[1]));
+        b.addEventListener("click", function () { mxShopSec = a[0]; mxRender(); }); shTabs.appendChild(b);
+      });
+      box.appendChild(shTabs);
+      if (mxShopSec !== "fr") {
+        var soon = mxShopSec === "pn" ? ["\ud83d\udccc", "Pines", "Pr\u00f3ximamente", "Colecciones de pines para lucir en tu perfil. Los vas a poder comprar ac\u00e1 con tus estrellas."] : ["\ud83c\udf81", "Sobres", "Pr\u00f3ximamente", "Sobres sorpresa con pines y recompensas. Los vas a poder comprar ac\u00e1 con tus estrellas."];
+        var sc = mk("div", "mx-soon"); sc.appendChild(mk("div", "mx-soon-i", soon[0])); sc.appendChild(mk("b", null, soon[1])); sc.appendChild(mk("span", "mx-soon-b", soon[2])); sc.appendChild(mk("p", null, soon[3]));
+        var gh = mk("div", "mx-soon-g"); for (var gi = 0; gi < 6; gi++) { var gc = mk("div", "mx-soon-c"); gc.style.animationDelay = gi * 70 + "ms"; gc.appendChild(mk("div", "mx-fq-m", "?")); gh.appendChild(gc); }
+        sc.appendChild(gh); box.appendChild(sc);
+      } else {
       if (!frById(mxFrSel) && mxFrSel !== "none") mxFrSel = frEq() || FR_LIST[0].id;
       var prof = getProfile();
-      box.appendChild(mk("div", "mx-sec", "Marcos de perfil"));
       var topBox = mk("div", "mx-ftop"); box.appendChild(topBox);
       var frChips = mk("div", "mx-chips mx-ffil");
       [["", "Todos"], ["Raro", "Raro"], ["\u00c9pico", "\u00c9pico"], ["M\u00edtico", "M\u00edtico"], ["Legendario", "Legendario"]].forEach(function (a) {
@@ -1211,8 +1223,9 @@
         if (fm[0] === "nuc") { var qc = mk("div", "mx-fc fq"); qc.setAttribute("aria-label", "Marco misterioso, próximamente"); var qw = mk("div", "mx-fcw"); qw.appendChild(mk("div", "mx-fq-m", "?")); qc.appendChild(qw); qc.appendChild(mk("b", null, "???")); qc.appendChild(mk("span", "mx-fr2", "Próximamente")); gr.appendChild(qc); }
         box.appendChild(gr);
       });
-      box.appendChild(mk("p", "mx-note", "Pronto habrá más: portadas, efectos de nombre y fondos. Tus estrellas: " + fmtMx(m.stars) + " ⭐"));
+      box.appendChild(mk("p", "mx-note", "Pronto habrá más: pines, sobres, portadas, efectos de nombre y fondos. Tus estrellas: " + fmtMx(m.stars) + " ⭐"));
       syncCards();
+      }
     } else if (mxTab === "evt") {
       if (!m.evs) { m.evs = 1; maxSave(); $("mxEvDot").hidden = true; }
       mxEvRender(box, m, getProfile());

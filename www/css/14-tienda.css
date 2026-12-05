@@ -46,3 +46,21 @@
 @keyframes mxsh { to { transform: translateX(120%); } }
 @media (prefers-reduced-motion: reduce) { .mx-fst, .mx-fc, .mx-fc.sel::after { animation: none; } }
 .mx-fg + .mx-note, .mx-fg ~ .mx-note { margin-top: 18px; }
+/* Secciones de la tienda */
+.mx-shs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 5px; margin: 4px 0 14px; border-radius: 20px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); }
+.mx-shs button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 4px 7px; border-radius: 15px; border: 0; background: transparent; color: #c4c6e8; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: background 0.2s, color 0.2s, transform 0.15s; }
+.mx-shs button i { font-style: normal; font-size: 18px; line-height: 1.2; }
+.mx-shs button em { position: absolute; top: 3px; right: 5px; padding: 1px 6px; border-radius: 999px; font-style: normal; font-size: 8.5px; letter-spacing: 0.05em; text-transform: uppercase; color: #ffd25a; background: rgba(255, 210, 90, 0.14); }
+.mx-shs button:active { transform: scale(0.96); }
+.mx-shs button[aria-pressed="true"] { color: #1a1204; background: linear-gradient(135deg, #ffd27a, #ff9a3c); box-shadow: 0 6px 16px -8px rgba(255, 154, 60, 0.9); }
+.mx-shs button[aria-pressed="true"] em { color: #5a3300; background: rgba(255, 255, 255, 0.45); }
+.mx-soon { text-align: center; padding: 28px 16px 20px; border-radius: 26px; border: 1px dashed rgba(255, 255, 255, 0.2); background: radial-gradient(110% 70% at 50% 0%, rgba(255, 210, 90, 0.12), transparent 70%), rgba(255, 255, 255, 0.03); animation: mxfin 0.4s ease both; }
+.mx-soon-i { font-size: 46px; line-height: 1; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.35)); animation: mxfl 3.2s ease-in-out infinite; }
+.mx-soon b { display: block; margin-top: 12px; font-size: 21px; }
+.mx-soon-b { display: inline-block; margin-top: 8px; padding: 4px 14px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #ffd25a; background: rgba(255, 210, 90, 0.12); border: 1px solid rgba(255, 210, 90, 0.4); }
+.mx-soon p { margin: 12px auto 0; max-width: 280px; font-size: 13px; line-height: 1.45; color: #aeb1dc; }
+.mx-soon-g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; }
+.mx-soon-c { display: grid; place-items: center; aspect-ratio: 1; border-radius: 18px; border: 1px dashed rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.035); animation: mxfup 0.45s ease both; }
+.mx-soon-c .mx-fq-m { width: 40px; height: 40px; font-size: 20px; }
+@keyframes mxfl { 50% { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) { .mx-soon, .mx-soon-i, .mx-soon-c { animation: none; } }
