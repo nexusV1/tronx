@@ -1088,28 +1088,14 @@
   function mxRc(r, d) { return MX_RC[mxRk(r)] || d; }
   function mxStar(n, r1, r2, off) { var o = [], i, a; for (i = 0; i < n * 2; i++) { a = Math.PI * i / n + off; o.push((20 + Math.sin(a) * (i % 2 ? r2 : r1)).toFixed(2) + "," + (20 - Math.cos(a) * (i % 2 ? r2 : r1)).toFixed(2)); } return o.join(" "); }
 function mxBadgeSvg(k, px, u) {
-  var T = { ra: ["#d4efff", "#5ab4f5", "#1c5fb0", "#0b2a5e", "#8fd3ff"], ep: ["#efccff", "#b565f5", "#6a22c4", "#2a0c5c", "#e0a8ff"], le: ["#fff2b0", "#ffc23a", "#c77400", "#4a2800", "#ffe27a"], mi: ["#ffb3ba", "#ff3b4e", "#a1001a", "#2e0008", "#ff7a86"] }[k], o = "", i;
-  var star = function (cx, cy, r, f) { var pts = mxStar(5, r, r * 0.45, 0).split(" ").map(function (t) { var c = t.split(","); return (parseFloat(c[0]) + cx - 20).toFixed(2) + "," + (parseFloat(c[1]) + cy - 20).toFixed(2); }).join(" "); return '<polygon points="' + pts + '" fill="' + f + '" stroke-linejoin="round"/>'; };
-  var wing = function (n) { var d = ["M43 21C48 15 53 15 56 12 55 20 51 27 44 31z", "M43 27C48 23 52 24 55 22 53 29 49 34 43 36z", "M42 33C46 31 50 32 52 32 49 37 45 41 40 42z"].slice(0, n); return d.map(function (p, j) { return '<path d="' + p + '" fill="url(#' + u + 'w)" stroke="' + T[3] + '" stroke-opacity=".55" stroke-width=".7" stroke-linejoin="round"/>'; }).join(""); };
-  o = '<defs><linearGradient id="' + u + 'f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + T[0] + '"/><stop offset=".42" stop-color="' + T[1] + '"/><stop offset=".58" stop-color="' + T[2] + '"/><stop offset="1" stop-color="' + T[1] + '"/></linearGradient>'
-    + '<linearGradient id="' + u + 'w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + T[0] + '"/><stop offset="1" stop-color="' + T[2] + '"/></linearGradient>'
-    + '<linearGradient id="' + u + 'p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + T[2] + '"/><stop offset="1" stop-color="' + T[3] + '"/></linearGradient>'
-    + '<radialGradient id="' + u + 'a"><stop offset="0" stop-color="' + T[4] + '" stop-opacity=".55"/><stop offset="1" stop-color="' + T[4] + '" stop-opacity="0"/></radialGradient>'
-    + '<linearGradient id="' + u + 's" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="' + T[0] + '"/></linearGradient></defs>';
-  if (k === "le" || k === "mi") o += '<circle cx="28" cy="28" r="27" fill="url(#' + u + 'a)"/>';
-  if (k === "mi") { o += '<g class="bd-rays">'; for (i = 0; i < 12; i++) o += '<path d="M28 28 25.6 -1 28 3 30.4 -1z" fill="' + T[4] + '" opacity=".32" transform="rotate(' + i * 30 + ' 28 28)"/>'; o += '</g>'; }
-  if (k !== "ra") { var n = k === "ep" ? 2 : 3; o += wing(n) + '<g transform="translate(56 0) scale(-1 1)">' + wing(n) + '</g>'; }
-  o += '<path d="M28 8 44 13v15c0 10-7 17-16 22C19 45 12 38 12 28V13z" fill="url(#' + u + 'f)" stroke="' + T[3] + '" stroke-opacity=".7" stroke-width="1" stroke-linejoin="round"/>'
-    + '<path d="M28 12.2 40 16v12c0 8-5.4 13.4-12 17.4C21.4 41.4 16 36 16 28V16z" fill="url(#' + u + 'p)" stroke="' + T[0] + '" stroke-opacity=".6" stroke-width=".8"/>'
-    + '<path d="M28 12.2 40 16v6.5C34 21 22 21 16 22.5V16z" fill="#fff" opacity=".16"/>';
-  var P = { ra: [[28, 28.5, 9]], ep: [[22.4, 28.5, 5.6], [33.6, 28.5, 5.6]], le: [[28, 22.2, 5.3], [22.2, 32.6, 5.3], [33.8, 32.6, 5.3]], mi: [[28, 21.2, 4.7], [21.6, 28.4, 4.7], [34.4, 28.4, 4.7], [28, 35.8, 4.7]] }[k];
-  o += '<g opacity=".75" filter="url(#' + u + 'b)">' + P.map(function (q) { return star(q[0], q[1], q[2] + 1.2, T[4]); }).join("") + '</g>';
-  o += P.map(function (q) { return star(q[0], q[1], q[2], 'url(#' + u + 's)'); }).join("");
-  if (k === "ep") o += '<path d="M28 1.5 31.6 6.5 28 11.5 24.4 6.5z" fill="url(#' + u + 's)" stroke="' + T[3] + '" stroke-opacity=".6" stroke-width=".7" stroke-linejoin="round"/>';
-  if (k === "le") o += '<path d="M19.5 9.5 18.5 1.5 24 6 28 -.5 32 6 37.5 1.5 36.5 9.5z" fill="url(#' + u + 'f)" stroke="' + T[3] + '" stroke-opacity=".7" stroke-width=".8" stroke-linejoin="round"/><circle cx="28" cy="5.2" r="1.3" fill="#ff4a4a"/><circle cx="21.6" cy="6.2" r="1" fill="#4aa8ff"/><circle cx="34.4" cy="6.2" r="1" fill="#4aa8ff"/>';
-  if (k === "mi") o += '<path d="M17 11 18.5 1 23 7.5 28 -3 33 7.5 37.5 1 39 11z" fill="url(#' + u + 'f)" stroke="' + T[3] + '" stroke-opacity=".7" stroke-width=".8" stroke-linejoin="round"/><path d="M28 -1.5C30 2 30 5 28 8 26 5 26 2 28 -1.5z" fill="#ffd2c0"/>';
-  o = o.replace('</defs>', '<filter id="' + u + 'b" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>');
-  return o;
+  var T = { ra: ["#cfeaff", "#4da8f2", "#1c5fb0", "#0b2a5e"], ep: ["#ecc8ff", "#a95cf0", "#6a22c4", "#2a0c5c"], le: ["#fff0a8", "#f5b72e", "#c77400", "#4a2800"], mi: ["#ffb0b8", "#ef2f45", "#a1001a", "#2e0008"] }[k];
+  var star = function (cx, cy, r) { var pts = mxStar(5, r, r * 0.45, 0).split(" ").map(function (t) { var c = t.split(","); return (parseFloat(c[0]) + cx - 20).toFixed(2) + "," + (parseFloat(c[1]) + cy - 20).toFixed(2); }).join(" "); return '<polygon points="' + pts + '" fill="#fff" stroke-linejoin="round"/>'; };
+  var P = { ra: [[28, 29, 9]], ep: [[22.4, 29, 5.8], [33.6, 29, 5.8]], le: [[28, 22.6, 5.4], [22.2, 33, 5.4], [33.8, 33, 5.4]], mi: [[28, 21.6, 4.8], [21.6, 29, 4.8], [34.4, 29, 4.8], [28, 36.4, 4.8]] }[k];
+  var o = '<defs><linearGradient id="' + u + 'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + T[0] + '"/><stop offset=".5" stop-color="' + T[1] + '"/><stop offset="1" stop-color="' + T[2] + '"/></linearGradient><linearGradient id="' + u + 'p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + T[1] + '"/><stop offset="1" stop-color="' + T[2] + '"/></linearGradient></defs>';
+  if (k === "le") o += '<path d="M17 12 15.5 3.5 21.5 8 28 1 34.5 8 40.5 3.5 39 12z" fill="url(#' + u + 'f)" stroke="' + T[3] + '" stroke-opacity=".7" stroke-width=".9" stroke-linejoin="round"/>';
+  if (k === "mi") o += '<path d="M28 -1C32.5 4 33.5 8 31 12H25C22.5 8 23.5 4 28 -1z" fill="url(#' + u + 'f)" stroke="' + T[3] + '" stroke-opacity=".7" stroke-width=".9" stroke-linejoin="round"/>';
+  o += '<path d="M28 8 44 13v15c0 10-7 17-16 22C19 45 12 38 12 28V13z" fill="url(#' + u + 'f)" stroke="' + T[3] + '" stroke-opacity=".7" stroke-width="1" stroke-linejoin="round"/><path d="M28 12.2 40 16v12c0 8-5.4 13.4-12 17.4C21.4 41.4 16 36 16 28V16z" fill="url(#' + u + 'p)"/><path d="M28 12.2 40 16v5C34 20 22 20 16 21v-5z" fill="#fff" opacity=".16"/>';
+  return o + P.map(function (q) { return star(q[0], q[1], q[2]); }).join("");
 }
   function mxBadge(r, px) {
     var k = mxRk(r), e = document.createElement("span");

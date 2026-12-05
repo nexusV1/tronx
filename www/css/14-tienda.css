@@ -84,4 +84,4 @@
 .mx-rki { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 56px; padding: 8px 0 5px; border-radius: 13px; border: 1px solid transparent; background: transparent; color: #aeb1dc; font: inherit; font-size: 9.5px; font-weight: 700; cursor: pointer; transition: background 0.15s, transform 0.12s; }
 .mx-rki:active { transform: scale(0.9); }
 .mx-rki.on { color: #fff; border-color: var(--rc); background: rgba(255, 255, 255, 0.09); }
-@media (prefers-reduced-motion: reduce) { .bd-rays { animation: none; } .mx-rkt, .mx-rk.open .mx-rkt { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .mx-rkt, .mx-rk.open .mx-rkt { transition: none; } }
