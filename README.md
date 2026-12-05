@@ -147,12 +147,9 @@ El número tiene la forma `X.Y.Z` y el último número (`Z`) cuenta cuántas cos
 
 ## Cambios
 
-**1.81.3**: Novedades: anuncio del evento Navidad Helada (18 de diciembre al 4 de enero) con tarjeta nevada, recorrido del tren y recompensas.
-**1.81.2**: Nuevo marco del evento Navidad Helada, Regalos de Navidad (anillo helado con nieve cayendo y regalos rojos y verdes con moños).
+**1.81.4**: Marco Regalos de Navidad (anillo helado con nieve cayendo y regalos rojos y verdes con moños) disponible en la tienda de marcos; se quita el evento Navidad Helada.
 
-**1.81.1**: Aviso del Tren Expreso Polar fuera de la app (Android): línea con un punto que avanza hacia la estación, cuenta regresiva hh:mm:ss y aviso de llegada.
 
-**1.81.0**: Evento Navidad Helada (18 dic – 4 ene): Tren Expreso Polar con 8 estaciones, viajes en tiempo real que se aceleran con carbón, misiones diarias y semanales, regalos de inicio de sesión, pines, marcos y tienda de copos.
 
 **1.80.0**: Word Battle con partidas de 3 rondas (transición, ruleta y cronómetro por ronda, resumen y resultado general), rachas de palabras y de ritmo, y estadísticas guardadas (mejores rachas, palabras totales, promedio por minuto).
 
