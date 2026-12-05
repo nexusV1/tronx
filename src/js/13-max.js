@@ -1082,6 +1082,18 @@
     oc.appendChild(tb); oc.appendChild(mk("p", "mx-note", "Los sobres vienen con 1 a 3 estrellas, según la dificultad de la misión. Cada toque (hasta 6 por sobre) puede subirlo una estrella, hasta un máximo de 6. La columna «Marco» indica la probabilidad de ganar el marco GTA VI al abrir ese sobre. Los puntos SEIS de misiones y sobres te hacen subir de nivel en el Camino SEIS."));
     box.appendChild(oc); box.appendChild(mk("p", "mx-note", "Próximamente: portadas del evento."));
   }
+  /* insignias de rareza: Raro < Épico < Legendario < Mítico (la más rara) */
+  var mxBdN = 0;
+  function mxRk(r) { r = r || ""; return r.indexOf("M\u00edtico") === 0 ? "mi" : r.indexOf("Legendario") === 0 ? "le" : r.indexOf("\u00c9pico") === 0 ? "ep" : r.indexOf("Raro") === 0 ? "ra" : ""; }
+  function mxBadge(r, px) {
+    var k = mxRk(r), u = "bd" + (++mxBdN), g = function (a, b) { return '<linearGradient id="' + u + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + a + '"/><stop offset="1" stop-color="' + b + '"/></linearGradient>'; }, o = "", e = document.createElement("span");
+    if (k === "ra") o = g("#c9ecff", "#2f8fe0") + '<polygon points="16,3 27,9.5 27,22.5 16,29 5,22.5 5,9.5" fill="url(#' + u + ')" stroke="#e6f6ff" stroke-width="1.2" stroke-linejoin="round"/><path d="M5 9.5 16 16 27 9.5M16 16V29" stroke="#fff" stroke-opacity=".55" stroke-width="1" fill="none"/><polygon points="16,3 27,9.5 16,16 5,9.5" fill="#fff" fill-opacity=".3"/>';
+    else if (k === "ep") o = g("#e2a8ff", "#7a2fd6") + '<path d="M16 2.5 27.5 7v9.5C27.5 23 22.5 27.5 16 30 9.5 27.5 4.5 23 4.5 16.5V7z" fill="url(#' + u + ')" stroke="#f1d6ff" stroke-width="1.2" stroke-linejoin="round"/><path d="m16 9 2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#fff" fill-opacity=".92"/>';
+    else if (k === "le") o = g("#fff1a8", "#e08a0b") + '<path d="M16 2 28 6.5v10C28 23.5 23 28 16 30.5 9 28 4 23.5 4 16.5v-10z" fill="url(#' + u + ')" stroke="#fff3c4" stroke-width="1.2" stroke-linejoin="round"/><path d="M9 21.5 8 11.5l5 4 3-6.5 3 6.5 5-4-1 10z" fill="#fffbe6" stroke="#9a5a00" stroke-width=".8" stroke-linejoin="round"/><rect x="9" y="22.5" width="14" height="2.4" rx="1" fill="#fffbe6" stroke="#9a5a00" stroke-width=".8"/><circle cx="16" cy="8" r="1.3" fill="#ff5a5a"/>';
+    else if (k === "mi") o = g("#ff8ae6", "#6a2cff") + '<g class="bd-mi-r"><polygon points="16,1 19,6.2 24.9,4.4 24.4,10.5 30.5,11.9 26.6,16.5 30.5,21.1 24.4,22.5 24.9,28.6 19,26.8 16,32 13,26.8 7.1,28.6 7.6,22.5 1.5,21.1 5.4,16.5 1.5,11.9 7.6,10.5 7.1,4.4 13,6.2" fill="url(#' + u + ')" stroke="#ffe3fb" stroke-width="1" stroke-linejoin="round"/></g><circle cx="16" cy="16.5" r="7.4" fill="#1a0a3c" stroke="#ffd9f6" stroke-width="1.2"/><path d="M16 10.3 18.1 14.6 22.7 15.3 19.3 18.5 20.2 23.1 16 20.9 11.8 23.1 12.7 18.5 9.3 15.3 13.9 14.6z" fill="#fff"/>';
+    else o = '<path d="m7 20 9-9 9 9M7 26l9-9 9 9" stroke="#c9cbf0" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+    e.className = "mx-bd" + (k ? " " + k : ""); e.style.width = e.style.height = px + "px"; e.innerHTML = '<svg viewBox="0 0 32 32" width="' + px + '" height="' + px + '" aria-hidden="true">' + o + "</svg>"; return e;
+  }
   var mxTab = "home", mxMisTab = "d", mxFrSel = "", mxFrFil = "", mxShopSec = "fr", mxPkGen = 0;
   function mk(tag, cls, txt) { var e = el(tag, cls); if (txt != null) e.textContent = txt; return e; }
   function fmtMx(n) { return Number(n).toLocaleString("es"); }
@@ -1162,13 +1174,16 @@
       if (!frById(mxFrSel) && mxFrSel !== "none") mxFrSel = frEq() || FR_LIST[0].id;
       var prof = getProfile();
       var topBox = mk("div", "mx-ftop"); box.appendChild(topBox);
-      var frChips = mk("div", "mx-chips mx-ffil");
-      [["", "Todos"], ["Raro", "Raro"], ["\u00c9pico", "\u00c9pico"], ["M\u00edtico", "M\u00edtico"], ["Legendario", "Legendario"]].forEach(function (a) {
-        var b = mk("button", null, a[1]); b.type = "button"; b.setAttribute("aria-pressed", a[0] === mxFrFil ? "true" : "false");
-        if (a[0]) b.style.setProperty("--rc", MX_PCOL[a[0]] || "#fff");
-        b.addEventListener("click", function () { mxFrFil = a[0]; mxRender(); }); frChips.appendChild(b);
+      var rkW = mk("div", "mx-rk"), rkBtn = mk("button", "mx-rkb"), rkTray = mk("div", "mx-rkt");
+      rkBtn.type = "button"; rkBtn.setAttribute("aria-label", "Filtrar por rareza"); rkBtn.setAttribute("aria-expanded", "false");
+      rkBtn.appendChild(mxBadge(mxFrFil, 22)); rkBtn.appendChild(mk("span", null, mxFrFil || "Rareza"));
+      rkBtn.addEventListener("click", function () { var on = !rkW.classList.contains("open"); rkW.classList.toggle("open", on); rkBtn.setAttribute("aria-expanded", on ? "true" : "false"); });
+      [["", "Todos"], ["Raro", "Raro"], ["\u00c9pico", "\u00c9pico"], ["Legendario", "Legend."], ["M\u00edtico", "M\u00edtico"]].forEach(function (a) {
+        var t = mk("button", "mx-rki" + (a[0] === mxFrFil ? " on" : "")); t.type = "button"; t.style.setProperty("--rc", MX_PCOL[a[0]] || "#c9cbf0");
+        t.appendChild(mxBadge(a[0], 40)); t.appendChild(mk("span", null, a[1]));
+        t.addEventListener("click", function () { mxFrFil = a[0]; mxRender(); }); rkTray.appendChild(t);
       });
-      box.appendChild(frChips);
+      rkW.appendChild(rkBtn); rkW.appendChild(rkTray); box.appendChild(rkW);
       /* sincroniza las tarjetas: solo el marco elegido se anima; los demás quedan quietos */
       var syncCards = function () {
         Object.keys(cards).forEach(function (id) {
@@ -1182,7 +1197,7 @@
         var sf = frById(mxFrSel); topBox.textContent = "";
         var stg = mk("div", "mx-fst"), pw = mk("div", "mx-fpw"), pa = mk("span", "mx-fpa"); paintAvatar(pa, prof); pw.appendChild(pa); stg.appendChild(pw); topBox.appendChild(stg);
         frApply(pw, pa, sf ? sf.id : "", 100);
-        var info = mk("div", "mx-fin"); info.appendChild(mk("b", null, sf ? sf.n : "Sin marco")); if (sf) { var rr = mk("span", "mx-fr", sf.r); rr.style.color = sf.c; info.appendChild(rr); if (sf.tag) info.appendChild(mk("span", "mx-ft", "\u201c" + sf.tag + "\u201d")); } stg.appendChild(info);
+        var info = mk("div", "mx-fin"); info.appendChild(mk("b", null, sf ? sf.n : "Sin marco")); if (sf) { var rr = mk("span", "mx-fr", sf.r); rr.style.color = sf.c; rr.insertBefore(mxBadge(sf.r, 18), rr.firstChild); info.appendChild(rr); if (sf.tag) info.appendChild(mk("span", "mx-ft", "\u201c" + sf.tag + "\u201d")); } stg.appendChild(info);
         if (sf && sf.ev) { var evb = mk("button", "mx-link mx-fev", "\u25b6 Ver la animaci\u00f3n especial"); evb.type = "button"; evb.addEventListener("click", function () { if (calmOn()) { toast("Desactiv\u00e1 el modo calmo para verla"); return; } frEvRun(pw); }); topBox.appendChild(evb); }
         var act = mk("button", "mx-btn mx-fbuy"); act.type = "button";
         if (!sf) { act.textContent = frEq() ? "Quitar marco" : "Sin marco equipado"; act.disabled = !frEq(); act.addEventListener("click", function () { m.eq.frame = ""; maxSave(); shopUpd(); }); }
@@ -1210,7 +1225,7 @@
           var st = null, id = f ? f.id : "none", card = mk("button", "mx-fc" + (mxFrSel === id ? " sel" : "")); card.type = "button"; card.style.setProperty("--rc", f ? f.c : "#8f93c8"); card.style.animationDelay = Math.min(ci, 10) * 45 + "ms";
           var w = mk("div", "mx-fcw"), a2 = mk("span", "mx-fca"); paintAvatar(a2, prof); w.appendChild(a2); card.appendChild(w); if (f) frApply(w, a2, f.id, 52);
           card.appendChild(mk("b", null, f ? f.n : "Sin marco"));
-          if (f) { var rt = mk("span", "mx-fr2", f.r); rt.style.color = f.c; card.appendChild(rt); if (f.tag) card.appendChild(mk("span", "mx-ft", "\u201c" + f.tag + "\u201d")); st = mk("span", "mx-fs", frEq() === f.id ? "Equipado" : inv[f.id] ? "Tuyo" : f.cl ? "25 de diciembre" : "\u2b50 " + fmtMx(f.p)); card.appendChild(st); }
+          if (f) { var rt = mk("span", "mx-fr2", f.r); rt.style.color = f.c; rt.insertBefore(mxBadge(f.r, 14), rt.firstChild); card.appendChild(rt); if (f.tag) card.appendChild(mk("span", "mx-ft", "\u201c" + f.tag + "\u201d")); st = mk("span", "mx-fs", frEq() === f.id ? "Equipado" : inv[f.id] ? "Tuyo" : f.cl ? "25 de diciembre" : "\u2b50 " + fmtMx(f.p)); card.appendChild(st); }
           cards[id] = { el: card, st: f ? st : null, p: f ? f.p : 0, cl: f ? f.cl : 0 };
           card.addEventListener("click", function () {
             mxFrSel = id; syncCards();
