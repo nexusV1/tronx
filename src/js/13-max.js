@@ -1036,7 +1036,7 @@
     if (mxEvTab === "shop") { mxEvShop(box, m, test); return; }
     if (mxEvTab === "mis") { mxEvMis(box, m); return; }
     box.appendChild(mk("div", "mx-sec", "Marco del evento"));
-    var stg = mk("div", "mx-fst"), pw = mk("div", "mx-fpw"), pa = mk("span", "mx-fpa"); paintAvatar(pa, prof); pw.appendChild(pa); stg.appendChild(pw); box.appendChild(stg); requestAnimationFrame(function () { if (pw.isConnected) frApply(pw, pa, "gta6", 100); });
+    var stg = mk("div", "mx-fst"), pw = mk("div", "mx-fpw"), pa = mk("span", "mx-fpa"); stg.style.setProperty("--rc", sf ? sf.c : "#a8aaff"); paintAvatar(pa, prof); pw.appendChild(pa); stg.appendChild(pw); box.appendChild(stg); requestAnimationFrame(function () { if (pw.isConnected) frApply(pw, pa, "gta6", 100); });
     var info = mk("div", "mx-fin"); info.appendChild(mk("b", null, f.n)); info.appendChild(mk("span", "mx-fr mx-evx", "EXCLUSIVO")); info.appendChild(mk("span", "mx-ft", "“VI”")); stg.appendChild(info);
     var act = mk("button", "mx-btn mx-fbuy"); act.type = "button";
     if (inv.gta6) { var on = frEq() === "gta6"; act.textContent = on ? "Equipado ✓" : "Equipar"; act.disabled = on; if (!on) act.addEventListener("click", function () { m.eq.frame = "gta6"; maxSave(); toast("Marco equipado"); mxRender(); }); }
@@ -1082,7 +1082,7 @@
     oc.appendChild(tb); oc.appendChild(mk("p", "mx-note", "Los sobres vienen con 1 a 3 estrellas, según la dificultad de la misión. Cada toque (hasta 6 por sobre) puede subirlo una estrella, hasta un máximo de 6. La columna «Marco» indica la probabilidad de ganar el marco GTA VI al abrir ese sobre. Los puntos SEIS de misiones y sobres te hacen subir de nivel en el Camino SEIS."));
     box.appendChild(oc); box.appendChild(mk("p", "mx-note", "Próximamente: portadas del evento."));
   }
-  var mxTab = "home", mxMisTab = "d", mxFrSel = "", mxPkGen = 0;
+  var mxTab = "home", mxMisTab = "d", mxFrSel = "", mxFrFil = "", mxPkGen = 0;
   function mk(tag, cls, txt) { var e = el(tag, cls); if (txt != null) e.textContent = txt; return e; }
   function fmtMx(n) { return Number(n).toLocaleString("es"); }
   // La estrella de las recompensas se muestra como una moneda dorada (solo dentro de MAX, subida de nivel y avisos).
@@ -1149,12 +1149,19 @@
       if (!frById(mxFrSel) && mxFrSel !== "none") mxFrSel = frEq() || FR_LIST[0].id;
       var prof = getProfile();
       box.appendChild(mk("div", "mx-sec", "Marcos de perfil"));
-      var topBox = mk("div"); box.appendChild(topBox);
+      var topBox = mk("div", "mx-ftop"); box.appendChild(topBox);
+      var frChips = mk("div", "mx-chips mx-ffil");
+      [["", "Todos"], ["Raro", "Raro"], ["\u00c9pico", "\u00c9pico"], ["M\u00edtico", "M\u00edtico"], ["Legendario", "Legendario"]].forEach(function (a) {
+        var b = mk("button", null, a[1]); b.type = "button"; b.setAttribute("aria-pressed", a[0] === mxFrFil ? "true" : "false");
+        if (a[0]) b.style.setProperty("--rc", MX_PCOL[a[0]] || "#fff");
+        b.addEventListener("click", function () { mxFrFil = a[0]; mxRender(); }); frChips.appendChild(b);
+      });
+      box.appendChild(frChips);
       /* sincroniza las tarjetas: solo el marco elegido se anima; los demás quedan quietos */
       var syncCards = function () {
         Object.keys(cards).forEach(function (id) {
           var cd = cards[id], on = id === mxFrSel; cd.el.classList.toggle("sel", on);
-          if (cd.st) cd.st.textContent = frEq() === id ? "Equipado" : inv[id] ? "Tuyo" : cd.cl ? "25 de diciembre" : "\u2b50 " + fmtMx(cd.p);
+          if (cd.st) { cd.st.textContent = frEq() === id ? "Equipado \u2713" : inv[id] ? "Tuyo" : cd.cl ? "25 de diciembre" : "\u2b50 " + fmtMx(cd.p); cd.st.className = "mx-fs" + (frEq() === id ? " eq" : inv[id] ? " own" : cd.cl ? " cl" : ""); }
           cd.el.querySelectorAll(".fr svg").forEach(function (sv) { if (sv.pauseAnimations) { if (on) sv.unpauseAnimations(); else sv.pauseAnimations(); } });
         });
       };
@@ -1184,11 +1191,11 @@
       };
       paintTop(false);
       [["", "Clásicos", "Los marcos originales de Tronx."], ["nuc", "Familia nuclear", "Armaduras de reactor con una secuencia especial de energía que ocurre muy de vez en cuando."]].forEach(function (fm, fi) {
-        var lst = FR_LIST.filter(function (f) { return !f.evt && (f.fam || "") === fm[0]; }); if (!lst.length) return;
+        var lst = FR_LIST.filter(function (f) { return !f.evt && (f.fam || "") === fm[0] && (!mxFrFil || f.r.indexOf(mxFrFil) === 0); }); if (!lst.length) return;
         var hd = mk("div", "mx-fam" + (fm[0] ? " " + fm[0] : "")); hd.appendChild(mk("b", null, fm[1])); hd.appendChild(mk("span", null, lst.length + (lst.length === 1 ? " marco" : " marcos"))); box.appendChild(hd); box.appendChild(mk("p", "mx-famd", fm[2]));
         var gr = mk("div", "mx-fg");
-        (fi === 0 ? [null] : []).concat(lst).forEach(function (f) {
-          var st = null, id = f ? f.id : "none", card = mk("button", "mx-fc" + (mxFrSel === id ? " sel" : "")); card.type = "button";
+        (fi === 0 && !mxFrFil ? [null] : []).concat(lst).forEach(function (f, ci) {
+          var st = null, id = f ? f.id : "none", card = mk("button", "mx-fc" + (mxFrSel === id ? " sel" : "")); card.type = "button"; card.style.setProperty("--rc", f ? f.c : "#8f93c8"); card.style.animationDelay = Math.min(ci, 10) * 45 + "ms";
           var w = mk("div", "mx-fcw"), a2 = mk("span", "mx-fca"); paintAvatar(a2, prof); w.appendChild(a2); card.appendChild(w); if (f) frApply(w, a2, f.id, 52);
           card.appendChild(mk("b", null, f ? f.n : "Sin marco"));
           if (f) { var rt = mk("span", "mx-fr2", f.r); rt.style.color = f.c; card.appendChild(rt); if (f.tag) card.appendChild(mk("span", "mx-ft", "\u201c" + f.tag + "\u201d")); st = mk("span", "mx-fs", frEq() === f.id ? "Equipado" : inv[f.id] ? "Tuyo" : f.cl ? "25 de diciembre" : "\u2b50 " + fmtMx(f.p)); card.appendChild(st); }

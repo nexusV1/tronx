@@ -1,0 +1,48 @@
+/* Tienda de MAX: escenario con brillo por rareza, filtros y tarjetas más cuidadas */
+.mx-ftop { margin-top: 2px; }
+.mx-fst { --rc: #a8aaff; margin: 4px 0 0; padding: 38px 14px 18px; border-radius: 26px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.12);
+  background: radial-gradient(120% 80% at 50% 28%, rgba(255, 255, 255, 0.1), transparent 62%), linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02)); animation: mxfin 0.45s ease both; }
+.mx-fst::before { content: ""; position: absolute; left: 50%; top: 36px; width: 250px; height: 250px; margin-left: -125px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.16), transparent 66%); opacity: 0.55; }
+.mx-fst::after { content: ""; position: absolute; left: 50%; bottom: 82px; width: 170px; height: 20px; margin-left: -85px; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.4), transparent); }
+@supports (background: color-mix(in srgb, red 10%, blue)) {
+  .mx-fst { border-color: color-mix(in srgb, var(--rc) 38%, transparent); box-shadow: 0 10px 34px -14px var(--rc), inset 0 0 0 1px color-mix(in srgb, var(--rc) 10%, transparent);
+    background: radial-gradient(120% 80% at 50% 26%, color-mix(in srgb, var(--rc) 24%, transparent), transparent 64%), linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02)); }
+  .mx-fst::before { background: radial-gradient(circle, color-mix(in srgb, var(--rc) 40%, transparent), transparent 66%); }
+  .mx-fr { background: color-mix(in srgb, var(--rc) 15%, transparent); border: 1px solid color-mix(in srgb, var(--rc) 45%, transparent); }
+  .mx-fc { border-color: color-mix(in srgb, var(--rc) 24%, rgba(255, 255, 255, 0.08)); background: linear-gradient(180deg, color-mix(in srgb, var(--rc) 11%, transparent), rgba(255, 255, 255, 0.03)); }
+  .mx-fc.sel { border-color: var(--rc); box-shadow: 0 0 0 1px var(--rc), 0 8px 24px -10px var(--rc); background: linear-gradient(180deg, color-mix(in srgb, var(--rc) 22%, transparent), rgba(255, 255, 255, 0.04)); }
+  .mx-fp { background: color-mix(in srgb, var(--rc) 12%, rgba(255, 255, 255, 0.06)); }
+}
+.mx-fin { position: relative; z-index: 1; margin-top: 56px; display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.mx-fin b { font-size: 21px; letter-spacing: 0.01em; }
+.mx-fr { display: inline-block; margin: 0; padding: 4px 13px; border-radius: 999px; font-size: 11px; border: 1px solid rgba(255, 255, 255, 0.25); }
+.mx-fp { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: rgba(255, 255, 255, 0.08); }
+.mx-ft { max-width: 260px; }
+.mx-fst .mx-fpw { filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.35)); }
+.mx-fbuy { position: relative; z-index: 1; margin: 14px 0 0; min-height: 50px; font-size: 15px; letter-spacing: 0.01em; border: 0; color: #2a1200; background: linear-gradient(135deg, #ffd27a, #ff9a3c); box-shadow: 0 8px 20px -8px rgba(255, 154, 60, 0.8); transition: transform 0.15s, box-shadow 0.15s, filter 0.15s; }
+.mx-fbuy:active:not(:disabled) { transform: scale(0.97); }
+.mx-fbuy:disabled { color: #fff; background: rgba(255, 255, 255, 0.1); box-shadow: none; border: 1px solid rgba(255, 255, 255, 0.14); }
+.mx-ftop .mx-note { margin: 10px 4px 0; text-align: center; }
+.mx-ffil { margin: 14px -2px 2px; padding: 0 2px; }
+.mx-ffil { gap: 6px; }
+.mx-ffil button { height: 34px; padding: 0 12px; font-size: 12.5px; transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.15s; }
+.mx-ffil button:active { transform: scale(0.95); }
+.mx-ffil button[aria-pressed="true"] { color: #0d0e2b; background: var(--rc, #fff); border-color: var(--rc, #fff); }
+.mx-fam { margin-top: 20px; }
+.mx-fg { gap: 12px; }
+.mx-fc { --rc: #8f93c8; position: relative; overflow: hidden; border-radius: 20px; padding: 30px 8px 14px; transition: transform 0.18s ease, box-shadow 0.25s, border-color 0.25s, background 0.25s; animation: mxfup 0.45s ease both; }
+.mx-fc::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.09) 50%, transparent 62%); transform: translateX(-120%); }
+.mx-fc.sel::after { animation: mxsh 2.6s ease-in-out 0.2s 1; }
+.mx-fc:active:not(.fq) { transform: scale(0.97); }
+.mx-fc b { font-size: 13.5px; margin-top: 2px; }
+.mx-fr2 { padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); font-size: 9.5px; }
+.mx-fs { margin-top: 3px; padding: 3px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(255, 255, 255, 0.08); }
+.mx-fs.own { color: #7ff0b4; background: rgba(60, 220, 140, 0.14); }
+.mx-fs.eq { color: #1a1204; background: linear-gradient(135deg, #ffd27a, #ff9a3c); }
+.mx-fs.cl { color: #ffd25a; background: rgba(255, 210, 90, 0.12); }
+@keyframes mxfup { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes mxfin { from { opacity: 0.55; transform: scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes mxsh { to { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .mx-fst, .mx-fc, .mx-fc.sel::after { animation: none; } }
+.mx-fg + .mx-note, .mx-fg ~ .mx-note { margin-top: 18px; }
