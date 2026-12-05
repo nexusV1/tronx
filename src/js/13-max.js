@@ -1176,12 +1176,14 @@
       var topBox = mk("div", "mx-ftop"); box.appendChild(topBox);
       var rkW = mk("div", "mx-rk"), rkBtn = mk("button", "mx-rkb"), rkTray = mk("div", "mx-rkt");
       rkBtn.type = "button"; rkBtn.setAttribute("aria-label", "Filtrar por rareza"); rkBtn.setAttribute("aria-expanded", "false");
-      rkBtn.appendChild(mxBadge(mxFrFil, 22)); rkBtn.appendChild(mk("span", null, mxFrFil || "Rareza"));
-      rkBtn.addEventListener("click", function () { var on = !rkW.classList.contains("open"); rkW.classList.toggle("open", on); rkBtn.setAttribute("aria-expanded", on ? "true" : "false"); });
+      rkBtn.appendChild(mxBadge(mxFrFil, 20));
+      var rkSet = function (on) { rkW.classList.toggle("open", on); rkBtn.setAttribute("aria-expanded", on ? "true" : "false"); if (on) setTimeout(function () { document.addEventListener("click", rkOut, true); }, 0); else document.removeEventListener("click", rkOut, true); };
+      var rkOut = function (ev) { if (!rkW.contains(ev.target) || !document.body.contains(rkW)) rkSet(false); };
+      rkBtn.addEventListener("click", function () { rkSet(!rkW.classList.contains("open")); });
       [["", "Todos"], ["Raro", "Raro"], ["\u00c9pico", "\u00c9pico"], ["Legendario", "Legend."], ["M\u00edtico", "M\u00edtico"]].forEach(function (a) {
         var t = mk("button", "mx-rki" + (a[0] === mxFrFil ? " on" : "")); t.type = "button"; t.style.setProperty("--rc", MX_PCOL[a[0]] || "#c9cbf0");
-        t.appendChild(mxBadge(a[0], 40)); t.appendChild(mk("span", null, a[1]));
-        t.addEventListener("click", function () { mxFrFil = a[0]; mxRender(); }); rkTray.appendChild(t);
+        t.appendChild(mxBadge(a[0], 28)); t.appendChild(mk("span", null, a[1]));
+        t.addEventListener("click", function () { rkSet(false); setTimeout(function () { mxFrFil = a[0]; mxRender(); }, 200); }); rkTray.appendChild(t);
       });
       rkW.appendChild(rkBtn); rkW.appendChild(rkTray); box.appendChild(rkW);
       /* sincroniza las tarjetas: solo el marco elegido se anima; los demás quedan quietos */
