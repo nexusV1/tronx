@@ -215,13 +215,46 @@
   var lockTarget = null, lockSetCb = null, lockCancelCb = null;
   var lockPassMode = false, PINKEY = "tronx.pin.v1", lockMode = "unlock", lockBuf = "", lockTmp = "", lockOk = null, lockBusy = false, lockFails = 0, lockUntil = 0, lockTimer = 0, hiddenAt = 0;
   function pinData() { try { var d = JSON.parse(lsGet(PINKEY) || "null"); return d && d.h && d.s ? d : null; } catch { return null; } }
-  function pinHash(pin, salt) {
+  function hexOf(b) { return Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, "0"); }).join(""); }
+  /* hash viejo (una sola vuelta de SHA-256): solo para verificar PINs guardados antes y migrarlos */
+  function pinHashLegacy(pin, salt) {
     var txt = "tronx|" + salt + "|" + pin;
     if (window.crypto && crypto.subtle && window.TextEncoder) {
-      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt)).then(function (b) { return Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, "0"); }).join(""); });
+      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt)).then(hexOf);
     }
     var h = 5381; for (var i = 0; i < txt.length; i++) h = ((h << 5) + h + txt.charCodeAt(i)) | 0;
     return Promise.resolve("f" + (h >>> 0).toString(16));
+  }
+  /* hash nuevo: PBKDF2-SHA256 con muchas vueltas, para que probar los 10.000 PIN posibles lleve mucho más tiempo */
+  var PIN_IT = 150000;
+  function pinHash(pin, salt) {
+    if (!(window.crypto && crypto.subtle && window.TextEncoder)) return pinHashLegacy(pin, salt);
+    var te = new TextEncoder();
+    return crypto.subtle.importKey("raw", te.encode(pin), "PBKDF2", false, ["deriveBits"]).then(function (base) {
+      return crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: te.encode("tronx-pin|" + salt), iterations: PIN_IT }, base, 256);
+    }).then(function (bits) { return "p1:" + hexOf(bits); });
+  }
+  /* verifica un PIN contra {s, h}. Si estaba guardado con el hash viejo y es correcto, lo pasa al nuevo (d.h cambia y se guarda). */
+  function pinCheck(pin, d) {
+    if (!d) return Promise.resolve(false);
+    if (String(d.h).slice(0, 3) === "p1:") return pinHash(pin, d.s).then(function (h) { return h === d.h; });
+    return pinHashLegacy(pin, d.s).then(function (h) {
+      if (h !== d.h) return false;
+      if (!(window.crypto && crypto.subtle && window.TextEncoder)) return true;
+      return pinHash(pin, d.s).then(function (nh) { d.h = nh; d.up = true; return true; }, function () { return true; });
+    });
+  }
+  /* intentos fallidos: se guardan para que cerrar y abrir la app no los reinicie; la espera crece en cada tanda de 5 */
+  var LFKEY = "tronx.lockfail.v1", lockRounds = 0;
+  (function () {
+    try {
+      var o = JSON.parse(lsGet(LFKEY) || "null");
+      if (o && typeof o === "object") { lockFails = Math.min(4, Math.max(0, Math.floor(+o.f) || 0)); lockRounds = Math.min(10, Math.max(0, Math.floor(+o.r) || 0)); lockUntil = Math.min(Date.now() + 3600000, Math.max(0, +o.u || 0)); }
+    } catch { /* sin datos */ }
+  })();
+  function lockSaveFails() {
+    if (!lockFails && !lockRounds && Date.now() >= lockUntil) { try { localStorage.removeItem(LFKEY); } catch { /* sin acceso */ } return; }
+    lsSet(LFKEY, JSON.stringify({ f: lockFails, r: lockRounds, u: lockUntil }));
   }
   function renderPinUI() {
     var on = !!pinData();
@@ -287,11 +320,12 @@
     lockBuf = ""; lockDraw(); lockBusy = false;
     if (lockMode === "unlock" || lockMode === "verify") {
       lockFails++;
-      if (lockFails >= 5) { lockFails = 0; lockUntil = Date.now() + 30000; lockPadState(); return; }
+      if (lockFails >= 5) { lockFails = 0; lockUntil = Date.now() + Math.min(3600, 30 * Math.pow(2, lockRounds)) * 1000; lockRounds = Math.min(lockRounds + 1, 10); lockSaveFails(); lockPadState(); return; }
+      lockSaveFails();
     }
     $("lockS").textContent = msg;
   }
-  function lockDone() { $("lock").hidden = true; lockBuf = ""; lockFails = 0; lockTarget = null; lockCancelCb = null; var f = lockOk; lockOk = null; if (f) f(); }
+  function lockDone() { $("lock").hidden = true; lockBuf = ""; lockFails = 0; lockRounds = 0; lockUntil = 0; lockSaveFails(); lockTarget = null; lockCancelCb = null; var f = lockOk; lockOk = null; if (f) f(); }
   function lockEnter(k) {
     if (lockBusy || Date.now() < lockUntil) return;
     if (k === "⌫") { lockBuf = lockBuf.slice(0, -1); lockDraw(); return; }
@@ -306,7 +340,15 @@
     lockBusy = true;
     var d = lockTarget || pinData();
     if (lockMode === "unlock" || lockMode === "verify") {
-      pinHash(pin, d ? d.s : "").then(function (h) { if (d && h === d.h) { lockBusy = false; lastPin = lockTarget ? pin : ""; lockDone(); } else lockFail(lockPassMode ? "Frase incorrecta" : "PIN incorrecto"); });
+      pinCheck(pin, d).then(function (ok) {
+        if (ok) {
+          if (d.up) { /* migró del hash viejo al nuevo: se guarda ya */
+            delete d.up;
+            if (lockTarget) persistNow(true); else lsSet(PINKEY, JSON.stringify({ s: d.s, h: d.h }));
+          }
+          lockBusy = false; lastPin = lockTarget ? pin : ""; lockDone();
+        } else lockFail(lockPassMode ? "Frase incorrecta" : "PIN incorrecto");
+      }, function () { lockFail("No se pudo verificar. Probá de nuevo"); });
     } else if (lockMode === "set1") {
       lockTmp = pin; lockMode = "set2"; lockBuf = ""; lockBusy = false; $("lockT").textContent = lockPassMode ? "Repetí la frase" : "Repetí el PIN"; $("lockS").textContent = "Escribila otra vez".replace("Escribila", lockPassMode ? "Escribila" : "Escribilo"); lockDraw();
     } else if (lockMode === "set2") {
