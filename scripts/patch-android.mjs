@@ -43,6 +43,17 @@ if (process.env.CM_KEYSTORE_PATH) {
 writeFileSync(file, gradle);
 console.log(`build.gradle actualizado: versionCode ${code}, versionName ${pkg.version}`);
 
+// Sin copia de seguridad automática de Android: las notas (incluidas las cifradas) no deben salir de la app por el backup de Google.
+try {
+  let xml = readFileSync("android/app/src/main/AndroidManifest.xml", "utf8");
+  if (/android:allowBackup="true"/.test(xml)) xml = xml.replace(/android:allowBackup="true"/, 'android:allowBackup="false"');
+  else if (!/android:allowBackup=/.test(xml)) xml = xml.replace(/<application/, '<application android:allowBackup="false"');
+  writeFileSync("android/app/src/main/AndroidManifest.xml", xml);
+  console.log("allowBackup desactivado.");
+} catch (e) {
+  console.warn("No se pudo desactivar allowBackup:", e.message);
+}
+
 // Permisos para los recordatorios (notificaciones locales). `cap add android` crea el manifiesto desde cero en cada build.
 const manifest = "android/app/src/main/AndroidManifest.xml";
 try {
