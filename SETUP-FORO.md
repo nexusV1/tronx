@@ -2,6 +2,12 @@
 
 El foro usa Supabase (base de datos, cuentas y archivos) e inicio de sesión con Google. Hacen falta unos 20 minutos, una sola vez.
 
+## Estado actual
+- Proyecto de Supabase creado (`gnbeklvclgamlqwhtbbp`, región us-east-1) y `supabase/foro.sql` ya aplicado: pasos 1 y 4 hechos.
+- `www/js/foro-config.js` ya apunta a ese proyecto con su clave pública (`anon`).
+- **Pendiente: pasos 2 y 3** (activar Google y permitir el regreso a la app). Se hacen en los paneles de Google y de Supabase con tu cuenta.
+- La dirección de retorno de Google para ese proyecto es: `https://gnbeklvclgamlqwhtbbp.supabase.co/auth/v1/callback`
+
 ## 1. Crear el proyecto de Supabase
 1. Entrá a https://supabase.com, creá una cuenta y un proyecto nuevo (el plan gratis alcanza para empezar).
 2. En **SQL Editor** pegá todo `supabase/foro.sql` y tocá **Run**. Crea las tablas, las reglas de seguridad, los límites de publicación, los reportes y el almacenamiento de imágenes.

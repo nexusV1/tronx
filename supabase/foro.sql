@@ -49,12 +49,14 @@ create table if not exists public.comments (
   created_at timestamptz not null default now()
 );
 create index if not exists comments_post on public.comments (post_id, created_at);
+create index if not exists comments_author on public.comments (author);
 
 create table if not exists public.likes (
   post_id uuid not null references public.posts (id) on delete cascade,
   user_id uuid not null references public.profiles (id) on delete cascade,
   primary key (post_id, user_id)
 );
+create index if not exists likes_user on public.likes (user_id);
 
 create table if not exists public.reports (
   id uuid primary key default gen_random_uuid(),
@@ -67,6 +69,8 @@ create table if not exists public.reports (
   unique (reporter, post_id),
   unique (reporter, comment_id)
 );
+create index if not exists reports_post on public.reports (post_id);
+create index if not exists reports_comment on public.reports (comment_id);
 
 create table if not exists public.blocks (
   blocker uuid not null references public.profiles (id) on delete cascade,
@@ -74,6 +78,7 @@ create table if not exists public.blocks (
   primary key (blocker, blocked),
   check (blocker <> blocked)
 );
+create index if not exists blocks_blocked on public.blocks (blocked);
 
 -- ---------- contadores, límites y ocultado automático ----------
 create or replace function public.foro_limit() returns trigger
@@ -126,6 +131,12 @@ begin
 end $$;
 drop trigger if exists foro_on_report on public.reports;
 create trigger foro_on_report after insert on public.reports for each row execute function public.foro_report();
+
+-- Las funciones internas (triggers) no se pueden llamar desde la API.
+revoke all on function public.foro_new_user() from public, anon, authenticated;
+revoke all on function public.foro_limit() from public, anon, authenticated;
+revoke all on function public.foro_counts() from public, anon, authenticated;
+revoke all on function public.foro_report() from public, anon, authenticated;
 
 -- ---------- seguridad por fila ----------
 alter table public.profiles enable row level security;
