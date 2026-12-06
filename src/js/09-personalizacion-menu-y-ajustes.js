@@ -306,6 +306,7 @@
   $("settingsClose").addEventListener("click", function () { closeLayer("settings"); });
   $("settings").addEventListener("click", function (e) { if (e.target === $("settings")) closeLayer("settings"); });
   var NEWS = [
+    { v: "1.81.5", d: "6 dic 2026", t: "Tienda renovada", lv: "Eclipse", cat: "mejora", l: ["Nueva Tienda más ordenada: escenario con brillo, tarjetas rediseñadas y pestañas de Marcos, Pines y Sobres (pines y sobres, próximamente).", "Filtra los marcos por rareza con las nuevas insignias: Raro, Épico, Legendario y Mítico."] },
     { v: "1.81.4", d: "5 dic 2026", t: "Marco de Navidad legendario", lv: "Eclipse", cat: "nuevo", l: ["Reclamalo el 25 de diciembre, en Navidad."] },
     { v: "1.80.0", d: "1 dic 2026", t: "Word Battle: rondas y rachas", lv: "Nova", cat: "nuevo", l: ["Cada partida ahora tiene 3 rondas, con transición, su propia ruleta y su propio cronómetro.", "Al final de cada ronda ves el resumen, y al terminar las tres, el resultado general con el tiempo total.", "Racha de palabras: suma con cada palabra válida y se corta con una inválida o repetida.", "Racha de ritmo: palabras seguidas sin tardar demasiado, con una barra que se vacía.", "Efectos al llegar a hitos y récords. Tus mejores rachas, palabras totales y promedio por minuto se guardan en el dispositivo."] },
     { v: "1.79.1", d: "1 dic 2026", t: "Word Battle: carga más rápida", lv: "Destello", cat: "mejora", l: ["El diccionario del juego se prepara en menos tiempo, casi un 40 % más rápido en celulares lentos.", "Menos memoria usada al cargar las palabras."] },
