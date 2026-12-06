@@ -67,11 +67,8 @@
 /* Insignias de rareza y selector */
 .mx-bd { display: inline-block; flex: none; line-height: 0; vertical-align: middle; }
 .mx-bd svg { display: block; overflow: visible; }
-.mx-bd.le svg { filter: drop-shadow(0 0 4px rgba(255, 210, 90, 0.7)); }
-.mx-bd.mi svg { filter: drop-shadow(0 0 4px rgba(255, 50, 70, 0.9)); animation: mxbgl 2.4s ease-in-out infinite; }
 @keyframes mxbgl { 50% { filter: drop-shadow(0 0 8px rgba(255, 70, 90, 1)); } }
 .bd-mi-r { transform-origin: 20px 20px; animation: mxbsp 14s linear infinite; }
-@keyframes mxbsp { to { transform: rotate(360deg); } }
 .mx-fr, .mx-fr2 { display: inline-flex; align-items: center; gap: 6px; }
 .mx-fr2 { gap: 3px; padding-left: 4px; }
 .mx-rk { position: relative; z-index: 6; margin: 12px 0 0; height: 34px; }
