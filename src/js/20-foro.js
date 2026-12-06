@@ -1,0 +1,440 @@
+  /* ---------- foro (Supabase) ----------
+     Notas, stickers e imágenes compartidos entre usuarios. Habla con Supabase por fetch (sin librerías) y entra con Google por PKCE.
+     La dirección y la clave pública del proyecto se escriben en www/js/foro-config.js. Pasos completos en SETUP-FORO.md.
+     Todo lo que viene de otros usuarios se pinta con textContent: nunca se interpreta como HTML. */
+  var FORO_REDIRECT = "com.tronx.notas://foro-auth";
+  var FS_KEY = "tronx.foro.session", FP_KEY = "tronx.foro.pkce";
+  var FORO_PATH_RE = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(png|jpg|webp)$/;
+  var foroS = null, foroName = "", foroEl = null, foroTab = "all", foroPosts = [], foroLiked = {}, foroEnd = false, foroBusy = false, foroTok = 0, foroPanelOn = false, foroUrls = [], foroRefreshing = null;
+  try { foroS = JSON.parse(lsGet(FS_KEY) || "null"); } catch { foroS = null; }
+  if (!foroS || !foroS.at || !foroS.rt || !foroS.uid) foroS = null;
+
+  function foroCfg() { var c = window.TRONX_FORO || {}; return typeof c.url === "string" && /^https:\/\/[^\/\s]+$/.test(c.url) && typeof c.key === "string" && c.key ? c : null; }
+  function foroNative() { var cap = window.Capacitor; return !!(cap && cap.isNativePlatform && cap.isNativePlatform()); }
+  function fh(tag, cls, txt) { var e = el(tag, cls); if (txt != null) e.textContent = txt; return e; }
+  function foroBtn(cls, txt, fn) { var b = fh("button", cls, txt); b.type = "button"; if (fn) b.addEventListener("click", fn); return b; }
+  function foroErr(status, msg) { var e = new Error(msg); e.status = status; return e; }
+  function foroUuid() {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    var b = crypto.getRandomValues(new Uint8Array(16)); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+    var h = Array.prototype.map.call(b, function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+    return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
+  }
+  function foroAgo(iso) {
+    var t = Date.parse(iso); if (!t) return "";
+    var s = Math.max(0, (Date.now() - t) / 1000);
+    if (s < 60) return "ahora"; if (s < 3600) return "hace " + Math.floor(s / 60) + " min"; if (s < 86400) return "hace " + Math.floor(s / 3600) + " h"; if (s < 604800) return "hace " + Math.floor(s / 86400) + " d";
+    return new Date(t).toLocaleDateString("es-AR", { day: "numeric", month: "short" });
+  }
+  function foroMedia(path) { var c = foroCfg(); return c && typeof path === "string" && FORO_PATH_RE.test(path) ? c.url + "/storage/v1/object/public/foro/" + path : ""; }
+
+  /* ---------- sesión ---------- */
+  function foroSave(r) {
+    if (!r || !r.access_token || !r.refresh_token || !r.user || !r.user.id) throw foroErr(0, "Respuesta inválida");
+    foroS = { at: r.access_token, rt: r.refresh_token, exp: Date.now() + (Number(r.expires_in) || 3600) * 1000, uid: String(r.user.id) };
+    lsSet(FS_KEY, JSON.stringify(foroS));
+  }
+  function foroOut() { foroS = null; foroName = ""; foroPosts = []; foroLiked = {}; try { localStorage.removeItem(FS_KEY); } catch { /* sin acceso */ } }
+  function foroParse(r) {
+    return r.text().then(function (t) {
+      var j = null; try { j = t ? JSON.parse(t) : null; } catch { j = null; }
+      if (!r.ok) throw foroErr(r.status, (j && (j.message || j.msg || j.error_description || j.error)) || "Error " + r.status);
+      return j;
+    });
+  }
+  function foroNet(p) { return p.catch(function (e) { if (e && e.status != null) throw e; throw foroErr(0, "Sin conexión. Probá de nuevo"); }); }
+  function foroRefresh() {
+    if (foroRefreshing) return foroRefreshing;
+    var c = foroCfg(); if (!c || !foroS) return Promise.reject(foroErr(401, "Iniciá sesión"));
+    foroRefreshing = foroNet(fetch(c.url + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: { apikey: c.key, "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: foroS.rt }) }).then(foroParse)).then(foroSave).catch(function (e) {
+      if (e.status === 400 || e.status === 401) { foroOut(); foroRender(); }
+      throw e;
+    }).then(function () { foroRefreshing = null; }, function (e) { foroRefreshing = null; throw e; });
+    return foroRefreshing;
+  }
+  function foroApi(method, path, body, extra) {
+    var c = foroCfg(); if (!c) return Promise.reject(foroErr(0, "El foro todavía no está configurado"));
+    if (!foroS) return Promise.reject(foroErr(401, "Iniciá sesión"));
+    return (foroS.exp - Date.now() > 60000 ? Promise.resolve() : foroRefresh()).then(function () {
+      var h = Object.assign({ apikey: c.key, Authorization: "Bearer " + foroS.at }, extra || {}), init = { method: method, headers: h };
+      if (body !== undefined) { if (body instanceof Blob) init.body = body; else { init.body = JSON.stringify(body); h["Content-Type"] = "application/json"; } }
+      return foroNet(fetch(c.url + path, init).then(foroParse));
+    });
+  }
+
+  /* ---------- entrar con Google (PKCE) ---------- */
+  function b64u(buf) { return b64(buf).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function foroRedirectUrl() { return foroNative() ? FORO_REDIRECT : location.origin + location.pathname; }
+  function foroLogin() {
+    var c = foroCfg(); if (!c) return;
+    if (!(window.crypto && crypto.subtle && window.TextEncoder)) { toast("Este dispositivo no permite iniciar sesión"); return; }
+    var rnd = crypto.getRandomValues(new Uint8Array(48)), ver = b64u(rnd);
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(ver)).then(function (d) {
+      lsSet(FP_KEY, ver);
+      var url = c.url + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(foroRedirectUrl()) + "&code_challenge=" + b64u(d) + "&code_challenge_method=s256";
+      var br = capPlugin("Browser");
+      if (br && br.open) br.open({ url: url }).catch(function () { window.location.href = url; }); else window.location.href = url;
+    }).catch(function () { toast("No se pudo iniciar el acceso con Google"); });
+  }
+  function foroExchange(code, ver) {
+    var c = foroCfg(); if (!c) return;
+    foroNet(fetch(c.url + "/auth/v1/token?grant_type=pkce", { method: "POST", headers: { apikey: c.key, "Content-Type": "application/json" }, body: JSON.stringify({ auth_code: code, code_verifier: ver }) }).then(foroParse)).then(function (r) {
+      foroSave(r);
+      var br = capPlugin("Browser"); if (br && br.close) { try { br.close().catch(function () {}); } catch { /* no hace falta */ } }
+      if (!foroEl || foroEl.hidden) foroOpen(); else foroRender();
+      toast("Sesión iniciada");
+    }).catch(function (e) { toast("No se pudo iniciar sesión: " + e.message); });
+  }
+  function foroAuthUrl(u) {
+    if (typeof u !== "string" || u.indexOf(FORO_REDIRECT) !== 0) return;
+    var q = (u.split("?")[1] || "").split("#")[0], p = new URLSearchParams(q), code = p.get("code"), ver = lsGet(FP_KEY);
+    try { localStorage.removeItem(FP_KEY); } catch { /* sin acceso */ }
+    if (!code || !ver) { toast(p.get("error_description") || "No se pudo iniciar sesión"); return; }
+    foroExchange(code, ver);
+  }
+  (function () {
+    var ap = capPlugin("App");
+    if (ap && ap.addListener) {
+      try { ap.addListener("appUrlOpen", function (e) { foroAuthUrl(e && e.url); }); } catch { /* sin plugin */ }
+      try { if (ap.getLaunchUrl) ap.getLaunchUrl().then(function (r) { if (r && r.url) foroAuthUrl(r.url); }).catch(function () {}); } catch { /* sin plugin */ }
+    }
+    /* versión web: Google vuelve a la misma página con ?code= */
+    if (!foroNative()) {
+      var p = new URLSearchParams(location.search), code = p.get("code"), ver = lsGet(FP_KEY);
+      if (code && ver) { try { localStorage.removeItem(FP_KEY); history.replaceState(history.state, "", location.pathname); } catch { /* sin acceso */ } foroExchange(code, ver); }
+    }
+  })();
+
+  /* ---------- pantalla del foro ---------- */
+  var FO_ICO = {
+    x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+    user: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.500" r="3.800"/><path d="M4.500 20c.8-3.800 3.800-5.600 7.500-5.600s6.700 1.800 7.500 5.600"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.300a4.300 4.300 0 0 1 7.500 2.500C19.500 15.400 12 20 12 20z"/></svg>',
+    msg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1.500 1.500 0 0 1 1.500 1.500v8A1.500 1.500 0 0 1 19 16H10l-4.500 3.500V16H5a1.500 1.500 0 0 1-1.500-1.500v-8A1.500 1.500 0 0 1 5 5z"/></svg>',
+    more: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.500" r="1.600"/><circle cx="12" cy="12" r="1.600"/><circle cx="12" cy="18.500" r="1.600"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
+  };
+  function foroIcoBtn(cls, ico, label, fn) { var b = foroBtn(cls); b.innerHTML = ico; b.setAttribute("aria-label", label); if (fn) b.addEventListener("click", fn); return b; }
+  var FO_TABS = [["all", "Todo"], ["note", "Notas"], ["sticker", "Stickers"], ["image", "Imágenes"]], FO_KIND = { note: "Nota", sticker: "Sticker", image: "Imagen" };
+  var foList, foMore, foMsg, foFab, foTabs, foPan, foPanBody, foPanTitle, foSheet, foSheetBox;
+
+  function foroBuild() {
+    if (foroEl) return;
+    foroEl = fh("div", "foro"); foroEl.id = "foro"; foroEl.hidden = true; foroEl.setAttribute("role", "dialog"); foroEl.setAttribute("aria-modal", "true"); foroEl.setAttribute("aria-label", "Foro de Tronx");
+    var top = fh("header", "fo-top");
+    top.appendChild(foroIcoBtn("fo-x", FO_ICO.x, "Salir del foro", function () { closeLayer("foro"); }));
+    top.appendChild(fh("div", "fo-title", "Foro"));
+    top.appendChild(foroIcoBtn("fo-x", FO_ICO.user, "Mi cuenta", function () { if (foroS) foroOpenAccount(); else toast("Iniciá sesión para ver tu cuenta"); }));
+    foroEl.appendChild(top);
+    foTabs = fh("div", "fo-tabs"); foTabs.setAttribute("role", "tablist");
+    FO_TABS.forEach(function (t) {
+      var b = foroBtn("fo-tab", t[1], function () { if (foroTab === t[0]) return; foroTab = t[0]; foroPaintTabs(); foroReload(); });
+      b.dataset.k = t[0]; b.setAttribute("role", "tab"); foTabs.appendChild(b);
+    });
+    foroEl.appendChild(foTabs);
+    var body = fh("div", "fo-body"); foMsg = fh("div", "fo-msg"); foList = fh("div", "fo-list"); foMore = foroBtn("fo-more", "Ver más", function () { foroLoad(true); }); foMore.hidden = true;
+    body.appendChild(foMsg); body.appendChild(foList); body.appendChild(foMore); foroEl.appendChild(body);
+    foFab = foroBtn("fo-fab"); foFab.innerHTML = FO_ICO.plus + "<span>Publicar</span>"; foFab.addEventListener("click", foroOpenCompose); foroEl.appendChild(foFab);
+
+    foPan = fh("div", "fo-pan"); foPan.hidden = true; foPan.setAttribute("role", "dialog"); foPan.setAttribute("aria-modal", "true");
+    var pt = fh("header", "fo-top"); pt.appendChild(foroIcoBtn("fo-x", FO_ICO.back, "Volver", function () { closeLayer("fopan"); }));
+    foPanTitle = fh("div", "fo-title"); pt.appendChild(foPanTitle); pt.appendChild(fh("span", "fo-x fo-sp"));
+    foPanBody = fh("div", "fo-pbody"); foPan.appendChild(pt); foPan.appendChild(foPanBody); foroEl.appendChild(foPan);
+
+    foSheet = fh("div", "fo-sheet"); foSheet.hidden = true; foSheetBox = fh("div", "fo-sbox"); foSheet.appendChild(foSheetBox);
+    foSheet.addEventListener("click", function (e) { if (e.target === foSheet) closeLayer("fosheet"); });
+    foroEl.appendChild(foSheet);
+    document.body.appendChild(foroEl);
+    registerLayer("foro", function () { foroEl.hidden = true; foroPanelUrls(); });
+    registerLayer("fopan", function () { foPan.hidden = true; foPanBody.textContent = ""; foroPanelUrls(); });
+    registerLayer("fosheet", function () { foSheet.hidden = true; foSheetBox.textContent = ""; });
+  }
+  function foroPanelUrls() { foroUrls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch { /* ya liberada */ } }); foroUrls = []; }
+  function foroPaintTabs() { Array.prototype.forEach.call(foTabs.children, function (b) { var on = b.dataset.k === foroTab; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); }); }
+  function foroOpen() {
+    foroBuild(); foroEl.hidden = false; pushLayer("foro"); foroRender();
+  }
+  function foroRender() {
+    if (!foroEl) return;
+    var c = foroCfg();
+    foList.textContent = ""; foMore.hidden = true; foMsg.textContent = ""; foMsg.className = "fo-msg"; foFab.hidden = true; foTabs.hidden = true;
+    if (!c) {
+      foMsg.appendChild(fh("b", null, "El foro todavía no está configurado"));
+      foMsg.appendChild(fh("p", null, "Falta conectar el proyecto de Supabase. Los pasos están en SETUP-FORO.md."));
+      return;
+    }
+    if (!foroS) { foroLoginView(); return; }
+    foTabs.hidden = false; foFab.hidden = false; foroPaintTabs();
+    if (!foroName) foroApi("GET", "/rest/v1/profiles?select=name&id=eq." + foroS.uid).then(function (r) { foroName = (r && r[0] && r[0].name) || ""; }).catch(function () {});
+    foroReload();
+  }
+  function foroLoginView() {
+    foMsg.className = "fo-msg fo-login";
+    foMsg.appendChild(fh("b", null, "Compartí notas, stickers e imágenes"));
+    foMsg.appendChild(fh("p", null, "Entrá con tu cuenta de Google para ver y publicar. Tus notas siguen siendo privadas: solo se publica lo que vos elegís."));
+    var g = foroBtn("fo-google", "Continuar con Google", foroLogin); foMsg.appendChild(g);
+    var rules = fh("ul", "fo-rules");
+    ["Se muestra solo un apodo que podés cambiar, no tu nombre ni tu correo.", "No publiques datos personales ni contenido ofensivo, ilegal o que no sea tuyo.", "Podés reportar y bloquear. Con varios reportes un contenido se oculta, y las cuentas que abusen se suspenden.", "Podés borrar tus publicaciones y tu cuenta cuando quieras."].forEach(function (t) { rules.appendChild(fh("li", null, t)); });
+    foMsg.appendChild(rules);
+    foMsg.appendChild(fh("p", "fo-fine", "Al continuar aceptás estas reglas."));
+  }
+
+  /* ---------- feed ---------- */
+  function foroReload() { foroPosts = []; foroEnd = false; foList.textContent = ""; foMore.hidden = true; foroLoad(false); }
+  function foroLoad(more) {
+    if (foroBusy && more) return;
+    var tok = ++foroTok; foroBusy = true; foMsg.className = "fo-msg"; foMsg.textContent = more ? "" : "Cargando…";
+    var q = "/rest/v1/posts?select=id,author,kind,title,body,media_path,likes_count,comments_count,created_at,profiles(name)&order=created_at.desc&limit=20";
+    if (foroTab !== "all") q += "&kind=eq." + foroTab;
+    if (more && foroPosts.length) q += "&created_at=lt." + encodeURIComponent(foroPosts[foroPosts.length - 1].created_at);
+    foroApi("GET", q).then(function (rows) {
+      if (tok !== foroTok) return;
+      rows = Array.isArray(rows) ? rows : []; foroEnd = rows.length < 20;
+      var ids = rows.map(function (p) { return p.id; });
+      var lk = ids.length ? foroApi("GET", "/rest/v1/likes?select=post_id&post_id=in.(" + ids.join(",") + ")").catch(function () { return []; }) : Promise.resolve([]);
+      return lk.then(function (l) {
+        if (tok !== foroTok) return;
+        (l || []).forEach(function (x) { foroLiked[x.post_id] = true; });
+        foroPosts = foroPosts.concat(rows); foroBusy = false; foMsg.textContent = "";
+        rows.forEach(function (p) { foList.appendChild(foroCard(p, false)); });
+        foMore.hidden = foroEnd;
+        if (!foroPosts.length) { foMsg.className = "fo-msg"; foMsg.appendChild(fh("b", null, "Todavía no hay publicaciones")); foMsg.appendChild(fh("p", null, "Sé la primera persona en compartir algo con el botón Publicar.")); }
+      });
+    }).catch(function (e) {
+      if (tok !== foroTok) return; foroBusy = false; foMsg.className = "fo-msg fo-bad"; foMsg.textContent = e.message || "No se pudo cargar el foro";
+      if (more) foMore.hidden = false;
+    });
+  }
+  function foroCard(p, full) {
+    var card = fh("article", "fo-card"); card.dataset.id = p.id;
+    var head = fh("div", "fo-head"), nm = (p.profiles && p.profiles.name) || "Usuario";
+    head.appendChild(fh("span", "fo-av", nm.slice(0, 1).toUpperCase()));
+    var who = fh("div", "fo-who"); who.appendChild(fh("b", null, nm)); who.appendChild(fh("span", null, foroAgo(p.created_at) + " · " + (FO_KIND[p.kind] || "")));
+    head.appendChild(who); head.appendChild(foroIcoBtn("fo-dots", FO_ICO.more, "Más opciones", function (e) { e.stopPropagation(); foroPostMenu(p); }));
+    card.appendChild(head);
+    var main = fh("div", "fo-main");
+    if (p.title) main.appendChild(fh("h3", "fo-h", p.title));
+    if (p.body) main.appendChild(fh("p", full ? "fo-t full" : "fo-t", p.body));
+    var src = foroMedia(p.media_path);
+    if (src) { var im = fh("img", "fo-img " + (p.kind === "sticker" ? "stk" : "")); im.loading = "lazy"; im.alt = p.title || FO_KIND[p.kind] || "Imagen"; im.src = src; im.addEventListener("error", function () { im.hidden = true; }); main.appendChild(im); }
+    if (!full) { main.classList.add("tap"); main.addEventListener("click", function () { foroOpenPost(p); }); }
+    card.appendChild(main);
+    var act = fh("div", "fo-act");
+    var lk = foroBtn("fo-lk"); lk.innerHTML = FO_ICO.heart + "<b></b>"; lk.dataset.lk = p.id; lk.addEventListener("click", function () { foroLike(p); }); act.appendChild(lk);
+    var cm = foroBtn("fo-cm"); cm.innerHTML = FO_ICO.msg + "<b></b>"; cm.querySelector("b").textContent = p.comments_count; cm.setAttribute("aria-label", "Comentarios"); if (!full) cm.addEventListener("click", function () { foroOpenPost(p); }); act.appendChild(cm);
+    card.appendChild(act); foroPaintLike(p, lk);
+    return card;
+  }
+  function foroPaintLike(p, b) { b.classList.toggle("on", !!foroLiked[p.id]); b.setAttribute("aria-pressed", foroLiked[p.id] ? "true" : "false"); b.setAttribute("aria-label", "Me gusta"); b.querySelector("b").textContent = p.likes_count; }
+  function foroLike(p) {
+    var on = !foroLiked[p.id]; foroLiked[p.id] = on; p.likes_count = Math.max(0, p.likes_count + (on ? 1 : -1));
+    var paint = function () { Array.prototype.forEach.call(foroEl.querySelectorAll("[data-lk]"), function (b) { if (b.dataset.lk === p.id) foroPaintLike(p, b); }); };
+    paint();
+    var req = on ? foroApi("POST", "/rest/v1/likes", { post_id: p.id, user_id: foroS.uid }, { Prefer: "return=minimal" }) : foroApi("DELETE", "/rest/v1/likes?post_id=eq." + p.id + "&user_id=eq." + foroS.uid);
+    req.catch(function (e) { foroLiked[p.id] = !on; p.likes_count = Math.max(0, p.likes_count + (on ? -1 : 1)); paint(); toast(e.message); });
+  }
+  function foroRemovePost(p) { foroPosts = foroPosts.filter(function (x) { return x.id !== p.id; }); Array.prototype.forEach.call(foList.children, function (c) { if (c.dataset && c.dataset.id === p.id) c.remove(); }); }
+  function foroRemoveAuthor(id) { foroPosts.filter(function (x) { return x.author === id; }).forEach(foroRemovePost); }
+
+  /* ---------- menú de acciones ---------- */
+  function foroSheetOpen(title, items) {
+    foSheetBox.textContent = ""; foSheetBox.appendChild(fh("div", "fo-st", title));
+    items.forEach(function (it) { foSheetBox.appendChild(foroBtn("fo-si" + (it.bad ? " bad" : ""), it.t, function () { closeLayer("fosheet"); setTimeout(it.fn, 190); })); });
+    foSheetBox.appendChild(foroBtn("fo-si cancel", "Cancelar", function () { closeLayer("fosheet"); }));
+    foSheet.hidden = false; pushLayer("fosheet");
+  }
+  function foroReport(body) {
+    foroSheetOpen("¿Por qué lo reportás?", [["Spam o publicidad", "spam"], ["Contenido ofensivo o acoso", "ofensivo"], ["Datos personales o ilegal", "ilegal"], ["Otro motivo", "otro"]].map(function (r) {
+      return { t: r[0], fn: function () {
+        foroApi("POST", "/rest/v1/reports", Object.assign({ reporter: foroS.uid, reason: r[1] }, body), { Prefer: "return=minimal" }).then(function () { toast("Gracias, lo vamos a revisar"); }).catch(function (e) { toast(e.status === 409 ? "Ya lo reportaste" : e.message); });
+      } };
+    }));
+  }
+  function foroBlock(id, name) {
+    foroApi("POST", "/rest/v1/blocks", { blocker: foroS.uid, blocked: id }, { Prefer: "return=minimal" }).then(function () { foroRemoveAuthor(id); toast("Bloqueaste a " + name); if (foroPanelOpen()) closeLayer("fopan"); }).catch(function (e) { toast(e.status === 409 ? "Ya está bloqueado" : e.message); });
+  }
+  function foroPostMenu(p) {
+    var nm = (p.profiles && p.profiles.name) || "esta persona";
+    if (p.author === foroS.uid) { foroSheetOpen("Tu publicación", [{ t: "Eliminar", bad: true, fn: function () { foroDeletePost(p); } }]); return; }
+    foroSheetOpen("Publicación de " + nm, [{ t: "Reportar publicación", fn: function () { foroReport({ post_id: p.id }); } }, { t: "Bloquear a " + nm, bad: true, fn: function () { foroBlock(p.author, nm); } }]);
+  }
+  function foroDeletePost(p) {
+    foroApi("DELETE", "/rest/v1/posts?id=eq." + p.id).then(function () {
+      if (p.media_path && FORO_PATH_RE.test(p.media_path)) foroApi("DELETE", "/storage/v1/object/foro/" + p.media_path).catch(function () {});
+      foroRemovePost(p); if (foroPanelOpen()) closeLayer("fopan"); toast("Publicación eliminada");
+    }).catch(function (e) { toast(e.message); });
+  }
+  function foroPanelOpen() { return !!foPan && !foPan.hidden; }
+  function foroPanel(title) { foPanTitle.textContent = title; foPanBody.textContent = ""; foPan.hidden = false; pushLayer("fopan"); return foPanBody; }
+
+  /* ---------- una publicación con sus comentarios ---------- */
+  function foroOpenPost(p) {
+    var b = foroPanel(FO_KIND[p.kind] || "Publicación");
+    b.appendChild(foroCard(p, true));
+    var box = fh("div", "fo-cms"), st = fh("div", "fo-msg", "Cargando comentarios…");
+    b.appendChild(fh("h4", "fo-sec", "Comentarios")); b.appendChild(st); b.appendChild(box);
+    var form = fh("form", "fo-cform"), inp = fh("input", "fo-in"); inp.type = "text"; inp.maxLength = 1000; inp.placeholder = "Escribí un comentario"; inp.setAttribute("aria-label", "Comentario");
+    var send = foroBtn("fo-send", "Enviar"); send.type = "submit"; form.appendChild(inp); form.appendChild(send); b.appendChild(form);
+    function load() {
+      foroApi("GET", "/rest/v1/comments?select=id,author,body,created_at,profiles(name)&post_id=eq." + p.id + "&order=created_at.asc&limit=100").then(function (rows) {
+        if (!foroPanelOpen() || !box.isConnected) return;
+        box.textContent = ""; st.textContent = (rows || []).length ? "" : "Todavía no hay comentarios";
+        (rows || []).forEach(function (c) {
+          var it = fh("div", "fo-c"), nm = (c.profiles && c.profiles.name) || "Usuario", hd = fh("div", "fo-ch");
+          hd.appendChild(fh("b", null, nm)); hd.appendChild(fh("span", null, foroAgo(c.created_at)));
+          hd.appendChild(foroIcoBtn("fo-dots sm", FO_ICO.more, "Más opciones", function () {
+            if (c.author === foroS.uid) foroSheetOpen("Tu comentario", [{ t: "Eliminar", bad: true, fn: function () { foroApi("DELETE", "/rest/v1/comments?id=eq." + c.id).then(function () { p.comments_count = Math.max(0, p.comments_count - 1); load(); }).catch(function (e) { toast(e.message); }); } }]);
+            else foroSheetOpen("Comentario de " + nm, [{ t: "Reportar comentario", fn: function () { foroReport({ comment_id: c.id }); } }, { t: "Bloquear a " + nm, bad: true, fn: function () { foroBlock(c.author, nm); } }]);
+          }));
+          it.appendChild(hd); it.appendChild(fh("p", null, c.body)); box.appendChild(it);
+        });
+      }).catch(function (e) { st.className = "fo-msg fo-bad"; st.textContent = e.message; });
+    }
+    form.addEventListener("submit", function (e) {
+      e.preventDefault(); var t = inp.value.trim(); if (!t || send.disabled) return; send.disabled = true;
+      foroApi("POST", "/rest/v1/comments", { post_id: p.id, author: foroS.uid, body: t.slice(0, 1000) }, { Prefer: "return=minimal" }).then(function () { inp.value = ""; p.comments_count++; load(); }).catch(function (er) { toast(er.message); }).then(function () { send.disabled = false; });
+    });
+    load();
+  }
+
+  /* ---------- publicar ---------- */
+  function foroShrink(blob, max, type, q) {
+    return new Promise(function (res, rej) {
+      var u = URL.createObjectURL(blob), im = new Image();
+      im.onload = function () {
+        URL.revokeObjectURL(u);
+        var s = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.max(1, Math.round(im.naturalWidth * s)), h = Math.max(1, Math.round(im.naturalHeight * s));
+        var cv = document.createElement("canvas"); cv.width = w; cv.height = h; var c = cv.getContext("2d");
+        if (type === "image/jpeg") { c.fillStyle = "#ffffff"; c.fillRect(0, 0, w, h); }
+        c.drawImage(im, 0, 0, w, h);
+        cv.toBlob(function (b) { if (b) res(b); else rej(new Error("No se pudo preparar la imagen")); }, type, q);
+      };
+      im.onerror = function () { URL.revokeObjectURL(u); rej(new Error("No se pudo leer la imagen")); };
+      im.src = u;
+    });
+  }
+  function foroNoteText(n) {
+    if (n.type === "list") return n.items.filter(function (i) { return i.t.trim(); }).map(function (i) { return (i.done ? "[x] " : "[ ] ") + i.t; }).join("\n");
+    return n.body;
+  }
+  function foroShareable() {
+    var out = [];
+    notes.forEach(function (n) { if (!n.lock && !n.enc && !n.trashedAt && !isEmptyNote(n) && (n.title.trim() || foroNoteText(n).trim())) out.push(n); });
+    return out.sort(function (a, b) { return b.updatedAt - a.updatedAt; }).slice(0, 30);
+  }
+  function foroOpenCompose() {
+    var b = foroPanel("Nueva publicación"), kind = "note", pick = null, file = null;
+    var seg = fh("div", "fo-seg"), area = fh("div", "fo-comp"), err = fh("div", "fo-bad");
+    var title = fh("input", "fo-in"); title.type = "text"; title.maxLength = 120; title.placeholder = "Título";
+    var text = fh("textarea", "fo-in fo-ta"); text.maxLength = 5000; text.rows = 6; text.placeholder = "Escribí algo";
+    var go = foroBtn("fo-go", "Publicar");
+    function paint() {
+      Array.prototype.forEach.call(seg.children, function (x) { x.classList.toggle("on", x.dataset.k === kind); });
+      area.textContent = ""; pick = null; file = null; foroPanelUrls();
+      if (kind === "note") {
+        area.appendChild(fh("p", "fo-hint", "Elegí una nota. Se publica solo el texto que ves abajo (sin imágenes) y podés cambiarlo antes. Las notas con PIN no aparecen."));
+        var list = fh("div", "fo-pick"), items = foroShareable();
+        if (!items.length) list.appendChild(fh("div", "fo-msg", "No tenés notas para compartir"));
+        items.forEach(function (n) {
+          var r = foroBtn("fo-opt", n.title.trim() || foroNoteText(n).trim().slice(0, 40));
+          r.addEventListener("click", function () { Array.prototype.forEach.call(list.children, function (x) { x.classList.remove("on"); }); r.classList.add("on"); pick = n; title.value = n.title.trim().slice(0, 120); text.value = foroNoteText(n).slice(0, 5000); });
+          list.appendChild(r);
+        });
+        area.appendChild(list); area.appendChild(title); area.appendChild(text);
+      } else if (kind === "sticker") {
+        area.appendChild(fh("p", "fo-hint", "Elegí uno de tus stickers."));
+        var g = fh("div", "fo-grid");
+        if (!myStk.length) g.appendChild(fh("div", "fo-msg", "Todavía no creaste stickers. Hacelos desde Mis stickers."));
+        myStk.forEach(function (s) {
+          var t = foroBtn("fo-stk"); t.setAttribute("aria-label", s.n);
+          imgGet("stk:" + s.id).then(function (bl) { if (!bl || !t.isConnected) return; var u = URL.createObjectURL(bl); foroUrls.push(u); var im = fh("img"); im.alt = ""; im.src = u; t.appendChild(im); });
+          t.addEventListener("click", function () { Array.prototype.forEach.call(g.children, function (x) { x.classList.remove("on"); }); t.classList.add("on"); pick = s; if (!title.value) title.value = s.n; });
+          g.appendChild(t);
+        });
+        area.appendChild(g); area.appendChild(title);
+      } else {
+        area.appendChild(fh("p", "fo-hint", "Elegí una imagen de tu galería. Se achica y se quitan sus datos ocultos (como la ubicación) antes de subirla."));
+        var inp = fh("input"); inp.type = "file"; inp.accept = "image/*"; inp.hidden = true;
+        var prev = fh("img", "fo-prev"); prev.hidden = true; prev.alt = "Vista previa";
+        var ch = foroBtn("fo-opt on", "Elegir imagen", function () { inp.click(); });
+        inp.addEventListener("change", function () {
+          var f = inp.files && inp.files[0]; if (!f) return;
+          if (!/^image\//.test(f.type)) { toast("Ese archivo no es una imagen"); return; }
+          file = f; var u = URL.createObjectURL(f); foroUrls.push(u); prev.src = u; prev.hidden = false; ch.textContent = "Cambiar imagen";
+        });
+        area.appendChild(ch); area.appendChild(inp); area.appendChild(prev); area.appendChild(title); area.appendChild(text);
+        text.rows = 3; text.placeholder = "Descripción (opcional)";
+      }
+    }
+    [["note", "Nota"], ["sticker", "Sticker"], ["image", "Imagen"]].forEach(function (k) { var x = foroBtn("fo-sg", k[1], function () { kind = k[0]; title.value = ""; text.value = ""; text.rows = 6; text.placeholder = "Escribí algo"; paint(); }); x.dataset.k = k[0]; seg.appendChild(x); });
+    b.appendChild(seg); b.appendChild(area); b.appendChild(err); b.appendChild(go); paint();
+    go.addEventListener("click", function () {
+      if (go.disabled) return; err.textContent = "";
+      var t = title.value.trim(), body = text.value.trim();
+      if (kind === "note" && !t && !body) { err.textContent = "Elegí una nota o escribí algo"; return; }
+      if (kind === "sticker" && !pick) { err.textContent = "Elegí un sticker"; return; }
+      if (kind === "image" && !file) { err.textContent = "Elegí una imagen"; return; }
+      go.disabled = true; go.textContent = "Publicando…";
+      var media = Promise.resolve(null);
+      if (kind === "sticker") media = imgGet("stk:" + pick.id).then(function (bl) {
+        if (!bl) throw new Error("No se encontró el sticker");
+        return (bl.type === "image/png" && bl.size <= 900000 ? Promise.resolve(bl) : foroShrink(bl, 384, "image/png")).then(function (o) { return { blob: o, ext: "png" }; });
+      });
+      else if (kind === "image") media = foroShrink(file, 1280, "image/jpeg", 0.82).then(function (o) { return { blob: o, ext: "jpg" }; });
+      media.then(function (m) {
+        if (m && m.blob.size > 1048576) throw new Error("La imagen pesa demasiado");
+        var path = m ? foroS.uid + "/" + foroUuid() + "." + m.ext : null;
+        var up = m ? foroApi("POST", "/storage/v1/object/foro/" + path, m.blob, { "Content-Type": m.blob.type, "x-upsert": "false" }) : Promise.resolve();
+        return up.then(function () {
+          return foroApi("POST", "/rest/v1/posts", { author: foroS.uid, kind: kind, title: t, body: body, media_path: path }, { Prefer: "return=minimal" }).catch(function (e) {
+            if (path) foroApi("DELETE", "/storage/v1/object/foro/" + path).catch(function () {});
+            throw e;
+          });
+        });
+      }).then(function () { closeLayer("fopan"); toast("Publicado"); foroReload(); }).catch(function (e) { err.textContent = e.message || "No se pudo publicar"; go.disabled = false; go.textContent = "Publicar"; });
+    });
+  }
+
+  /* ---------- mi cuenta ---------- */
+  function foroOpenAccount() {
+    var b = foroPanel("Mi cuenta");
+    b.appendChild(fh("h4", "fo-sec", "Tu apodo"));
+    b.appendChild(fh("p", "fo-hint", "Es lo único que ven los demás. No se usa tu nombre de Google ni tu correo."));
+    var row = fh("form", "fo-cform"), inp = fh("input", "fo-in"); inp.type = "text"; inp.maxLength = 24; inp.value = foroName; inp.setAttribute("aria-label", "Apodo");
+    var sv = foroBtn("fo-send", "Guardar"); sv.type = "submit"; row.appendChild(inp); row.appendChild(sv); b.appendChild(row);
+    row.addEventListener("submit", function (e) {
+      e.preventDefault(); var v = inp.value.replace(/[\u0000-\u001f\u007f]/g, "").trim();
+      if (v.length < 2) { toast("Usá al menos 2 caracteres"); return; }
+      foroApi("PATCH", "/rest/v1/profiles?id=eq." + foroS.uid, { name: v.slice(0, 24) }, { Prefer: "return=minimal" }).then(function () { foroName = v.slice(0, 24); toast("Apodo guardado"); }).catch(function (er) { toast(er.message); });
+    });
+    b.appendChild(fh("h4", "fo-sec", "Personas bloqueadas"));
+    var bl = fh("div", "fo-bl", "Cargando…"); b.appendChild(bl);
+    foroApi("GET", "/rest/v1/blocks?select=blocked,profiles!blocks_blocked_fkey(name)").then(function (rows) {
+      bl.textContent = ""; if (!(rows || []).length) { bl.textContent = "No bloqueaste a nadie."; return; }
+      rows.forEach(function (r) {
+        var it = fh("div", "fo-bi"); it.appendChild(fh("span", null, (r.profiles && r.profiles.name) || "Usuario"));
+        it.appendChild(foroBtn("fo-link", "Desbloquear", function () { foroApi("DELETE", "/rest/v1/blocks?blocker=eq." + foroS.uid + "&blocked=eq." + r.blocked).then(function () { it.remove(); toast("Desbloqueado"); foroReload(); }).catch(function (e) { toast(e.message); }); }));
+        bl.appendChild(it);
+      });
+    }).catch(function (e) { bl.textContent = e.message; });
+    b.appendChild(fh("h4", "fo-sec", "Sesión"));
+    b.appendChild(foroBtn("fo-go alt", "Cerrar sesión", function () {
+      var c = foroCfg(); if (c && foroS) fetch(c.url + "/auth/v1/logout", { method: "POST", headers: { apikey: c.key, Authorization: "Bearer " + foroS.at } }).catch(function () {});
+      foroOut(); closeLayer("fopan"); foroRender(); toast("Sesión cerrada");
+    }));
+    var del = foroBtn("fo-go danger", "Borrar mi cuenta y mis publicaciones"), armed = 0;
+    del.addEventListener("click", function () {
+      if (!armed) { armed = 1; del.textContent = "Tocá otra vez para borrar todo, sin vuelta atrás"; setTimeout(function () { armed = 0; del.textContent = "Borrar mi cuenta y mis publicaciones"; }, 5000); return; }
+      del.disabled = true; del.textContent = "Borrando…";
+      foroApi("GET", "/rest/v1/posts?select=media_path&author=eq." + foroS.uid + "&media_path=not.is.null").then(function (rows) {
+        var paths = (rows || []).map(function (r) { return r.media_path; }).filter(function (x) { return FORO_PATH_RE.test(x); });
+        return paths.length ? foroApi("DELETE", "/storage/v1/object/foro", { prefixes: paths }) : null;
+      }).then(function () { return foroApi("POST", "/rest/v1/rpc/delete_my_account", {}); }).then(function () {
+        foroOut(); closeLayer("fopan"); foroRender(); toast("Tu cuenta fue borrada");
+      }).catch(function (e) { del.disabled = false; del.textContent = "Borrar mi cuenta y mis publicaciones"; toast(e.message); });
+    });
+    b.appendChild(del);
+  }
+
+  var mnForo = $("mnForo"); if (mnForo) mnForo.addEventListener("click", function () { closeMenuThen(foroOpen); });
