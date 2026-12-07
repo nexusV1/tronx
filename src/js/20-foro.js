@@ -122,7 +122,7 @@
   };
   function foroIcoBtn(cls, ico, label, fn) { var b = foroBtn(cls); b.innerHTML = ico; b.setAttribute("aria-label", label); if (fn) b.addEventListener("click", fn); return b; }
   var FO_TABS = [["all", "Todo"], ["mine", "Mías"], ["note", "Notas"], ["text", "Texto"], ["sticker", "Stickers"], ["image", "Imágenes"]], FO_KIND = { note: "Nota", text: "Texto", sticker: "Sticker", image: "Imagen" };
-  var foBell, foBadge, foSearch, foList, foMore, foMsg, foFab, foTabs, foPan, foPanBody, foPanTitle, foSheet, foSheetBox;
+  var foBodyEl, foScroll = 0, foBell, foBadge, foSearch, foList, foMore, foMsg, foFab, foTabs, foPan, foPanBody, foPanTitle, foSheet, foSheetBox;
 
   function foroBuild() {
     if (foroEl) return;
@@ -150,7 +150,7 @@
     foSearch.addEventListener("submit", function (e) { e.preventDefault(); var v = si.value.replace(/[,()*%\\:"]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60); if (v === foroQ) return; foroQ = v; si.blur(); foroReload(); });
     si.addEventListener("input", function () { if (!si.value && foroQ) { foroQ = ""; foroReload(); } });
     foroEl.appendChild(foSearch);
-    var body = fh("div", "fo-body"); foMsg = fh("div", "fo-msg"); foList = fh("div", "fo-list"); foMore = foroBtn("fo-more", "Ver más", function () { foroLoad(true); }); foMore.hidden = true;
+    var body = foBodyEl = fh("div", "fo-body"); foMsg = fh("div", "fo-msg"); foList = fh("div", "fo-list"); foMore = foroBtn("fo-more", "Ver más", function () { foroLoad(true); }); foMore.hidden = true;
     body.appendChild(foMsg); body.appendChild(foList); body.appendChild(foMore); foroEl.appendChild(body);
     foFab = foroBtn("fo-fab"); foFab.innerHTML = FO_ICO.plus + "<span>Publicar</span>"; foFab.addEventListener("click", foroOpenCompose); foroEl.appendChild(foFab);
 
@@ -164,7 +164,7 @@
     foroEl.appendChild(foSheet);
     document.body.appendChild(foroEl);
     registerLayer("foro", function () { foroEl.hidden = true; foroPanelUrls(); });
-    registerLayer("fopan", function () { foPan.hidden = true; foPanBody.textContent = ""; foroPanelUrls(); });
+    registerLayer("fopan", function () { foPan.hidden = true; foPanBody.textContent = ""; foroPanelUrls(); foroUnder(false); });
     registerLayer("fosheet", function () { foSheet.hidden = true; foSheetBox.textContent = ""; });
   }
   function foroPanelUrls() { foroUrls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch { /* ya liberada */ } }); foroUrls = []; }
@@ -337,7 +337,14 @@
     }).catch(function (e) { toast(e.message); });
   }
   function foroPanelOpen() { return !!foPan && !foPan.hidden; }
-  function foroPanel(title) { foPanTitle.textContent = title; foPanBody.textContent = ""; foPan.hidden = false; pushLayer("fopan"); return foPanBody; }
+  /* con un panel abierto se deja de dibujar el feed de atrás: menos trabajo y sin parpadeos al escribir */
+  function foroUnder(on) {
+    if (!foroEl || foroEl.classList.contains("pan") === on) return;
+    if (on) foScroll = foBodyEl.scrollTop;
+    foroEl.classList.toggle("pan", on);
+    if (!on) foBodyEl.scrollTop = foScroll;
+  }
+  function foroPanel(title) { foPanTitle.textContent = title; foPanBody.textContent = ""; foPan.hidden = false; foroUnder(true); pushLayer("fopan"); return foPanBody; }
 
   /* ---------- una publicación con sus comentarios ---------- */
   function foroOpenPost(p) {

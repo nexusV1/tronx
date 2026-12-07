@@ -135,3 +135,7 @@
 .fo-av-it .fo-av-t { font-size: 14px; }
 .fo-av-it p { margin: 4px 0; font-size: 14px; color: var(--ink-soft, var(--ink)); overflow-wrap: anywhere; }
 .fo-av-it span { font-size: 12px; opacity: .7; }
+
+.foro.pan > .fo-top, .foro.pan > .fo-tabs, .foro.pan > .fo-search, .foro.pan > .fo-body, .foro.pan > .fo-fab { display: none; }
+.fo-pan, .fo-pbody { contain: layout paint; -webkit-transform: translateZ(0); }
+.fo-pan .fo-in { -webkit-appearance: none; appearance: none; }
