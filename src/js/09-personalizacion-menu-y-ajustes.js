@@ -306,6 +306,7 @@
   $("settingsClose").addEventListener("click", function () { closeLayer("settings"); });
   $("settings").addEventListener("click", function (e) { if (e.target === $("settings")) closeLayer("settings"); });
   var NEWS = [
+    { v: "1.81.14", d: "7 dic 2026", t: "Editar publicaciones", lv: "Nova", cat: "nuevo", l: ["Ahora podés editar el título y el texto de tus publicaciones del Foro. Se marcan como editadas."] },
     { v: "1.81.13", d: "7 dic 2026", t: "Avisos del Foro", lv: "Nova", cat: "nuevo", l: ["Nueva campanita en el Foro: te avisa cuando alguien comenta tus publicaciones."] },
     { v: "1.81.12", d: "7 dic 2026", t: "Buscador del Foro", lv: "Nova", cat: "nuevo", l: ["Buscá publicaciones del Foro por título o texto."] },
     { v: "1.81.11", d: "7 dic 2026", t: "Tu estilo en el Foro", lv: "Nova", cat: "nuevo", l: ["En el Foro se ven tu marco de perfil, tu pin y tu luz de nombre.", "Se actualizan solos cada vez que entrás al Foro."] },

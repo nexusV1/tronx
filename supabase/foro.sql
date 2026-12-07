@@ -36,6 +36,7 @@ create table if not exists public.posts (
   comments_count int not null default 0,
   reports_count int not null default 0,
   created_at timestamptz not null default now(),
+  edited_at timestamptz,
   constraint posts_media_needed check (kind in ('note', 'text') or media_path is not null),
   constraint posts_text_needed check (kind not in ('note', 'text') or char_length(body) + char_length(title) > 0 or media_path is not null)
 );
@@ -229,3 +230,17 @@ drop policy if exists foro_files_del on storage.objects;
 create policy foro_files_del on storage.objects for delete to authenticated
   using (bucket_id = 'foro' and (storage.foldername(name))[1] = (select auth.uid())::text);
 -- Los archivos se leen por su dirección pública: el bucket es público, no hace falta política de lectura.
+
+-- Edición de las propias publicaciones (título y texto)
+alter table public.posts add column if not exists edited_at timestamptz;
+create or replace function public.foro_edited() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if new.title is distinct from old.title or new.body is distinct from old.body then new.edited_at := now(); end if;
+  return new;
+end $$;
+revoke all on function public.foro_edited() from public, anon, authenticated;
+drop trigger if exists foro_edited on public.posts;
+create trigger foro_edited before update of title, body on public.posts for each row execute function public.foro_edited();
+grant update (title, body) on public.posts to authenticated;
+drop policy if exists posts_edit on public.posts;
+create policy posts_edit on public.posts for update to authenticated using (author = (select auth.uid())) with check (author = (select auth.uid()));
