@@ -1,0 +1,228 @@
+-- Foro de Tronx: esquema para Supabase.
+-- Cómo usarlo: Supabase > SQL Editor > pegar todo este archivo > Run. Se puede volver a correr sin romper nada.
+
+-- ---------- perfiles ----------
+create table if not exists public.profiles (
+  id uuid primary key references auth.users (id) on delete cascade,
+  name text not null default '' check (char_length(name) between 0 and 24),
+  banned boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+-- Al crear la cuenta se asigna un apodo aleatorio: no se usa el nombre real de Google.
+create or replace function public.foro_new_user() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.profiles (id, name) values (new.id, 'Tronx' || substr(md5(random()::text || new.id::text), 1, 5))
+  on conflict (id) do nothing;
+  return new;
+end $$;
+drop trigger if exists foro_on_signup on auth.users;
+create trigger foro_on_signup after insert on auth.users for each row execute function public.foro_new_user();
+
+-- ---------- publicaciones, comentarios, me gusta, reportes y bloqueos ----------
+create table if not exists public.posts (
+  id uuid primary key default gen_random_uuid(),
+  author uuid not null references public.profiles (id) on delete cascade,
+  kind text not null check (kind in ('note', 'sticker', 'image')),
+  title text not null default '' check (char_length(title) <= 120),
+  body text not null default '' check (char_length(body) <= 5000),
+  media_path text check (media_path is null or media_path ~ '^[0-9a-f-]{36}/[0-9a-f-]{36}\.(png|jpg|webp)$'),
+  hidden boolean not null default false,
+  likes_count int not null default 0,
+  comments_count int not null default 0,
+  reports_count int not null default 0,
+  created_at timestamptz not null default now(),
+  check (kind = 'note' or media_path is not null),
+  check (kind <> 'note' or char_length(body) + char_length(title) > 0)
+);
+create index if not exists posts_feed on public.posts (created_at desc) where not hidden;
+create index if not exists posts_author on public.posts (author);
+
+create table if not exists public.comments (
+  id uuid primary key default gen_random_uuid(),
+  post_id uuid not null references public.posts (id) on delete cascade,
+  author uuid not null references public.profiles (id) on delete cascade,
+  body text not null check (char_length(body) between 1 and 1000),
+  hidden boolean not null default false,
+  reports_count int not null default 0,
+  created_at timestamptz not null default now()
+);
+create index if not exists comments_post on public.comments (post_id, created_at);
+create index if not exists comments_author on public.comments (author);
+
+create table if not exists public.likes (
+  post_id uuid not null references public.posts (id) on delete cascade,
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  primary key (post_id, user_id)
+);
+create index if not exists likes_user on public.likes (user_id);
+
+create table if not exists public.reports (
+  id uuid primary key default gen_random_uuid(),
+  reporter uuid not null references public.profiles (id) on delete cascade,
+  post_id uuid references public.posts (id) on delete cascade,
+  comment_id uuid references public.comments (id) on delete cascade,
+  reason text not null default '' check (char_length(reason) <= 200),
+  created_at timestamptz not null default now(),
+  check ((post_id is null) <> (comment_id is null)),
+  unique (reporter, post_id),
+  unique (reporter, comment_id)
+);
+create index if not exists reports_post on public.reports (post_id);
+create index if not exists reports_comment on public.reports (comment_id);
+
+create table if not exists public.blocks (
+  blocker uuid not null references public.profiles (id) on delete cascade,
+  blocked uuid not null references public.profiles (id) on delete cascade,
+  primary key (blocker, blocked),
+  check (blocker <> blocked)
+);
+create index if not exists blocks_blocked on public.blocks (blocked);
+
+-- ---------- contadores, límites y ocultado automático ----------
+create or replace function public.foro_limit() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare n int; lim int;
+begin
+  if exists (select 1 from public.profiles where id = new.author and banned) then
+    raise exception 'cuenta suspendida';
+  end if;
+  if tg_table_name = 'posts' then
+    lim := 10; select count(*) into n from public.posts where author = new.author and created_at > now() - interval '1 hour';
+  else
+    lim := 40; select count(*) into n from public.comments where author = new.author and created_at > now() - interval '1 hour';
+  end if;
+  if n >= lim then raise exception 'demasiadas publicaciones seguidas, probá más tarde'; end if;
+  return new;
+end $$;
+drop trigger if exists foro_limit_posts on public.posts;
+create trigger foro_limit_posts before insert on public.posts for each row execute function public.foro_limit();
+drop trigger if exists foro_limit_comments on public.comments;
+create trigger foro_limit_comments before insert on public.comments for each row execute function public.foro_limit();
+
+create or replace function public.foro_counts() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if tg_table_name = 'likes' then
+    if tg_op = 'INSERT' then update public.posts set likes_count = likes_count + 1 where id = new.post_id;
+    else update public.posts set likes_count = greatest(0, likes_count - 1) where id = old.post_id; end if;
+  elsif tg_table_name = 'comments' then
+    if tg_op = 'INSERT' then update public.posts set comments_count = comments_count + 1 where id = new.post_id;
+    else update public.posts set comments_count = greatest(0, comments_count - 1) where id = old.post_id; end if;
+  end if;
+  return null;
+end $$;
+drop trigger if exists foro_cnt_likes on public.likes;
+create trigger foro_cnt_likes after insert or delete on public.likes for each row execute function public.foro_counts();
+drop trigger if exists foro_cnt_comments on public.comments;
+create trigger foro_cnt_comments after insert or delete on public.comments for each row execute function public.foro_counts();
+
+-- Con 3 reportes de personas distintas, la publicación o el comentario se oculta hasta que lo revises.
+create or replace function public.foro_report() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if new.post_id is not null then
+    update public.posts set reports_count = reports_count + 1, hidden = hidden or reports_count + 1 >= 3 where id = new.post_id;
+  else
+    update public.comments set reports_count = reports_count + 1, hidden = hidden or reports_count + 1 >= 3 where id = new.comment_id;
+  end if;
+  return null;
+end $$;
+drop trigger if exists foro_on_report on public.reports;
+create trigger foro_on_report after insert on public.reports for each row execute function public.foro_report();
+
+-- Las funciones internas (triggers) no se pueden llamar desde la API.
+revoke all on function public.foro_new_user() from public, anon, authenticated;
+revoke all on function public.foro_limit() from public, anon, authenticated;
+revoke all on function public.foro_counts() from public, anon, authenticated;
+revoke all on function public.foro_report() from public, anon, authenticated;
+
+-- ---------- seguridad por fila ----------
+alter table public.profiles enable row level security;
+alter table public.posts enable row level security;
+alter table public.comments enable row level security;
+alter table public.likes enable row level security;
+alter table public.reports enable row level security;
+alter table public.blocks enable row level security;
+
+revoke all on public.profiles, public.posts, public.comments, public.likes, public.reports, public.blocks from anon, authenticated;
+grant select on public.profiles, public.posts, public.comments, public.likes to authenticated;
+grant update (name) on public.profiles to authenticated;
+grant insert (kind, title, body, media_path, author) on public.posts to authenticated;
+grant insert (post_id, author, body) on public.comments to authenticated;
+grant insert, delete on public.likes to authenticated;
+grant insert (reporter, post_id, comment_id, reason) on public.reports to authenticated;
+grant select, insert, delete on public.blocks to authenticated;
+grant delete on public.posts, public.comments to authenticated;
+
+drop policy if exists profiles_read on public.profiles;
+create policy profiles_read on public.profiles for select to authenticated using (true);
+drop policy if exists profiles_edit on public.profiles;
+create policy profiles_edit on public.profiles for update to authenticated using (id = (select auth.uid())) with check (id = (select auth.uid()));
+
+drop policy if exists posts_read on public.posts;
+create policy posts_read on public.posts for select to authenticated using (
+  (author = (select auth.uid()))
+  or (not hidden
+      and not exists (select 1 from public.blocks b where b.blocker = (select auth.uid()) and b.blocked = author)
+      and not exists (select 1 from public.profiles p where p.id = author and p.banned))
+);
+drop policy if exists posts_add on public.posts;
+create policy posts_add on public.posts for insert to authenticated with check (
+  author = (select auth.uid()) and (media_path is null or media_path like (select auth.uid())::text || '/%')
+);
+drop policy if exists posts_del on public.posts;
+create policy posts_del on public.posts for delete to authenticated using (author = (select auth.uid()));
+
+drop policy if exists comments_read on public.comments;
+create policy comments_read on public.comments for select to authenticated using (
+  author = (select auth.uid())
+  or (not hidden and not exists (select 1 from public.blocks b where b.blocker = (select auth.uid()) and b.blocked = author))
+);
+drop policy if exists comments_add on public.comments;
+create policy comments_add on public.comments for insert to authenticated with check (
+  author = (select auth.uid()) and exists (select 1 from public.posts p where p.id = post_id and not p.hidden)
+);
+drop policy if exists comments_del on public.comments;
+create policy comments_del on public.comments for delete to authenticated using (author = (select auth.uid()));
+
+drop policy if exists likes_read on public.likes;
+create policy likes_read on public.likes for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists likes_add on public.likes;
+create policy likes_add on public.likes for insert to authenticated with check (user_id = (select auth.uid()));
+drop policy if exists likes_del on public.likes;
+create policy likes_del on public.likes for delete to authenticated using (user_id = (select auth.uid()));
+
+drop policy if exists reports_add on public.reports;
+create policy reports_add on public.reports for insert to authenticated with check (reporter = (select auth.uid()));
+
+drop policy if exists blocks_read on public.blocks;
+create policy blocks_read on public.blocks for select to authenticated using (blocker = (select auth.uid()));
+drop policy if exists blocks_add on public.blocks;
+create policy blocks_add on public.blocks for insert to authenticated with check (blocker = (select auth.uid()));
+drop policy if exists blocks_del on public.blocks;
+create policy blocks_del on public.blocks for delete to authenticated using (blocker = (select auth.uid()));
+
+-- ---------- borrar la propia cuenta (lo exige Google Play para apps con cuentas) ----------
+create or replace function public.delete_my_account() returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then raise exception 'sin sesión'; end if;
+  delete from auth.users where id = auth.uid();
+end $$;
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;
+
+-- ---------- archivos (stickers e imágenes) ----------
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('foro', 'foro', true, 1048576, array['image/png', 'image/jpeg', 'image/webp'])
+on conflict (id) do update set file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists foro_files_add on storage.objects;
+create policy foro_files_add on storage.objects for insert to authenticated
+  with check (bucket_id = 'foro' and (storage.foldername(name))[1] = (select auth.uid())::text);
+drop policy if exists foro_files_del on storage.objects;
+create policy foro_files_del on storage.objects for delete to authenticated
+  using (bucket_id = 'foro' and (storage.foldername(name))[1] = (select auth.uid())::text);
+-- Los archivos se leen por su dirección pública: el bucket es público, no hace falta política de lectura.

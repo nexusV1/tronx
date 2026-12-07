@@ -79,6 +79,28 @@ try {
   console.warn("No se pudieron agregar los permisos de notificaciones:", e.message);
 }
 
+// Regreso del inicio de sesión con Google del foro: Supabase vuelve a la app con el enlace com.tronx.notas://foro-auth?code=...
+// El plugin App lo entrega a la web (appUrlOpen).
+try {
+  let xml = readFileSync(manifest, "utf8");
+  if (!xml.includes('android:host="foro-auth"')) {
+    const filter = `
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="com.tronx.notas" android:host="foro-auth" />
+            </intent-filter>
+        `;
+    if (!/<\/activity>/.test(xml)) throw new Error("no se encontró </activity>");
+    xml = xml.replace(/<\/activity>/, `${filter}</activity>`);
+    writeFileSync(manifest, xml);
+  }
+  console.log("Enlace de retorno del foro listo.");
+} catch (e) {
+  console.warn("No se pudo preparar el enlace de retorno del foro:", e.message);
+}
+
 // Recibir texto desde otras apps ("Compartir" > Tronx), atajos del ícono y widget de inicio.
 // MainActivity pasa a la web los textos compartidos y las acciones (nota, lista, dictar) por window.__tronxShared / window.__tronxActs,
 // y expone TronxNative.setWidget(línea1, línea2) para que la web actualice el texto del widget.
