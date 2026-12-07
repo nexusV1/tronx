@@ -47,14 +47,14 @@
     if (!m.hidden && !m.classList.contains("closing")) return;
     renderMenu();
     clearTimeout(menuTimer); clearTimeout(menuFullTimer);
-    m.classList.remove("on", "closing"); m.hidden = false;
+    m.classList.remove("on", "closing", "full"); m.hidden = false;
     try { if (navigator.vibrate) navigator.vibrate(10); } catch {}
     requestAnimationFrame(function () {
       m.classList.add("on");
       $("menuBtn").setAttribute("aria-expanded", "true");
       pushLayer("menu");
       // el trabajo pesado va después de que arranca la animación, no antes
-      menuFullTimer = setTimeout(function () { pauseBehind(); try { $("mnClose").focus({ preventScroll: true }); } catch {} }, 360);
+      menuFullTimer = setTimeout(function () { m.classList.add("full"); pauseBehind(); try { $("mnClose").focus({ preventScroll: true }); } catch {} }, 360);
     });
   }
   function closeMenuUI() {
@@ -62,7 +62,7 @@
     if (m.hidden || m.classList.contains("closing")) return;
     clearTimeout(menuFullTimer);
     resumeBehind();
-    m.classList.remove("on"); m.classList.add("closing");
+    m.classList.remove("on", "full"); m.classList.add("closing");
     $("menuBtn").setAttribute("aria-expanded", "false");
     clearTimeout(menuTimer);
     menuTimer = setTimeout(function () { m.hidden = true; m.classList.remove("closing"); }, 260);

@@ -320,3 +320,17 @@
 :root:not([data-dark="1"]) .mn-item.feat { background-color: transparent; }
 
 .mn-item.feat .mn-tx i { white-space: normal; padding-right: 56px; line-height: 1.25; }
+
+/* menú liviano: al abrir solo se dibuja el panel; las estrellas llegan después y los renglones no se animan uno por uno */
+.menu .mn-stars { display: none; }
+.menu.full .mn-stars { display: block; animation: mnfade 0.5s ease-out; }
+.menu.full .mn-stars::before { animation: mnstarA 70s linear infinite; }
+.menu.full .mn-stars::after { animation: mnstarB 110s linear infinite, mntwinkle 5s ease-in-out infinite alternate; }
+.menu.on .mn-stars::before, .menu.on .mn-stars::after { animation: none; }
+.menu.full.on .mn-stars::before { animation: mnstarA 70s linear infinite; }
+.menu.full.on .mn-stars::after { animation: mnstarB 110s linear infinite, mntwinkle 5s ease-in-out infinite alternate; }
+@keyframes mnfade { from { opacity: 0; } to { opacity: 1; } }
+.menu .mn-item, .menu .mn-sec, .menu .mn-stats, .menu .mn-lv, .menu .mn-qa { opacity: 1; transform: none; transition-property: background-color; transition-delay: 0s; }
+.menu .mn-item:active { transform: scale(0.975); }
+.menu .mn-qa button:active { transform: scale(0.94); }
+@media (prefers-reduced-motion: reduce) { .menu.full .mn-stars { animation: none; } }

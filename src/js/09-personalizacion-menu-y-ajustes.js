@@ -306,6 +306,7 @@
   $("settingsClose").addEventListener("click", function () { closeLayer("settings"); });
   $("settings").addEventListener("click", function (e) { if (e.target === $("settings")) closeLayer("settings"); });
   var NEWS = [
+    { v: "1.82.10", d: "7 dic 2026", t: "Menú más rápido", lv: "Nova", cat: "mejora", l: ["El Explorador abre más rápido y sin trabarse: las estrellas de fondo aparecen después de abrirse."] },
     { v: "1.82.9", d: "7 dic 2026", t: "Tu @usuario automático", lv: "Nova", cat: "mejora", l: ["Tu @usuario del Foro pasa a ser el nombre de tu perfil. Si ya lo tiene otra persona, se le suma un número (por ejemplo luciano1) y te avisa."] },
     { v: "1.82.7", d: "7 dic 2026", t: "Usuarios únicos en el Foro", lv: "Nova", cat: "nuevo", l: ["Cada persona tiene su @usuario único en el Foro, como en Instagram.", "Se pone solo con el nombre de tu perfil; si ya está ocupado se le suma un número. Lo podés cambiar en Mi cuenta.", "Buscá personas escribiendo @usuario en el buscador."] },
     { v: "1.82.6", d: "7 dic 2026", t: "Tu perfil en el Foro", lv: "Nova", cat: "mejora", l: ["Al entrar al Foro se vincula con tu perfil de Tronx: usa tu nombre, tu avatar y tu color, además de tu marco, pin y luz de nombre.", "Si cambiás tu perfil, el Foro se actualiza solo la próxima vez que entres."] },
