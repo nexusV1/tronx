@@ -115,3 +115,8 @@
 .fo-img{cursor:zoom-in}
 .fo-savebtn{margin:8px 0 4px;width:100%}
 .fo-sort{margin-left:auto}
+
+.fo-avw { position: relative; width: 36px; height: 36px; flex: 0 0 auto; margin: 0 8px 0 4px; }
+.fo-avw .fo-av { position: relative; }
+.fo-head:has(.fo-avw .fr) { padding-left: 6px; }
+.fo-who b { overflow: visible; }

@@ -171,7 +171,7 @@
       return;
     }
     if (!foroS) { foroLoginView(); return; }
-    foTabs.hidden = false; foFab.hidden = false; foroPaintTabs();
+    foTabs.hidden = false; foFab.hidden = false; foroPaintTabs(); foroSyncCos();
     if (!foroName) foroApi("GET", "/rest/v1/profiles?select=name&id=eq." + foroS.uid).then(function (r) { foroName = (r && r[0] && r[0].name) || ""; }).catch(function () {});
     foroReload();
   }
@@ -191,7 +191,7 @@
   function foroLoad(more) {
     if (foroBusy && more) return;
     var tok = ++foroTok; foroBusy = true; foMsg.className = "fo-msg"; foMsg.textContent = more ? "" : "Cargando…";
-    var q = "/rest/v1/posts?select=id,author,kind,title,body,media_path,likes_count,comments_count,created_at,profiles!posts_author_fkey(name)&order=" + (foroSort === "top" ? "likes_count.desc,created_at.desc" : "created_at.desc") + "&limit=20";
+    var q = "/rest/v1/posts?select=id,author,kind,title,body,media_path,likes_count,comments_count,created_at,profiles!posts_author_fkey(name,frame,pin,led)&order=" + (foroSort === "top" ? "likes_count.desc,created_at.desc" : "created_at.desc") + "&limit=20";
     if (foroTab === "mine") q += "&author=eq." + foroS.uid; else if (foroTab !== "all") q += "&kind=eq." + foroTab;
     if (more && foroPosts.length) q += foroSort === "top" ? "&offset=" + foroPosts.length : "&created_at=lt." + encodeURIComponent(foroPosts[foroPosts.length - 1].created_at);
     foroApi("GET", q).then(function (rows) {
@@ -212,11 +212,33 @@
       if (more) foMore.hidden = false;
     });
   }
+  /* marco, pin y luz de nombre: solo se dibujan ids que existen en esta app */
+  function foroCosOk(v) { return typeof v === "string" && /^[a-z0-9_]{1,24}$/.test(v); }
+  function foroAvatar(nm, pr) {
+    var w = fh("span", "fo-avw"), a = fh("span", "fo-av", nm.slice(0, 1).toUpperCase()); w.appendChild(a);
+    try { if (pr && foroCosOk(pr.frame) && frById(pr.frame)) { frApply(w, a, pr.frame, 36); } } catch (e) { /* sin marco */ }
+    return w;
+  }
+  function foroDeco(node, pr, px) {
+    if (!pr) return;
+    try {
+      if (foroCosOk(pr.led) && Object.prototype.hasOwnProperty.call(MX_LED, pr.led)) mxLedApply(node, pr.led);
+      if (foroCosOk(pr.pin) && mxPinById(pr.pin)) { var sp = fh("span", "nmpin"); sp.innerHTML = pinSvg(pr.pin, px); sp.setAttribute("title", mxPinById(pr.pin).n); node.appendChild(sp); }
+    } catch (e) { /* sin adornos */ }
+  }
+  var foroCosSent = "";
+  function foroSyncCos() {
+    if (!foroS) return;
+    var fr = "", pn = "", ld = "";
+    try { fr = frEq(); var m = getMax(), id = m.eq && m.eq.pin; if (id && m.pins && m.pins[id] && mxPinById(id)) pn = id; ld = mxLedId(); } catch (e) { return; }
+    var key = foroS.uid + "|" + fr + "|" + pn + "|" + ld; if (key === foroCosSent) return;
+    foroApi("PATCH", "/rest/v1/profiles?id=eq." + foroS.uid, { frame: fr, pin: pn, led: ld }, { Prefer: "return=minimal" }).then(function () { foroCosSent = key; }).catch(function () {});
+  }
   function foroCard(p, full) {
     var card = fh("article", "fo-card"); card.dataset.id = p.id;
     var head = fh("div", "fo-head"), nm = (p.profiles && p.profiles.name) || "Usuario";
-    head.appendChild(fh("span", "fo-av", nm.slice(0, 1).toUpperCase()));
-    var who = fh("div", "fo-who"); who.appendChild(fh("b", null, nm)); who.appendChild(fh("span", null, foroAgo(p.created_at) + " · " + (FO_KIND[p.kind] || "")));
+    head.appendChild(foroAvatar(nm, p.profiles));
+    var who = fh("div", "fo-who"), wb = fh("b", null, nm); foroDeco(wb, p.profiles, 16); who.appendChild(wb); who.appendChild(fh("span", null, foroAgo(p.created_at) + " · " + (FO_KIND[p.kind] || "")));
     head.appendChild(who); head.appendChild(foroIcoBtn("fo-dots", FO_ICO.more, "Más opciones", function (e) { e.stopPropagation(); foroPostMenu(p); }));
     card.appendChild(head);
     var main = fh("div", "fo-main");
@@ -300,12 +322,12 @@
     var form = fh("form", "fo-cform"), inp = fh("input", "fo-in"); inp.type = "text"; inp.maxLength = 1000; inp.placeholder = "Escribí un comentario"; inp.setAttribute("aria-label", "Comentario");
     var send = foroBtn("fo-send", "Enviar"); send.type = "submit"; form.appendChild(inp); form.appendChild(send); b.appendChild(form);
     function load() {
-      foroApi("GET", "/rest/v1/comments?select=id,author,body,created_at,profiles!comments_author_fkey(name)&post_id=eq." + p.id + "&order=created_at.asc&limit=100").then(function (rows) {
+      foroApi("GET", "/rest/v1/comments?select=id,author,body,created_at,profiles!comments_author_fkey(name,frame,pin,led)&post_id=eq." + p.id + "&order=created_at.asc&limit=100").then(function (rows) {
         if (!foroPanelOpen() || !box.isConnected) return;
         box.textContent = ""; st.textContent = (rows || []).length ? "" : "Todavía no hay comentarios";
         (rows || []).forEach(function (c) {
           var it = fh("div", "fo-c"), nm = (c.profiles && c.profiles.name) || "Usuario", hd = fh("div", "fo-ch");
-          hd.appendChild(fh("b", null, nm)); hd.appendChild(fh("span", null, foroAgo(c.created_at)));
+          var cb = fh("b", null, nm); foroDeco(cb, c.profiles, 14); hd.appendChild(cb); hd.appendChild(fh("span", null, foroAgo(c.created_at)));
           hd.appendChild(foroIcoBtn("fo-dots sm", FO_ICO.more, "Más opciones", function () {
             if (c.author === foroS.uid) foroSheetOpen("Tu comentario", [{ t: "Eliminar", bad: true, fn: function () { foroApi("DELETE", "/rest/v1/comments?id=eq." + c.id).then(function () { p.comments_count = Math.max(0, p.comments_count - 1); load(); }).catch(function (e) { toast(e.message); }); } }]);
             else foroSheetOpen("Comentario de " + nm, [{ t: "Reportar comentario", fn: function () { foroReport({ comment_id: c.id }); } }, { t: "Bloquear a " + nm, bad: true, fn: function () { foroBlock(c.author, nm); } }]);

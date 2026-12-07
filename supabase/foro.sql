@@ -5,6 +5,9 @@
 create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   name text not null default '' check (char_length(name) between 0 and 24),
+  frame text not null default '' check (frame ~ '^[a-z0-9_]{0,24}$'),
+  pin text not null default '' check (pin ~ '^[a-z0-9_]{0,24}$'),
+  led text not null default '' check (led ~ '^[a-z0-9_]{0,24}$'),
   banned boolean not null default false,
   created_at timestamptz not null default now()
 );
@@ -148,7 +151,7 @@ alter table public.blocks enable row level security;
 
 revoke all on public.profiles, public.posts, public.comments, public.likes, public.reports, public.blocks from anon, authenticated;
 grant select on public.profiles, public.posts, public.comments, public.likes to authenticated;
-grant update (name) on public.profiles to authenticated;
+grant update (name, frame, pin, led) on public.profiles to authenticated;
 grant insert (kind, title, body, media_path, author) on public.posts to authenticated;
 grant insert (post_id, author, body) on public.comments to authenticated;
 grant insert, delete on public.likes to authenticated;
