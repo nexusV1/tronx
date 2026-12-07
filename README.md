@@ -147,12 +147,7 @@ El número tiene la forma `X.Y.Z` y el último número (`Z`) cuenta cuántas cos
 
 ## Cambios
 
-- **1.81.14**: Edición de tus publicaciones del Foro (título y texto).
-- **1.81.13**: Avisos en el Foro cuando alguien comenta tus publicaciones.
-- **1.81.12**: Buscador de publicaciones en el Foro.
-- **1.81.11**: En el Foro se muestran tu marco de perfil, tu pin y tu luz de nombre.
-- **1.81.10**: Foro con pestaña Mías, orden por Populares, guardar publicaciones en tus notas e imágenes ampliables.
-- **1.81.9**: Foro con publicaciones de solo texto (con imagen opcional) y arreglo de la carga del Foro.
+- **1.82.4**: Foro más completo: publicaciones de solo texto (con imagen opcional), marco, pin y luz de nombre visibles, buscador, pestaña Mías, orden por Populares, avisos de comentarios, guardar en tus notas, imágenes ampliables y edición de tus publicaciones.
 **1.81.8**: Foro para compartir notas, stickers e imágenes (con comentarios, me gusta, reportes y bloqueos); cuenta de Google en Vinculación, con una sección Próximamente; PIN mejor protegido.
 **1.81.5**: Tienda renovada con escenario, tarjetas nuevas, pestañas Marcos/Pines/Sobres (pines y sobres próximamente) y filtro por rareza con insignias (Raro, Épico, Legendario, Mítico).
 **1.81.4**: Marco de Navidad legendario (Regalos de Navidad): se reclama gratis el 25 de diciembre; se quita el evento Navidad Helada.
