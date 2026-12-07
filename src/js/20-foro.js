@@ -228,20 +228,18 @@
   /* marco, pin y luz de nombre: solo se dibujan ids que existen en esta app */
   function foroAt(pr) { return pr && typeof pr.handle === "string" && /^[a-z0-9_]{3,20}$/.test(pr.handle) ? "@" + pr.handle + " · " : ""; }
   function foroHandleBase(n) { return String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 14); }
-  /* la primera vez se propone un @usuario con el nombre de tu perfil; si está ocupado se le suma un número */
+  /* la primera vez tu @usuario pasa a ser el nombre de tu perfil, tal cual; si ya lo tiene otra persona no se inventa otro, te avisa */
   function foroAutoHandle() {
     if (!foroS || !/^tronx[0-9a-f]{5}$/.test(foroHandle)) return;
     var uid0 = foroS.uid, done = ""; try { done = localStorage.getItem(FO_HSET) || ""; } catch (e) { /* sin almacenamiento */ }
     if (done === uid0) return;
     var base = ""; try { base = foroHandleBase(getProfile().name); } catch (e) { return; }
     if (base.length < 3) return;
-    var tries = [base]; for (var k = 0; k < 5; k++) tries.push(base.slice(0, 16) + (10 + Math.floor(Math.random() * 990)));
-    (function next(i) {
-      if (i >= tries.length) { try { localStorage.setItem(FO_HSET, uid0); } catch (e) { /* sin almacenamiento */ } return; }
-      foroApi("PATCH", "/rest/v1/profiles?id=eq." + uid0, { handle: tries[i] }, { Prefer: "return=minimal" }).then(function () {
-        foroHandle = tries[i]; try { localStorage.setItem(FO_HSET, uid0); } catch (e) { /* sin almacenamiento */ } if (foroEl && !foroEl.hidden) foroReload();
-      }).catch(function (e) { if (e && (e.status === 409 || e.status === 400)) next(i + 1); });
-    })(0);
+    foroApi("PATCH", "/rest/v1/profiles?id=eq." + uid0, { handle: base }, { Prefer: "return=minimal" }).then(function () {
+      foroHandle = base; try { localStorage.setItem(FO_HSET, uid0); } catch (e) { /* sin almacenamiento */ } if (foroEl && !foroEl.hidden) foroReload();
+    }).catch(function (e) {
+      if (e && e.status === 409) { try { localStorage.setItem(FO_HSET, uid0); } catch (er) { /* sin almacenamiento */ } toast("Tu usuario @" + base + " ya lo tiene otra persona. Elegí otro en Mi cuenta."); }
+    });
   }
   function foroCosOk(v) { return typeof v === "string" && /^[a-z0-9_]{1,24}$/.test(v); }
   function foroAvatar(nm, pr) {
