@@ -237,7 +237,6 @@
   $("lkMap").addEventListener("click", function () { closeTo(0); setTimeout(function () { if (window.TronxMap) window.TronxMap.open(); }, 380); });
   $("linksClose").addEventListener("click", function () { closeLayer("links"); });
   $("links").addEventListener("click", function (e) { if (e.target === $("links")) closeLayer("links"); });
-  $("mnLink").addEventListener("click", function () { soon("La vinculación"); });
   $("themeSeg").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
     settings.theme = b.dataset.v; saveSettings(); applyTheme(); renderSettings();

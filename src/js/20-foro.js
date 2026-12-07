@@ -34,6 +34,10 @@
     foroS = { at: r.access_token, rt: r.refresh_token, exp: Date.now() + (Number(r.expires_in) || 3600) * 1000, uid: String(r.user.id) };
     lsSet(FS_KEY, JSON.stringify(foroS));
   }
+  function foroSignOut() {
+    var c = foroCfg(); if (c && foroS) fetch(c.url + "/auth/v1/logout", { method: "POST", headers: { apikey: c.key, Authorization: "Bearer " + foroS.at } }).catch(function () {});
+    foroOut();
+  }
   function foroOut() { foroS = null; foroName = ""; foroPosts = []; foroLiked = {}; try { localStorage.removeItem(FS_KEY); } catch { /* sin acceso */ } }
   function foroParse(r) {
     return r.text().then(function (t) {
@@ -81,7 +85,7 @@
     foroNet(fetch(c.url + "/auth/v1/token?grant_type=pkce", { method: "POST", headers: { apikey: c.key, "Content-Type": "application/json" }, body: JSON.stringify({ auth_code: code, code_verifier: ver }) }).then(foroParse)).then(function (r) {
       foroSave(r);
       var br = capPlugin("Browser"); if (br && br.close) { try { br.close().catch(function () {}); } catch { /* no hace falta */ } }
-      if (!foroEl || foroEl.hidden) foroOpen(); else foroRender();
+      if (vincIsOpen()) vincRender(); else if (!foroEl || foroEl.hidden) foroOpen(); else foroRender();
       toast("Sesión iniciada");
     }).catch(function (e) { toast("No se pudo iniciar sesión: " + e.message); });
   }
@@ -420,8 +424,7 @@
     }).catch(function (e) { bl.textContent = e.message; });
     b.appendChild(fh("h4", "fo-sec", "Sesión"));
     b.appendChild(foroBtn("fo-go alt", "Cerrar sesión", function () {
-      var c = foroCfg(); if (c && foroS) fetch(c.url + "/auth/v1/logout", { method: "POST", headers: { apikey: c.key, Authorization: "Bearer " + foroS.at } }).catch(function () {});
-      foroOut(); closeLayer("fopan"); foroRender(); toast("Sesión cerrada");
+      foroSignOut(); closeLayer("fopan"); foroRender(); toast("Sesión cerrada");
     }));
     var del = foroBtn("fo-go danger", "Borrar mi cuenta y mis publicaciones"), armed = 0;
     del.addEventListener("click", function () {

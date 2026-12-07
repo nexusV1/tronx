@@ -147,6 +147,7 @@ El número tiene la forma `X.Y.Z` y el último número (`Z`) cuenta cuántas cos
 
 ## Cambios
 
+**1.81.8**: Foro para compartir notas, stickers e imágenes (con comentarios, me gusta, reportes y bloqueos); cuenta de Google en Vinculación, con una sección Próximamente; PIN mejor protegido.
 **1.81.5**: Tienda renovada con escenario, tarjetas nuevas, pestañas Marcos/Pines/Sobres (pines y sobres próximamente) y filtro por rareza con insignias (Raro, Épico, Legendario, Mítico).
 **1.81.4**: Marco de Navidad legendario (Regalos de Navidad): se reclama gratis el 25 de diciembre; se quita el evento Navidad Helada.
 
