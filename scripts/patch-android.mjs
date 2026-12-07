@@ -184,7 +184,7 @@ public class MainActivity extends BridgeActivity {
 
     // Al salir de la app aparece el aviso del tren; al volver desaparece.
     @Override
-    protected void onPause() {
+    public void onPause() {
         super.onPause();
         try {
             TrainNotif.show(getApplicationContext(), false);
@@ -193,7 +193,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
-    protected void onResume() {
+    public void onResume() {
         super.onResume();
         try {
             TrainNotif.cancel(getApplicationContext());
