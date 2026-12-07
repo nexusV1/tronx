@@ -124,3 +124,14 @@
 .fo-search { padding: 8px 14px 0; }
 .fo-search[hidden] { display: none; }
 .fo-search .fo-in { width: 100%; }
+
+.fo-hr { display: flex; gap: 8px; }
+.fo-bell { position: relative; }
+.fo-bell[hidden] { display: none; }
+.fo-badge { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: #12051f; font: 800 11px/18px var(--font-display); font-style: normal; text-align: center; }
+.fo-badge[hidden] { display: none; }
+.fo-av-it { display: block; width: 100%; text-align: left; padding: 12px 14px; margin: 0 0 8px; border-radius: 14px; border: 1px solid var(--line); background: var(--raised); color: var(--ink); cursor: pointer; }
+.fo-av-it.new { border-color: var(--accent); }
+.fo-av-it .fo-av-t { font-size: 14px; }
+.fo-av-it p { margin: 4px 0; font-size: 14px; color: var(--ink-soft, var(--ink)); overflow-wrap: anywhere; }
+.fo-av-it span { font-size: 12px; opacity: .7; }
