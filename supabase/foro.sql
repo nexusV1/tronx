@@ -244,3 +244,9 @@ create trigger foro_edited before update of title, body on public.posts for each
 grant update (title, body) on public.posts to authenticated;
 drop policy if exists posts_edit on public.posts;
 create policy posts_edit on public.posts for update to authenticated using (author = (select auth.uid())) with check (author = (select auth.uid()));
+
+-- Perfil vinculado: avatar (emoji o sticker de la app) y color
+alter table public.profiles
+  add column if not exists avatar text not null default '' check (char_length(avatar) <= 24),
+  add column if not exists color smallint not null default 0 check (color between 0 and 40);
+grant update (avatar, color) on public.profiles to authenticated;

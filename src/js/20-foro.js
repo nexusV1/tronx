@@ -202,7 +202,7 @@
   function foroLoad(more) {
     if (foroBusy && more) return;
     var tok = ++foroTok; foroBusy = true; foMsg.className = "fo-msg"; foMsg.textContent = more ? "" : "Cargando…";
-    var q = "/rest/v1/posts?select=id,author,kind,title,body,media_path,likes_count,comments_count,created_at,edited_at,profiles!posts_author_fkey(name,frame,pin,led)&order=" + (foroSort === "top" ? "likes_count.desc,created_at.desc" : "created_at.desc") + "&limit=20";
+    var q = "/rest/v1/posts?select=id,author,kind,title,body,media_path,likes_count,comments_count,created_at,edited_at,profiles!posts_author_fkey(name,frame,pin,led,avatar,color)&order=" + (foroSort === "top" ? "likes_count.desc,created_at.desc" : "created_at.desc") + "&limit=20";
     if (foroTab === "mine") q += "&author=eq." + foroS.uid; else if (foroTab !== "all") q += "&kind=eq." + foroTab;
     if (foroQ) q += "&or=" + encodeURIComponent("(title.ilike.*" + foroQ + "*,body.ilike.*" + foroQ + "*)");
     if (more && foroPosts.length) q += foroSort === "top" ? "&offset=" + foroPosts.length : "&created_at=lt." + encodeURIComponent(foroPosts[foroPosts.length - 1].created_at);
@@ -228,6 +228,10 @@
   function foroCosOk(v) { return typeof v === "string" && /^[a-z0-9_]{1,24}$/.test(v); }
   function foroAvatar(nm, pr) {
     var w = fh("span", "fo-avw"), a = fh("span", "fo-av", nm.slice(0, 1).toUpperCase()); w.appendChild(a);
+    try {
+      var ic = pr && typeof pr.avatar === "string" && /^(e|s):/.test(pr.avatar) ? cleanIcon(pr.avatar) : "", ci = pr ? Math.round(Number(pr.color)) : 0;
+      if (ic || ci > 0) { a.textContent = ""; paintAvatar(a, { mode: ic ? "e" : "i", emoji: ic, photo: "", color: ci >= 0 && ci < PF_COLORS.length ? ci : 0, name: nm }); a.classList.add("lnk"); }
+    } catch (e) { /* queda la inicial */ }
     try { if (pr && foroCosOk(pr.frame) && frById(pr.frame)) { frApply(w, a, pr.frame, 36); } } catch (e) { /* sin marco */ }
     return w;
   }
@@ -238,13 +242,22 @@
       if (foroCosOk(pr.pin) && mxPinById(pr.pin)) { var sp = fh("span", "nmpin"); sp.innerHTML = pinSvg(pr.pin, px); sp.setAttribute("title", mxPinById(pr.pin).n); node.appendChild(sp); }
     } catch (e) { /* sin adornos */ }
   }
-  var foroCosSent = "";
+  var foroCosSent = "", FO_LNAME = "tronx.foro.lname";
   function foroSyncCos() {
     if (!foroS) return;
-    var fr = "", pn = "", ld = "";
-    try { fr = frEq(); var m = getMax(), id = m.eq && m.eq.pin; if (id && m.pins && m.pins[id] && mxPinById(id)) pn = id; ld = mxLedId(); } catch (e) { return; }
-    var key = foroS.uid + "|" + fr + "|" + pn + "|" + ld; if (key === foroCosSent) return;
-    foroApi("PATCH", "/rest/v1/profiles?id=eq." + foroS.uid, { frame: fr, pin: pn, led: ld }, { Prefer: "return=minimal" }).then(function () { foroCosSent = key; }).catch(function () {});
+    var fr = "", pn = "", ld = "", av = "", co = 0, ln = "";
+    try {
+      fr = frEq(); var m = getMax(), id = m.eq && m.eq.pin; if (id && m.pins && m.pins[id] && mxPinById(id)) pn = id; ld = mxLedId();
+      var pf = getProfile(); co = pf.color; ln = pf.name; av = pf.mode === "e" && /^(e|s):/.test(pf.emoji) ? pf.emoji : "";
+    } catch (e) { return; }
+    var key = foroS.uid + "|" + fr + "|" + pn + "|" + ld + "|" + av + "|" + co + "|" + ln; if (key === foroCosSent) return;
+    var body = { frame: fr, pin: pn, led: ld, avatar: av.slice(0, 24), color: co }, lk = "";
+    /* el nombre del Foro sigue al nombre de tu perfil: solo se cambia cuando el perfil cambia */
+    try { lk = localStorage.getItem(FO_LNAME) || ""; } catch (e) { /* sin almacenamiento */ }
+    var mark = foroS.uid + "|" + ln, nameSync = !!ln && lk !== mark; if (nameSync) body.name = ln.slice(0, 24);
+    foroApi("PATCH", "/rest/v1/profiles?id=eq." + foroS.uid, body, { Prefer: "return=minimal" }).then(function () {
+      foroCosSent = key; if (nameSync) { foroName = ln.slice(0, 24); try { localStorage.setItem(FO_LNAME, mark); } catch (e) { /* sin almacenamiento */ } }
+    }).catch(function () {});
   }
   function foroCard(p, full) {
     var card = fh("article", "fo-card"); card.dataset.id = p.id;
@@ -356,7 +369,7 @@
     var form = fh("form", "fo-cform"), inp = fh("input", "fo-in"); inp.type = "text"; inp.maxLength = 1000; inp.placeholder = "Escribí un comentario"; inp.setAttribute("aria-label", "Comentario");
     var send = foroBtn("fo-send", "Enviar"); send.type = "submit"; form.appendChild(inp); form.appendChild(send); b.appendChild(form);
     function load() {
-      foroApi("GET", "/rest/v1/comments?select=id,author,body,created_at,profiles!comments_author_fkey(name,frame,pin,led)&post_id=eq." + p.id + "&order=created_at.asc&limit=100").then(function (rows) {
+      foroApi("GET", "/rest/v1/comments?select=id,author,body,created_at,profiles!comments_author_fkey(name,frame,pin,led,avatar,color)&post_id=eq." + p.id + "&order=created_at.asc&limit=100").then(function (rows) {
         if (!foroPanelOpen() || !box.isConnected) return;
         box.textContent = ""; st.textContent = (rows || []).length ? "" : "Todavía no hay comentarios";
         (rows || []).forEach(function (c) {
@@ -503,7 +516,7 @@
         var t = fh("div", "fo-av-t"); t.appendChild(fh("b", null, nm)); t.appendChild(document.createTextNode(" comentó en ")); t.appendChild(fh("b", null, tt.slice(0, 40)));
         it.appendChild(t); it.appendChild(fh("p", null, r.body.slice(0, 120))); it.appendChild(fh("span", null, foroAgo(r.created_at)));
         it.addEventListener("click", function () {
-          foroApi("GET", "/rest/v1/posts?select=id,author,kind,title,body,media_path,likes_count,comments_count,created_at,edited_at,profiles!posts_author_fkey(name,frame,pin,led)&id=eq." + r.post_id).then(function (pp) {
+          foroApi("GET", "/rest/v1/posts?select=id,author,kind,title,body,media_path,likes_count,comments_count,created_at,edited_at,profiles!posts_author_fkey(name,frame,pin,led,avatar,color)&id=eq." + r.post_id).then(function (pp) {
             if (pp && pp[0]) foroOpenPost(pp[0]); else toast("Esa publicación ya no está");
           }).catch(function (e) { toast(e.message); });
         });
@@ -515,7 +528,7 @@
   function foroOpenAccount() {
     var b = foroPanel("Mi cuenta");
     b.appendChild(fh("h4", "fo-sec", "Tu apodo"));
-    b.appendChild(fh("p", "fo-hint", "Es lo único que ven los demás. No se usa tu nombre de Google ni tu correo."));
+    b.appendChild(fh("p", "fo-hint", "Es lo que ven los demás. Sale del nombre de tu perfil de Tronx (no se usa tu nombre de Google ni tu correo) y podés cambiarlo acá."));
     var row = fh("form", "fo-cform"), inp = fh("input", "fo-in"); inp.type = "text"; inp.maxLength = 24; inp.value = foroName; inp.setAttribute("aria-label", "Apodo");
     var sv = foroBtn("fo-send", "Guardar"); sv.type = "submit"; row.appendChild(inp); row.appendChild(sv); b.appendChild(row);
     row.addEventListener("submit", function (e) {

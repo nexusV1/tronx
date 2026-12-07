@@ -139,3 +139,6 @@
 .foro.pan > .fo-top, .foro.pan > .fo-tabs, .foro.pan > .fo-search, .foro.pan > .fo-body, .foro.pan > .fo-fab { display: none; }
 .fo-pan, .fo-pbody { contain: layout paint; -webkit-transform: translateZ(0); }
 .fo-pan .fo-in { -webkit-appearance: none; appearance: none; }
+
+.fo-av.lnk { background-clip: padding-box; overflow: hidden; color: #fff; }
+.fo-av.lnk .ic { width: 22px; height: 22px; }
