@@ -14,7 +14,7 @@ workflows:
         - tronx_keystore
     scripts:
       - name: Instalar dependencias
-        script: npm install
+        script: npm ci
       - name: Copiar fuentes
         script: npm run build:web
       - name: Crear proyecto Android
