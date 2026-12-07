@@ -147,6 +147,7 @@ El número tiene la forma `X.Y.Z` y el último número (`Z`) cuenta cuántas cos
 
 ## Cambios
 
+- **1.81.10**: Foro con pestaña Mías, orden por Populares, guardar publicaciones en tus notas e imágenes ampliables.
 - **1.81.9**: Foro con publicaciones de solo texto (con imagen opcional) y arreglo de la carga del Foro.
 **1.81.8**: Foro para compartir notas, stickers e imágenes (con comentarios, me gusta, reportes y bloqueos); cuenta de Google en Vinculación, con una sección Próximamente; PIN mejor protegido.
 **1.81.5**: Tienda renovada con escenario, tarjetas nuevas, pestañas Marcos/Pines/Sobres (pines y sobres próximamente) y filtro por rareza con insignias (Raro, Épico, Legendario, Mítico).

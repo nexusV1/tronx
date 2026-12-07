@@ -108,3 +108,10 @@
 .vc-soon .vc-ic { margin: 0 auto 12px; background: var(--raised); color: var(--muted); }
 .vc-soon b { display: block; font: 700 16px var(--font-display); }
 .vc-soon p { margin: 6px auto 14px; max-width: 320px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+.fo-zoom{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:12px}
+.fo-zoom[hidden]{display:none}
+.fo-zoom img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+.fo-img{cursor:zoom-in}
+.fo-savebtn{margin:8px 0 4px;width:100%}
+.fo-sort{margin-left:auto}
