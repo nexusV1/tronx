@@ -24,7 +24,7 @@ create trigger foro_on_signup after insert on auth.users for each row execute fu
 create table if not exists public.posts (
   id uuid primary key default gen_random_uuid(),
   author uuid not null references public.profiles (id) on delete cascade,
-  kind text not null check (kind in ('note', 'sticker', 'image')),
+  kind text not null check (kind in ('note', 'text', 'sticker', 'image')),
   title text not null default '' check (char_length(title) <= 120),
   body text not null default '' check (char_length(body) <= 5000),
   media_path text check (media_path is null or media_path ~ '^[0-9a-f-]{36}/[0-9a-f-]{36}\.(png|jpg|webp)$'),
@@ -33,8 +33,8 @@ create table if not exists public.posts (
   comments_count int not null default 0,
   reports_count int not null default 0,
   created_at timestamptz not null default now(),
-  check (kind = 'note' or media_path is not null),
-  check (kind <> 'note' or char_length(body) + char_length(title) > 0)
+  constraint posts_media_needed check (kind in ('note', 'text') or media_path is not null),
+  constraint posts_text_needed check (kind not in ('note', 'text') or char_length(body) + char_length(title) > 0 or media_path is not null)
 );
 create index if not exists posts_feed on public.posts (created_at desc) where not hidden;
 create index if not exists posts_author on public.posts (author);

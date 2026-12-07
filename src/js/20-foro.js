@@ -120,7 +120,7 @@
     plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
   };
   function foroIcoBtn(cls, ico, label, fn) { var b = foroBtn(cls); b.innerHTML = ico; b.setAttribute("aria-label", label); if (fn) b.addEventListener("click", fn); return b; }
-  var FO_TABS = [["all", "Todo"], ["note", "Notas"], ["sticker", "Stickers"], ["image", "Imágenes"]], FO_KIND = { note: "Nota", sticker: "Sticker", image: "Imagen" };
+  var FO_TABS = [["all", "Todo"], ["note", "Notas"], ["text", "Texto"], ["sticker", "Stickers"], ["image", "Imágenes"]], FO_KIND = { note: "Nota", text: "Texto", sticker: "Sticker", image: "Imagen" };
   var foList, foMore, foMsg, foFab, foTabs, foPan, foPanBody, foPanTitle, foSheet, foSheetBox;
 
   function foroBuild() {
@@ -189,7 +189,7 @@
   function foroLoad(more) {
     if (foroBusy && more) return;
     var tok = ++foroTok; foroBusy = true; foMsg.className = "fo-msg"; foMsg.textContent = more ? "" : "Cargando…";
-    var q = "/rest/v1/posts?select=id,author,kind,title,body,media_path,likes_count,comments_count,created_at,profiles(name)&order=created_at.desc&limit=20";
+    var q = "/rest/v1/posts?select=id,author,kind,title,body,media_path,likes_count,comments_count,created_at,profiles!posts_author_fkey(name)&order=created_at.desc&limit=20";
     if (foroTab !== "all") q += "&kind=eq." + foroTab;
     if (more && foroPosts.length) q += "&created_at=lt." + encodeURIComponent(foroPosts[foroPosts.length - 1].created_at);
     foroApi("GET", q).then(function (rows) {
@@ -281,7 +281,7 @@
     var form = fh("form", "fo-cform"), inp = fh("input", "fo-in"); inp.type = "text"; inp.maxLength = 1000; inp.placeholder = "Escribí un comentario"; inp.setAttribute("aria-label", "Comentario");
     var send = foroBtn("fo-send", "Enviar"); send.type = "submit"; form.appendChild(inp); form.appendChild(send); b.appendChild(form);
     function load() {
-      foroApi("GET", "/rest/v1/comments?select=id,author,body,created_at,profiles(name)&post_id=eq." + p.id + "&order=created_at.asc&limit=100").then(function (rows) {
+      foroApi("GET", "/rest/v1/comments?select=id,author,body,created_at,profiles!comments_author_fkey(name)&post_id=eq." + p.id + "&order=created_at.asc&limit=100").then(function (rows) {
         if (!foroPanelOpen() || !box.isConnected) return;
         box.textContent = ""; st.textContent = (rows || []).length ? "" : "Todavía no hay comentarios";
         (rows || []).forEach(function (c) {
@@ -328,7 +328,7 @@
     return out.sort(function (a, b) { return b.updatedAt - a.updatedAt; }).slice(0, 30);
   }
   function foroOpenCompose() {
-    var b = foroPanel("Nueva publicación"), kind = "note", pick = null, file = null;
+    var b = foroPanel("Nueva publicación"), kind = "text", pick = null, file = null;
     var seg = fh("div", "fo-seg"), area = fh("div", "fo-comp"), err = fh("div", "fo-bad");
     var title = fh("input", "fo-in"); title.type = "text"; title.maxLength = 120; title.placeholder = "Título";
     var text = fh("textarea", "fo-in fo-ta"); text.maxLength = 5000; text.rows = 6; text.placeholder = "Escribí algo";
@@ -358,25 +358,28 @@
         });
         area.appendChild(g); area.appendChild(title);
       } else {
-        area.appendChild(fh("p", "fo-hint", "Elegí una imagen de tu galería. Se achica y se quitan sus datos ocultos (como la ubicación) antes de subirla."));
+        var opt = kind === "text";
+        area.appendChild(fh("p", "fo-hint", opt ? "Escribí lo que quieras. Si querés, sumale una imagen." : "Elegí una imagen de tu galería. Se achica y se quitan sus datos ocultos (como la ubicación) antes de subirla."));
         var inp = fh("input"); inp.type = "file"; inp.accept = "image/*"; inp.hidden = true;
         var prev = fh("img", "fo-prev"); prev.hidden = true; prev.alt = "Vista previa";
-        var ch = foroBtn("fo-opt on", "Elegir imagen", function () { inp.click(); });
+        var ch = foroBtn("fo-opt on", opt ? "Agregar imagen (opcional)" : "Elegir imagen", function () { inp.click(); });
+        var rm = foroBtn("fo-opt", "Quitar imagen", function () { file = null; inp.value = ""; prev.hidden = true; rm.hidden = true; ch.textContent = "Agregar imagen (opcional)"; }); rm.hidden = true;
         inp.addEventListener("change", function () {
           var f = inp.files && inp.files[0]; if (!f) return;
           if (!/^image\//.test(f.type)) { toast("Ese archivo no es una imagen"); return; }
-          file = f; var u = URL.createObjectURL(f); foroUrls.push(u); prev.src = u; prev.hidden = false; ch.textContent = "Cambiar imagen";
+          file = f; var u = URL.createObjectURL(f); foroUrls.push(u); prev.src = u; prev.hidden = false; rm.hidden = !opt; ch.textContent = "Cambiar imagen";
         });
-        area.appendChild(ch); area.appendChild(inp); area.appendChild(prev); area.appendChild(title); area.appendChild(text);
-        text.rows = 3; text.placeholder = "Descripción (opcional)";
+        if (opt) { area.appendChild(title); area.appendChild(text); area.appendChild(ch); area.appendChild(rm); area.appendChild(inp); area.appendChild(prev); text.rows = 6; text.placeholder = "¿Qué querés compartir?"; }
+        else { area.appendChild(ch); area.appendChild(inp); area.appendChild(prev); area.appendChild(title); area.appendChild(text); text.rows = 3; text.placeholder = "Descripción (opcional)"; }
       }
     }
-    [["note", "Nota"], ["sticker", "Sticker"], ["image", "Imagen"]].forEach(function (k) { var x = foroBtn("fo-sg", k[1], function () { kind = k[0]; title.value = ""; text.value = ""; text.rows = 6; text.placeholder = "Escribí algo"; paint(); }); x.dataset.k = k[0]; seg.appendChild(x); });
+    [["text", "Texto"], ["note", "Nota"], ["sticker", "Sticker"], ["image", "Imagen"]].forEach(function (k) { var x = foroBtn("fo-sg", k[1], function () { kind = k[0]; title.value = ""; text.value = ""; text.rows = 6; text.placeholder = "Escribí algo"; paint(); }); x.dataset.k = k[0]; seg.appendChild(x); });
     b.appendChild(seg); b.appendChild(area); b.appendChild(err); b.appendChild(go); paint();
     go.addEventListener("click", function () {
       if (go.disabled) return; err.textContent = "";
       var t = title.value.trim(), body = text.value.trim();
       if (kind === "note" && !t && !body) { err.textContent = "Elegí una nota o escribí algo"; return; }
+      if (kind === "text" && !t && !body && !file) { err.textContent = "Escribí algo o sumá una imagen"; return; }
       if (kind === "sticker" && !pick) { err.textContent = "Elegí un sticker"; return; }
       if (kind === "image" && !file) { err.textContent = "Elegí una imagen"; return; }
       go.disabled = true; go.textContent = "Publicando…";
@@ -385,7 +388,7 @@
         if (!bl) throw new Error("No se encontró el sticker");
         return (bl.type === "image/png" && bl.size <= 900000 ? Promise.resolve(bl) : foroShrink(bl, 384, "image/png")).then(function (o) { return { blob: o, ext: "png" }; });
       });
-      else if (kind === "image") media = foroShrink(file, 1280, "image/jpeg", 0.82).then(function (o) { return { blob: o, ext: "jpg" }; });
+      else if ((kind === "image" || kind === "text") && file) media = foroShrink(file, 1280, "image/jpeg", 0.82).then(function (o) { return { blob: o, ext: "jpg" }; });
       media.then(function (m) {
         if (m && m.blob.size > 1048576) throw new Error("La imagen pesa demasiado");
         var path = m ? foroS.uid + "/" + foroUuid() + "." + m.ext : null;

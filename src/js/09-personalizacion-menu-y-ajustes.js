@@ -306,6 +306,7 @@
   $("settingsClose").addEventListener("click", function () { closeLayer("settings"); });
   $("settings").addEventListener("click", function (e) { if (e.target === $("settings")) closeLayer("settings"); });
   var NEWS = [
+    { v: "1.81.9", d: "7 dic 2026", t: "Foro: texto e imágenes", lv: "Nova", cat: "mejora", l: ["Ahora podés publicar solo texto, con o sin imagen.", "Arreglamos el error que impedía cargar las publicaciones del Foro."] },
     { v: "1.81.8", d: "7 dic 2026", t: "Foro de Tronx", lv: "Nova", cat: "nuevo", l: ["Nuevo Foro: compartí tus notas, stickers e imágenes, y comentá o dale me gusta a lo de otros.", "Entrá con tu cuenta de Google desde Vinculación o al abrir el Foro.", "Tu PIN ahora está mejor protegido."] },
     { v: "1.81.5", d: "6 dic 2026", t: "Tienda renovada", lv: "Eclipse", cat: "mejora", l: ["Nueva Tienda más ordenada: escenario con brillo, tarjetas rediseñadas y pestañas de Marcos, Pines y Sobres (pines y sobres, próximamente).", "Filtra los marcos por rareza con las nuevas insignias: Raro, Épico, Legendario y Mítico."] },
     { v: "1.81.4", d: "5 dic 2026", t: "Marco de Navidad legendario", lv: "Eclipse", cat: "nuevo", l: ["Reclamalo el 25 de diciembre, en Navidad."] },
