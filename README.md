@@ -147,6 +147,7 @@ El número tiene la forma `X.Y.Z` y el último número (`Z`) cuenta cuántas cos
 
 ## Cambios
 
+- **1.81.12**: Buscador de publicaciones en el Foro.
 - **1.81.11**: En el Foro se muestran tu marco de perfil, tu pin y tu luz de nombre.
 - **1.81.10**: Foro con pestaña Mías, orden por Populares, guardar publicaciones en tus notas e imágenes ampliables.
 - **1.81.9**: Foro con publicaciones de solo texto (con imagen opcional) y arreglo de la carga del Foro.

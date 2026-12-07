@@ -306,6 +306,7 @@
   $("settingsClose").addEventListener("click", function () { closeLayer("settings"); });
   $("settings").addEventListener("click", function (e) { if (e.target === $("settings")) closeLayer("settings"); });
   var NEWS = [
+    { v: "1.81.12", d: "7 dic 2026", t: "Buscador del Foro", lv: "Nova", cat: "nuevo", l: ["Buscá publicaciones del Foro por título o texto."] },
     { v: "1.81.11", d: "7 dic 2026", t: "Tu estilo en el Foro", lv: "Nova", cat: "nuevo", l: ["En el Foro se ven tu marco de perfil, tu pin y tu luz de nombre.", "Se actualizan solos cada vez que entrás al Foro."] },
     { v: "1.81.10", d: "7 dic 2026", t: "Foro más completo", lv: "Nova", cat: "mejora", l: ["Guardá en tus notas lo que compartan en el Foro.", "Nueva pestaña Mías y orden por Populares.", "Tocá una imagen para verla en grande."] },
     { v: "1.81.9", d: "7 dic 2026", t: "Foro: texto e imágenes", lv: "Nova", cat: "mejora", l: ["Ahora podés publicar solo texto, con o sin imagen.", "Arreglamos el error que impedía cargar las publicaciones del Foro."] },

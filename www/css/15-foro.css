@@ -120,3 +120,7 @@
 .fo-avw .fo-av { position: relative; }
 .fo-head:has(.fo-avw .fr) { padding-left: 6px; }
 .fo-who b { overflow: visible; }
+
+.fo-search { padding: 8px 14px 0; }
+.fo-search[hidden] { display: none; }
+.fo-search .fo-in { width: 100%; }
