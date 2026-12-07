@@ -306,6 +306,7 @@
   $("settingsClose").addEventListener("click", function () { closeLayer("settings"); });
   $("settings").addEventListener("click", function (e) { if (e.target === $("settings")) closeLayer("settings"); });
   var NEWS = [
+    { v: "1.82.7", d: "7 dic 2026", t: "Usuarios únicos en el Foro", lv: "Nova", cat: "nuevo", l: ["Cada persona tiene su @usuario único en el Foro, como en Instagram.", "Se propone uno con el nombre de tu perfil y lo podés cambiar en Mi cuenta.", "Buscá personas escribiendo @usuario en el buscador."] },
     { v: "1.82.6", d: "7 dic 2026", t: "Tu perfil en el Foro", lv: "Nova", cat: "mejora", l: ["Al entrar al Foro se vincula con tu perfil de Tronx: usa tu nombre, tu avatar y tu color, además de tu marco, pin y luz de nombre.", "Si cambiás tu perfil, el Foro se actualiza solo la próxima vez que entres."] },
     { v: "1.82.5", d: "7 dic 2026", t: "Foro más fluido", lv: "Nova", cat: "mejora", l: ["Arreglamos el parpadeo al escribir una publicación en el Foro."] },
     { v: "1.82.4", d: "7 dic 2026", t: "Foro mucho más completo", lv: "Nova", cat: "nuevo+mejora", l: ["Publicá solo texto, con o sin imagen.", "En el Foro se ven tu marco de perfil, tu pin y tu luz de nombre.", "Nuevo buscador, pestaña Mías y orden por Populares.", "Campanita con avisos cuando alguien comenta tus publicaciones.", "Guardá en tus notas lo que compartan y tocá las imágenes para verlas en grande.", "Editá el título y el texto de tus publicaciones.", "Arreglamos el error que impedía cargar las publicaciones."] },

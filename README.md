@@ -147,6 +147,7 @@ El número tiene la forma `X.Y.Z` y el último número (`Z`) cuenta cuántas cos
 
 ## Cambios
 
+- **1.82.7**: Usuarios (@) únicos en el Foro, editables desde Mi cuenta y con búsqueda por @usuario.
 - **1.82.6**: El Foro se vincula con tu perfil de Tronx (nombre, avatar, color, marco, pin y luz de nombre).
 - **1.82.5**: Se arregló el parpadeo al escribir en el Foro.
 - **1.82.4**: Foro más completo: publicaciones de solo texto (con imagen opcional), marco, pin y luz de nombre visibles, buscador, pestaña Mías, orden por Populares, avisos de comentarios, guardar en tus notas, imágenes ampliables y edición de tus publicaciones.

@@ -5,6 +5,7 @@
 create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   name text not null default '' check (char_length(name) between 0 and 24),
+  handle text not null check (handle ~ '^[a-z0-9_]{3,20}$'),
   frame text not null default '' check (frame ~ '^[a-z0-9_]{0,24}$'),
   pin text not null default '' check (pin ~ '^[a-z0-9_]{0,24}$'),
   led text not null default '' check (led ~ '^[a-z0-9_]{0,24}$'),
@@ -15,8 +16,9 @@ create table if not exists public.profiles (
 -- Al crear la cuenta se asigna un apodo aleatorio: no se usa el nombre real de Google.
 create or replace function public.foro_new_user() returns trigger
 language plpgsql security definer set search_path = '' as $$
+declare h text := 'tronx' || substr(md5(random()::text || new.id::text), 1, 5);
 begin
-  insert into public.profiles (id, name) values (new.id, 'Tronx' || substr(md5(random()::text || new.id::text), 1, 5))
+  insert into public.profiles (id, name, handle) values (new.id, initcap(h), h)
   on conflict (id) do nothing;
   return new;
 end $$;
@@ -250,3 +252,7 @@ alter table public.profiles
   add column if not exists avatar text not null default '' check (char_length(avatar) <= 24),
   add column if not exists color smallint not null default 0 check (color between 0 and 40);
 grant update (avatar, color) on public.profiles to authenticated;
+
+-- Usuario (@) único, sin distinguir mayúsculas (se guarda en minúsculas)
+create unique index if not exists profiles_handle_key on public.profiles (handle);
+grant update (handle) on public.profiles to authenticated;

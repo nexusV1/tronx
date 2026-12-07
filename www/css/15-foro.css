@@ -142,3 +142,5 @@
 
 .fo-av.lnk { background-clip: padding-box; overflow: hidden; color: #fff; }
 .fo-av.lnk .ic { width: 22px; height: 22px; }
+
+.fo-cform .fo-at { display: grid; place-items: center; padding: 0 4px 0 2px; font-weight: 800; color: var(--muted); }
