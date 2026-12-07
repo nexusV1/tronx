@@ -40,6 +40,7 @@
   function saveSettings() {
     if (window.TronxSound) { settings.sound = window.TronxSound.isEnabled(); settings.soundLvl = window.TronxSound.getVolume(); }
     lsSet(SKEY, JSON.stringify(settings));
+    try { foroSyncSoon(); } catch (e) { /* el Foro aún no está listo */ }
   }
   // Primera vez con el diseño espacial (1.5): si nunca tocaste el tema ni el color, pasan al aspecto Tronx.
   // Lo que ya elegiste vos se respeta. La vista pasa a cuadrícula de dos columnas.

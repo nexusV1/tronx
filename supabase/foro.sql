@@ -256,3 +256,7 @@ grant update (avatar, color) on public.profiles to authenticated;
 -- Usuario (@) único, sin distinguir mayúsculas (se guarda en minúsculas)
 create unique index if not exists profiles_handle_key on public.profiles (handle);
 grant update (handle) on public.profiles to authenticated;
+
+-- Foto de perfil (se sube una vez, achicada, a la carpeta del usuario)
+alter table public.profiles add column if not exists photo text not null default '' check (photo = '' or photo ~ '^[0-9a-f-]{36}/a[0-9a-z]{1,12}\.jpg$');
+grant update (photo) on public.profiles to authenticated;
