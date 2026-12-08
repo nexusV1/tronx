@@ -191,6 +191,86 @@
   }
   function foroPanelUrls() { foroUrls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch { /* ya liberada */ } }); foroUrls = []; }
   function foroPaintTabs() { Array.prototype.forEach.call(foTabs.children, function (b) { var srtB = b.dataset.k === "_sort", on = srtB ? foroSort === "top" : b.dataset.k === foroTab; b.classList.toggle("on", on); if (srtB) b.setAttribute("aria-pressed", on ? "true" : "false"); else b.setAttribute("aria-selected", on ? "true" : "false"); }); }
+  /* números del Foro bajo el botón del menú: me gusta, visitas y comentarios de tus publicaciones */
+  var FO_STATS = "tronx.foro.stats", foStAt = 0, foStT = 0, foStTm = [];
+  function foroStatsCache() { try { var o = JSON.parse(localStorage.getItem(FO_STATS) || "null"); return o && o.u === (foroS && foroS.uid) ? o : null; } catch (e) { return null; } }
+  function foroStatsFmt(x) { return x >= 10000 ? (Math.round(x / 100) / 10).toString().replace(".", ",") + " mil" : String(x); }
+  /* cada número empieza a contar cuando su tarjeta aparece */
+  var FO_DELAY = { v: 1000, l: 1650, c: 2400 };
+  function foroStatsPaint(o, from, wait) {
+    var box = $("mnForoStats"); if (!box) return;
+    var calm = false; try { calm = calmOn(); } catch (e) { /* sin modo calmo */ }
+    ["l", "v", "c"].forEach(function (k) {
+      var n = box.querySelector('[data-k="' + k + '"]'), to = Math.max(0, +o[k] || 0), a = Math.max(0, +(from && from[k]) || 0);
+      if (!n) return;
+      if (calm || a === to) { n.textContent = foroStatsFmt(to); return; }
+      n.textContent = foroStatsFmt(a);
+      foStTm.push(setTimeout(function () {
+        var t0 = 0, step = function (t) { if (!t0) t0 = t; var f = Math.min(1, (t - t0) / 800); n.textContent = foroStatsFmt(Math.round(a + (to - a) * (1 - Math.pow(1 - f, 3)))); if (f < 1 && box.isConnected) requestAnimationFrame(step); };
+        requestAnimationFrame(step);
+      }, wait ? FO_DELAY[k] : 0));
+    });
+  }
+  /* recorridos del circuito: salen del ícono (izquierda, arriba y derecha) con giros de 45° */
+  var FO_CW = { v: 112, l: 112, c: 138 }, FO_CH = 26, FO_ZH = 96;
+  function foroCircuit() {
+    var li = $("mnForoLi"), ic = li && li.querySelector("#mnForo .mn-ic"), box = $("mnForoStats"); if (!li || !ic || !box) return;
+    var lr = li.getBoundingClientRect(), ir = ic.getBoundingClientRect(), W = lr.width;
+    if (!W || !ir.width) return;
+    var il = ir.left - lr.left, irr = ir.right - lr.left, it = ir.top - lr.top, icx = il + ir.width / 2, icy = it + ir.height / 2, M = 14;
+    var pos = { v: [M, 8], l: [76, 52], c: [W - M - FO_CW.c, 8] };
+    ["v", "l", "c"].forEach(function (k) { var e = box.querySelector(".fs." + k); e.style.width = FO_CW[k] + "px"; e.style.left = pos[k][0] + "px"; e.style.top = pos[k][1] + "px"; });
+    var x1 = Math.max(5, il - 6), vy = 8 + FO_CH / 2, ly = 52 + FO_CH / 2, stripY = it - 8, xc = pos.c[0] + FO_CW.c / 2, ce = 8 + FO_CH;
+    var D = {
+      v: "M" + il + " " + icy + " L" + x1 + " " + (icy - (il - x1)) + " L" + x1 + " " + (vy + (pos.v[0] - x1)) + " L" + pos.v[0] + " " + vy,
+      l: "M" + icx + " " + it + " L" + icx + " " + (ly + 24) + " L" + (icx + 24) + " " + ly + " L" + pos.l[0] + " " + ly,
+      c: "M" + irr + " " + icy + " L" + (irr + 8) + " " + (icy - 8) + " L" + (irr + 8) + " " + (stripY + 10) + " L" + (irr + 18) + " " + stripY + " L" + (xc - 12) + " " + stripY + " L" + xc + " " + (stripY - 12) + " L" + xc + " " + ce
+    };
+    var end = { v: [pos.v[0], vy], l: [pos.l[0], ly], c: [xc, ce] }, st = { v: [il, icy], l: [icx, it], c: [irr, icy] };
+    ["v", "l", "c"].forEach(function (k) {
+      li.querySelectorAll(".g" + k).forEach(function (pa) { pa.setAttribute("d", D[k]); pa.setAttribute("pathLength", "1"); });
+      var sp = li.querySelector(".fc-sp.s" + k); sp.style.offsetPath = 'path("' + D[k] + '")';
+      var id = li.querySelector(".fc-id.i" + k); id.style.offsetPath = 'path("' + D[k] + '")';
+      li.style.setProperty("--" + k + "x", st[k][0] + "px"); li.style.setProperty("--" + k + "y", st[k][1] + "px");
+      var ex = end[k]; li.style.setProperty("--e" + k + "x", ex[0] + "px"); li.style.setProperty("--e" + k + "y", ex[1] + "px");
+    });
+    li.style.setProperty("--icx", icx + "px"); li.style.setProperty("--icy", icy + "px");
+  }
+  function foroMenuStats() {
+    var li = $("mnForoLi"), box = $("mnForoStats"); if (!li || !box) return;
+    clearTimeout(foStT); foStTm.forEach(clearTimeout); foStTm = []; li.classList.remove("show");
+    if (!foroS) { li.classList.remove("fc-on"); return; }
+    var cached = foroStatsCache(), zero = { l: 0, v: 0, c: 0 };
+    li.classList.add("fc-on"); foroStatsPaint(cached || zero, zero, true);
+    foStT = setTimeout(function () { foroCircuit(); li.classList.add("show"); }, 420);
+    if (Date.now() - foStAt < 45000) return;
+    foStAt = Date.now();
+    foroApi("GET", "/rest/v1/posts?select=likes_count,comments_count,views_count&author=eq." + foroS.uid + "&limit=1000").then(function (r) {
+      if (!Array.isArray(r)) return;
+      var o = { u: foroS.uid, l: 0, v: 0, c: 0 };
+      r.forEach(function (x) { o.l += +x.likes_count || 0; o.v += +x.views_count || 0; o.c += +x.comments_count || 0; });
+      try { localStorage.setItem(FO_STATS, JSON.stringify(o)); } catch (e) { /* sin almacenamiento */ }
+      foroStatsPaint(o, cached || zero, true);
+    }).catch(function () { /* sin red: quedan los últimos números */ });
+  }
+  /* visitas: una publicación ajena cuenta cuando se ve en pantalla un segundo */
+  var foViewQ = [], foViewSent = {}, foViewT = 0, foViewIO = null, foViewTm = {};
+  function foroViewFlush() {
+    foViewT = 0; if (!foroS || !foViewQ.length) return;
+    var ids = foViewQ.splice(0, 40), rows = ids.map(function (id) { return { post_id: id, viewer: foroS.uid }; });
+    foroApi("POST", "/rest/v1/post_views", rows, { Prefer: "resolution=ignore-duplicates,return=minimal" }).catch(function () { /* se reintenta al volver a verla */ ids.forEach(function (id) { delete foViewSent[id]; }); });
+  }
+  function foroViewWatch(card, p) {
+    if (!foroS || !("IntersectionObserver" in window) || p.author === foroS.uid || foViewSent[p.id]) return;
+    if (!foViewIO) foViewIO = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var id = e.target.dataset.id;
+        if (e.isIntersecting) { if (!foViewTm[id]) foViewTm[id] = setTimeout(function () { delete foViewTm[id]; if (foViewSent[id]) return; foViewSent[id] = 1; foViewQ.push(id); foViewIO.unobserve(e.target); if (!foViewT) foViewT = setTimeout(foroViewFlush, 2500); }, 1000); }
+        else if (foViewTm[id]) { clearTimeout(foViewTm[id]); delete foViewTm[id]; }
+      });
+    }, { threshold: 0.6 });
+    foViewIO.observe(card);
+  }
   function foroOpen() {
     foroBuild(); foroEl.hidden = false; pushLayer("foro"); foroRender();
   }
@@ -349,7 +429,7 @@
     }).catch(foroSyncFail);
   }
   function foroCard(p, full) {
-    var card = fh("article", "fo-card"); card.dataset.id = p.id;
+    var card = fh("article", "fo-card"); card.dataset.id = p.id; if (!full) foroViewWatch(card, p);
     var head = fh("div", "fo-head"), nm = (p.profiles && p.profiles.name) || "Usuario";
     head.appendChild(foroAvatar(nm, p.profiles));
     var who = fh("div", "fo-who"), wb = fh("b", null, nm); foroDeco(wb, p.profiles, 16); who.appendChild(wb); who.appendChild(fh("span", null, foroAt(p.profiles) + foroAgo(p.created_at) + " · " + (FO_KIND[p.kind] || "") + (p.edited_at ? " · editado" : "")));

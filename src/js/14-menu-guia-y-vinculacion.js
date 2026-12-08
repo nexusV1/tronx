@@ -45,7 +45,7 @@
   function openMenu() {
     var m = $("menu");
     if (!m.hidden && !m.classList.contains("closing")) return;
-    renderMenu();
+    renderMenu(); try { foroMenuStats(); } catch (e) { /* sin Foro */ }
     clearTimeout(menuTimer); clearTimeout(menuFullTimer);
     m.classList.remove("on", "closing", "full"); m.hidden = false;
     try { if (navigator.vibrate) navigator.vibrate(10); } catch {}

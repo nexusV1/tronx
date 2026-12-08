@@ -147,6 +147,7 @@ El número tiene la forma `X.Y.Z` y el último número (`Z`) cuenta cuántas cos
 
 ## Cambios
 
+- **1.83.3**: Tarjeta del Foro en el menú con circuito animado de visitas, me gusta y comentarios; el Foro cuenta visitas por publicación (supabase/foro.sql).
 - **1.83.2**: Inventario (marcos, pines y luces de nombre) y marco épico del Foro, que se entrega al iniciar sesión con Google y entrar al Foro.
 - **1.83.1**: Nueva categoría de logros Foro (26 logros) y 12 secretos nuevos; arreglo del marco de perfil que se veía agrandado.
 - **1.83.0**: El menú Explorador abre más rápido; en el Foro se ven tu foto de perfil, marco, pin y luz de nombre, y se actualizan solos.

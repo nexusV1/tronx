@@ -260,3 +260,25 @@ grant update (handle) on public.profiles to authenticated;
 -- Foto de perfil (se sube una vez, achicada, a la carpeta del usuario)
 alter table public.profiles add column if not exists photo text not null default '' check (photo = '' or photo ~ '^[0-9a-f-]{36}/a[0-9a-z]{1,12}\.jpg$');
 grant update (photo) on public.profiles to authenticated;
+
+-- Visitas: cada persona cuenta una sola vez por publicación y no suma el autor
+alter table public.posts add column if not exists views_count int not null default 0;
+create table if not exists public.post_views (
+  post_id uuid not null references public.posts (id) on delete cascade,
+  viewer uuid not null references public.profiles (id) on delete cascade,
+  primary key (post_id, viewer)
+);
+create index if not exists post_views_viewer on public.post_views (viewer);
+alter table public.post_views enable row level security;
+revoke all on public.post_views from anon, authenticated;
+grant insert on public.post_views to authenticated;
+drop policy if exists post_views_add on public.post_views;
+create policy post_views_add on public.post_views for insert to authenticated with check (viewer = (select auth.uid()));
+create or replace function public.foro_count_view() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.posts set views_count = views_count + 1 where id = new.post_id and author <> new.viewer;
+  return null;
+end $$;
+drop trigger if exists foro_cnt_views on public.post_views;
+create trigger foro_cnt_views after insert on public.post_views for each row execute function public.foro_count_view();
