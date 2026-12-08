@@ -147,6 +147,7 @@ El número tiene la forma `X.Y.Z` y el último número (`Z`) cuenta cuántas cos
 
 ## Cambios
 
+- **1.83.2**: Inventario (marcos, pines y luces de nombre) y marco épico del Foro, que se entrega al iniciar sesión con Google y entrar al Foro.
 - **1.83.1**: Nueva categoría de logros Foro (26 logros) y 12 secretos nuevos; arreglo del marco de perfil que se veía agrandado.
 - **1.83.0**: El menú Explorador abre más rápido; en el Foro se ven tu foto de perfil, marco, pin y luz de nombre, y se actualizan solos.
 - **1.82.9**: El @usuario del Foro toma el nombre de tu perfil; si está ocupado se le suma un número.

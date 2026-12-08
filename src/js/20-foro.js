@@ -204,9 +204,16 @@
       return;
     }
     if (!foroS) { foroLoginView(); return; }
-    foTabs.hidden = false; foSearch.hidden = false; foFab.hidden = false; foBell.hidden = false; foroPaintTabs(); foroSyncCos(); foroAvisos(false); foStatOnce("g"); foStatDay(); foroOwnStats();
+    foTabs.hidden = false; foSearch.hidden = false; foFab.hidden = false; foBell.hidden = false; foroPaintTabs(); foroSyncCos(); foroAvisos(false); foStatOnce("g"); foroGiveFrame(); foStatDay(); foroOwnStats();
     if (!foroName || !foroHandle) foroApi("GET", "/rest/v1/profiles?select=name,handle&id=eq." + foroS.uid).then(function (r) { foroName = (r && r[0] && r[0].name) || ""; foroHandle = (r && r[0] && r[0].handle) || ""; foroAutoHandle(); }).catch(function () {});
     foroReload();
+  }
+  function foroGiveFrame() {
+    try {
+      var m = getMax(); if (m.bk || (m.inv && m.inv.foro)) return;
+      m.inv.foro = Date.now(); if (!frEq()) m.eq.frame = "foro";
+      saveSettings(); try { ivReward("foro"); } catch (e2) { toast("Marco conseguido: Voces del Foro"); }
+    } catch (e) { /* sin marcos */ }
   }
   function foroOwnStats() {
     var u = foroS && foroS.uid; if (!u) return;

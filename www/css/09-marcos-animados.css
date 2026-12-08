@@ -88,3 +88,9 @@
 @keyframes frgp { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.8deg); } }
 .mx-evb { position: relative; overflow: hidden; border-radius: 22px; padding: 18px 16px 16px; margin-bottom: 12px; color: #fff; border: 1px solid rgba(255, 255, 255, 0.18); background: linear-gradient(135deg, #7a3cff 0%, #ff2e93 48%, #ff9a3d 100%); text-align: left; width: 100%; font: inherit; cursor: pointer; }
 .mx-evb::after { content: ""; position: absolute; right: -30px; bottom: -46px; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #ffe27a, #ff8a3d 55%, rgba(255, 46, 147, 0) 72%); opacity: 0.85; }
+
+/* Voces del Foro: los globos revientan y vuelven a aparecer */
+.fr .fr-pop{animation:frpop 6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.fr .fr-pb{animation:frpb 6s ease-out infinite;transform-box:fill-box;transform-origin:center;opacity:0}
+@keyframes frpop{0%,56%{transform:scale(1);opacity:1}61%{transform:scale(1.3);opacity:1}64%{transform:scale(1.65);opacity:0}84%{transform:scale(0);opacity:0}93%{transform:scale(1.18);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes frpb{0%,61%{opacity:0;transform:scale(.4)}65%{opacity:1;transform:scale(1)}82%,100%{opacity:0;transform:scale(2.1)}}

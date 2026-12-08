@@ -1198,7 +1198,7 @@ function mxBadgeSvg(k, px, u) {
       var syncCards = function () {
         Object.keys(cards).forEach(function (id) {
           var cd = cards[id], on = id === mxFrSel; cd.el.classList.toggle("sel", on);
-          if (cd.st) { cd.st.textContent = frEq() === id ? "Equipado \u2713" : inv[id] ? "Tuyo" : cd.cl ? "25 de diciembre" : "\u2b50 " + fmtMx(cd.p); cd.st.className = "mx-fs" + (frEq() === id ? " eq" : inv[id] ? " own" : cd.cl ? " cl" : ""); }
+          if (cd.st) { cd.st.textContent = frEq() === id ? "Equipado \u2713" : inv[id] ? "Tuyo" : cd.cl ? "25 de diciembre" : cd.fg ? "Entrá al Foro" : "\u2b50 " + fmtMx(cd.p); cd.st.className = "mx-fs" + (frEq() === id ? " eq" : inv[id] ? " own" : cd.cl || cd.fg ? " cl" : ""); }
           cd.el.querySelectorAll(".fr svg").forEach(function (sv) { if (sv.pauseAnimations) { if (on) sv.unpauseAnimations(); else sv.pauseAnimations(); } });
         });
       };
@@ -1213,6 +1213,8 @@ function mxBadgeSvg(k, px, u) {
         if (!sf) { act.textContent = frEq() ? "Quitar marco" : "Sin marco equipado"; act.disabled = !frEq(); act.addEventListener("click", function () { m.eq.frame = ""; maxSave(); shopUpd(); }); }
         else if (inv[sf.id]) {
           var on = frEq() === sf.id; act.textContent = on ? "Equipado ✓" : "Equipar"; act.disabled = on; if (!on) act.addEventListener("click", function () { m.eq.frame = sf.id; maxSave(); toast("Marco equipado"); shopUpd(); });
+        } else if (sf.fg) {
+          act.textContent = "Se consigue en el Foro"; act.disabled = true;
         } else if (sf.cl) {
           var hoy = new Date(), esNav = hoy.getMonth() === 11 && hoy.getDate() === 25;
           act.textContent = esNav ? "Reclamar" : "Se reclama el 25 de diciembre"; act.disabled = !esNav;
@@ -1222,21 +1224,22 @@ function mxBadgeSvg(k, px, u) {
           act.addEventListener("click", function () { if (m.bk || m.stars < sf.p) return; m.stars -= sf.p; inv[sf.id] = Date.now(); m.eq.frame = sf.id; maxSave(); toast("Marco conseguido: " + sf.n); shopUpd(); });
         }
         topBox.appendChild(act);
-        if (!inv[sf ? sf.id : ""] && sf && sf.cl) topBox.appendChild(mk("p", "mx-note", "Podés probarlo en tu avatar. Es gratis: reclamalo el 25 de diciembre, en Navidad."));
+        if (!inv[sf ? sf.id : ""] && sf && sf.fg) topBox.appendChild(mk("p", "mx-note", "Es gratis: se consigue al iniciar sesión con Google y entrar al Foro."));
+        else if (!inv[sf ? sf.id : ""] && sf && sf.cl) topBox.appendChild(mk("p", "mx-note", "Podés probarlo en tu avatar. Es gratis: reclamalo el 25 de diciembre, en Navidad."));
         else if (!inv[sf ? sf.id : ""] && sf) topBox.appendChild(mk("p", "mx-note", test ? "Estás en modo prueba: restablecé tu nivel real para comprar." : m.stars >= sf.p ? "Podés probarlo en tu avatar antes de comprar." : "Te faltan " + fmtMx(sf.p - m.stars) + " ⭐. Se ganan con misiones, rachas, logros y al subir de nivel."));
         if (play && sf && sf.ev && !calmOn()) frEvRun(pw);
       };
       paintTop(false);
       [["", "Clásicos", "Los marcos originales de Tronx."], ["nuc", "Familia nuclear", "Armaduras de reactor con una secuencia especial de energía que ocurre muy de vez en cuando."]].forEach(function (fm, fi) {
-        var lst = FR_LIST.filter(function (f) { return !f.evt && (f.fam || "") === fm[0] && (!mxFrFil || f.r.indexOf(mxFrFil) === 0); }); if (!lst.length) return;
+        var lst = FR_LIST.filter(function (f) { return !f.evt && !(f.fg && !inv[f.id]) && (f.fam || "") === fm[0] && (!mxFrFil || f.r.indexOf(mxFrFil) === 0); }); if (!lst.length) return;
         var hd = mk("div", "mx-fam" + (fm[0] ? " " + fm[0] : "")); hd.appendChild(mk("b", null, fm[1])); hd.appendChild(mk("span", null, lst.length + (lst.length === 1 ? " marco" : " marcos"))); box.appendChild(hd); box.appendChild(mk("p", "mx-famd", fm[2]));
         var gr = mk("div", "mx-fg");
         (fi === 0 && !mxFrFil ? [null] : []).concat(lst).forEach(function (f, ci) {
           var st = null, id = f ? f.id : "none", card = mk("button", "mx-fc" + (mxFrSel === id ? " sel" : "")); card.type = "button"; card.style.setProperty("--rc", f ? mxRc(f.r, f.c) : "#8f93c8"); card.style.animationDelay = Math.min(ci, 10) * 45 + "ms";
           var w = mk("div", "mx-fcw"), a2 = mk("span", "mx-fca"); paintAvatar(a2, prof); w.appendChild(a2); card.appendChild(w); if (f) frApply(w, a2, f.id, 52);
           card.appendChild(mk("b", null, f ? f.n : "Sin marco"));
-          if (f) { var rt = mk("span", "mx-fr2", f.r); rt.style.color = mxRc(f.r, f.c); rt.insertBefore(mxBadge(f.r, 20), rt.firstChild); card.appendChild(rt); if (f.tag) card.appendChild(mk("span", "mx-ft", "\u201c" + f.tag + "\u201d")); st = mk("span", "mx-fs", frEq() === f.id ? "Equipado" : inv[f.id] ? "Tuyo" : f.cl ? "25 de diciembre" : "\u2b50 " + fmtMx(f.p)); card.appendChild(st); }
-          cards[id] = { el: card, st: f ? st : null, p: f ? f.p : 0, cl: f ? f.cl : 0 };
+          if (f) { var rt = mk("span", "mx-fr2", f.r); rt.style.color = mxRc(f.r, f.c); rt.insertBefore(mxBadge(f.r, 20), rt.firstChild); card.appendChild(rt); if (f.tag) card.appendChild(mk("span", "mx-ft", "\u201c" + f.tag + "\u201d")); st = mk("span", "mx-fs", frEq() === f.id ? "Equipado" : inv[f.id] ? "Tuyo" : f.cl ? "25 de diciembre" : f.fg ? "Entrá al Foro" : "\u2b50 " + fmtMx(f.p)); card.appendChild(st); }
+          cards[id] = { el: card, st: f ? st : null, p: f ? f.p : 0, cl: f ? f.cl : 0, fg: f ? f.fg : 0 };
           card.addEventListener("click", function () {
             mxFrSel = id; syncCards();
             var tr = topBox.getBoundingClientRect(), pvOn = tr.bottom > 70 && tr.top < innerHeight * 0.6;
