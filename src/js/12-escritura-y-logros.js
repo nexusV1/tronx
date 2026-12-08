@@ -130,6 +130,44 @@
     { id: "sx_date", n: "Fecha especial", d: "Creá una nota en Navidad, Nochebuena, Fin de Año o Año Nuevo", g: function (s) { return s.xmas; }, at: function (s) { return s.xmasAt; }, t: 1, sec: 1 },
     { id: "sx_days", n: "Fiel a Tronx", d: "Escribí en 100 días distintos", g: function (s) { return s.actDays; }, t: 100, sec: 1 },
     { id: "sx_marathon", n: "Maratón de enfoque", d: "Completá una sola sesión de enfoque de 2 horas o más", g: function (s) { return s.maxSess; }, t: 120, sec: 1 },
+    { id: "fo_g", n: "Cuenta vinculada", d: "Vinculá tu cuenta de Google", g: function (s) { return s.fo.g ? 1 : 0; }, at: function (s) { return s.fo.g; }, t: 1 },
+    { id: "fo_p1", n: "Primera publicación", d: "Publicá algo en el Foro", g: function (s) { return s.fo.p; }, t: 1 },
+    { id: "fo_p10", n: "Voz del Foro", d: "Publicá 10 veces en el Foro", g: function (s) { return s.fo.p; }, t: 10 },
+    { id: "fo_p50", n: "Habitual del Foro", d: "Publicá 50 veces en el Foro", g: function (s) { return s.fo.p; }, t: 50 },
+    { id: "fo_p200", n: "Pilar de la comunidad", d: "Publicá 200 veces en el Foro", g: function (s) { return s.fo.p; }, t: 200 },
+    { id: "fo_p500", n: "Leyenda del Foro", d: "Publicá 500 veces en el Foro", g: function (s) { return s.fo.p; }, t: 500 },
+    { id: "fo_lr1000", n: "Constelación de cariño", d: "Recibí 1.000 me gusta en tus publicaciones", g: function (s) { return s.fo.lr; }, t: 1000 },
+    { id: "fo_c500", n: "Voz que no se apaga", d: "Escribí 500 comentarios en el Foro", g: function (s) { return s.fo.c; }, t: 500 },
+    { id: "fo_p1000", n: "Alma del Foro", d: "Publicá 1.000 veces en el Foro", g: function (s) { return s.fo.p; }, t: 1000 },
+    { id: "fo_c1", n: "Primer comentario", d: "Comentá una publicación del Foro", g: function (s) { return s.fo.c; }, t: 1 },
+    { id: "fo_c25", n: "Conversador", d: "Escribí 25 comentarios en el Foro", g: function (s) { return s.fo.c; }, t: 25 },
+    { id: "fo_c100", n: "Alma de la charla", d: "Escribí 100 comentarios en el Foro", g: function (s) { return s.fo.c; }, t: 100 },
+    { id: "fo_l10", n: "Generoso", d: "Dale me gusta a 10 publicaciones", g: function (s) { return s.fo.l; }, t: 10 },
+    { id: "fo_l100", n: "Corazón de oro", d: "Dale me gusta a 100 publicaciones", g: function (s) { return s.fo.l; }, t: 100 },
+    { id: "fo_l500", n: "Mecenas del cariño", d: "Dale me gusta a 500 publicaciones", g: function (s) { return s.fo.l; }, t: 500 },
+    { id: "fo_n1", n: "Compartir es vivir", d: "Compartí una de tus notas en el Foro", g: function (s) { return s.fo.pn; }, t: 1 },
+    { id: "fo_s1", n: "Sticker en escena", d: "Publicá un sticker propio en el Foro", g: function (s) { return s.fo.ps; }, t: 1 },
+    { id: "fo_i3", n: "Mirada fotográfica", d: "Publicá 3 imágenes en el Foro", g: function (s) { return s.fo.pi; }, t: 3 },
+    { id: "fo_sv1", n: "Para llevar", d: "Guardá una publicación del Foro en tus notas", g: function (s) { return s.fo.sv; }, t: 1 },
+    { id: "fo_sv10", n: "Coleccionista del Foro", d: "Guardá 10 publicaciones del Foro en tus notas", g: function (s) { return s.fo.sv; }, t: 10 },
+    { id: "fo_ed", n: "Segundas ideas", d: "Editá una de tus publicaciones", g: function (s) { return s.fo.ed; }, t: 1 },
+    { id: "fo_hn", n: "Marca personal", d: "Cambiá tu @usuario del Foro", g: function (s) { return s.fo.hn; }, t: 1 },
+    { id: "fo_rc", n: "Alguien te escuchó", d: "Recibí un comentario en una publicación tuya", g: function (s) { return s.fo.rc; }, t: 1 },
+    { id: "fo_lr10", n: "Querido por la comunidad", d: "Recibí 10 me gusta en tus publicaciones", g: function (s) { return s.fo.lr; }, t: 10 },
+    { id: "fo_lr100", n: "Estrella del Foro", d: "Recibí 100 me gusta en tus publicaciones", g: function (s) { return s.fo.lr; }, t: 100 },
+    { id: "fo_fs", n: "Con todo el estilo", d: "Publicá con marco, pin y luz de nombre equipados", g: function (s) { return s.fo.fs; }, t: 1 },
+    { id: "sx_fo_night", n: "Foro de madrugada", d: "Publicá en el Foro entre las 00:00 y las 05:00", g: function (s) { return s.fo.fn; }, t: 1, sec: 1 },
+    { id: "sx_fo_pioneer", n: "Pionero", d: "Vinculá tu cuenta de Google antes de que termine 2026", g: function (s) { return s.fo.g && s.fo.g < new Date(2027, 0, 1).getTime() ? 1 : 0; }, at: function (s) { return s.fo.g; }, t: 1, sec: 1 },
+    { id: "sx_fo_echo", n: "Eco", d: "Comentá una publicación tuya", g: function (s) { return s.fo.ce; }, t: 1, sec: 1 },
+    { id: "sx_fo_selflike", n: "Amor propio", d: "Dale me gusta a una publicación tuya", g: function (s) { return s.fo.ls; }, t: 1, sec: 1 },
+    { id: "sx_fo_scroll", n: "Pergamino", d: "Publicá un texto de 4.000 caracteres o más", g: function (s) { return s.fo.pg; }, t: 1, sec: 1 },
+    { id: "sx_fo_tronx", n: "Embajador de Tronx", d: "Nombrá a «Tronx» en una publicación o un comentario", g: function (s) { return s.fo.tx; }, t: 1, sec: 1 },
+    { id: "sx_fo_eye", n: "Ojo de águila", d: "Ampliá 10 imágenes del Foro", g: function (s) { return s.fo.zm; }, t: 10, sec: 1 },
+    { id: "sx_fo_detect", n: "Detective", d: "Buscá a alguien por su @usuario", g: function (s) { return s.fo.sa; }, t: 1, sec: 1 },
+    { id: "sx_fo_chameleon", n: "Camaleón", d: "Cambiá tu @usuario 3 veces", g: function (s) { return s.fo.hn; }, t: 3, sec: 1 },
+    { id: "sx_fo_regular", n: "Presencia constante", d: "Entrá al Foro en 7 días distintos", g: function (s) { return s.fo.days; }, t: 7, sec: 1 },
+    { id: "sx_fo_party", n: "Brindis", d: "Publicá en el Foro en Navidad, Nochebuena, Fin de Año o Año Nuevo", g: function (s) { return s.fo.fh; }, t: 1, sec: 1 },
+    { id: "sx_fo_return", n: "Vuelta a casa", d: "Cerrá sesión en el Foro y volvé a entrar", g: function (s) { return s.fo.li; }, t: 2, sec: 1 },
     { id: "sx_all", n: "Cazador de secretos", d: "Descubrí todos los demás logros secretos", g: function (s) { return s.nSec; }, t: 0, sec: 1 },
     { id: "all", n: "Leyenda de Tronx", d: "Desbloqueá todos los demás logros", g: function (s) { return s.nAch; }, t: 0 }
   ];
@@ -143,8 +181,10 @@
     bk: ["Seguridad", "💾", 1], lk: ["Seguridad", "🔒", 1],
     n250: ["Escritura", "⭐", 4], n500: ["Escritura", "⭐", 5], n1000: ["Escritura", "⭐", 6], n2500: ["Escritura", "⭐", 7], w100k: ["Escritura", "⭐", 4], w250k: ["Escritura", "⭐", 5], w500k: ["Escritura", "⭐", 6], w1m: ["Escritura", "⭐", 7], im25: ["Escritura", "⭐", 4], im100: ["Escritura", "⭐", 5], s60: ["Constancia", "⭐", 4], s120: ["Constancia", "⭐", 5], s250: ["Constancia", "⭐", 6], s365: ["Constancia", "⭐", 7], d500: ["Orden", "⭐", 4], d1000: ["Orden", "⭐", 5], d2500: ["Orden", "⭐", 6], d10000: ["Orden", "⭐", 7], v50: ["Orden", "⭐", 4], v200: ["Orden", "⭐", 5], c10: ["Orden", "⭐", 4], t25: ["Orden", "⭐", 4], ar50: ["Orden", "⭐", 4], f3000: ["Enfoque", "⭐", 4], f9000: ["Enfoque", "⭐", 5], f18000: ["Enfoque", "⭐", 6], f60000: ["Enfoque", "⭐", 7], fn100: ["Enfoque", "⭐", 4], fn500: ["Enfoque", "⭐", 5], lk10: ["Seguridad", "⭐", 4], lv10: ["Maestría", "⭐", 4], lv20: ["Maestría", "⭐", 5], lv30: ["Maestría", "⭐", 6], lv50: ["Maestría", "⭐", 7], all: ["Maestría", "👑", 7], sx_night: ["Secretos", "❓", 2], sx_dawn: ["Secretos", "❓", 2], sx_tronx: ["Secretos", "❓", 1], sx_epic: ["Secretos", "❓", 3], sx_burst: ["Secretos", "❓", 3], sx_date: ["Secretos", "❓", 2], sx_days: ["Secretos", "❓", 4], sx_marathon: ["Secretos", "❓", 5], sx_all: ["Secretos", "❓", 6]
   };
+  [["fo_g", "🔗", 1], ["fo_p1", "📣", 1], ["fo_p10", "📣", 2], ["fo_p50", "📣", 3], ["fo_p200", "⭐", 4], ["fo_c1", "💬", 1], ["fo_c25", "💬", 2], ["fo_c100", "💬", 3], ["fo_l10", "❤️", 1], ["fo_l100", "❤️", 2], ["fo_l500", "❤️", 3], ["fo_n1", "📝", 1], ["fo_s1", "🎨", 1], ["fo_i3", "📷", 2], ["fo_sv1", "📥", 1], ["fo_sv10", "📥", 2], ["fo_ed", "✏️", 1], ["fo_hn", "🏷️", 1], ["fo_rc", "📬", 1], ["fo_lr10", "🌟", 2], ["fo_lr100", "🌟", 3], ["fo_fs", "💎", 3], ["fo_p500", "⭐", 5], ["fo_lr1000", "🌠", 6], ["fo_c500", "💎", 5], ["fo_p1000", "🌌", 7]].forEach(function (x) { ACH_META[x[0]] = ["Foro", x[1], x[2]]; });
+  [["sx_fo_night", 2], ["sx_fo_pioneer", 3], ["sx_fo_echo", 1], ["sx_fo_selflike", 1], ["sx_fo_scroll", 3], ["sx_fo_tronx", 1], ["sx_fo_eye", 2], ["sx_fo_detect", 1], ["sx_fo_chameleon", 2], ["sx_fo_regular", 3], ["sx_fo_party", 2], ["sx_fo_return", 2]].forEach(function (x) { ACH_META[x[0]] = ["Secretos", "❓", x[1]]; });
   ACH.forEach(function (a) { var m = ACH_META[a.id] || ["Orden", "⭐", 1]; a.c = m[0]; a.e = m[1]; a.tier = m[2]; });
-  var PF_CATS = ["Todos", "Escritura", "Constancia", "Orden", "Enfoque", "Seguridad", "Maestría", "Secretos"], pfCat = "Todos";
+  var PF_CATS = ["Todos", "Escritura", "Constancia", "Orden", "Enfoque", "Seguridad", "Foro", "Maestría", "Secretos"], pfCat = "Todos";
   var TIER_CLS = ["", "bronze", "silver", "gold", "platinum", "diamond", "stellar", "cosmic"], TIER_NM = ["", "bronce", "plata", "oro", "platino", "diamante", "estelar", "cósmico"];
   var MD_PAL = { 1: ["#ffd9b8", "#cd7f45", "#6b3512", "#fff0e0"], 2: ["#ffffff", "#b6bdd3", "#4e566e", "#ffffff"], 3: ["#fff3b0", "#f0b01c", "#8a5a00", "#fffbe0"], 4: ["#eaf6ff", "#5f93c9", "#16315a", "#ffffff"], 5: ["#e9fcff", "#6fd3f2", "#1f5f9a", "#ffffff"], 6: ["#b8f1ff", "#3a63e0", "#0a1140", "#e6f6ff"], 7: ["#f5c6ff", "#8b3ce6", "#14062f", "#fff0ff"], 0: ["#4a4e70", "#34375a", "#222542", "#6b6f95"] };
   var mdN = 0;
@@ -154,6 +194,7 @@
     if (cat === "Constancia") { for (i = 0; i < 16; i++) { a = i * 22.5 * Math.PI / 180; var rr = i % 2 ? r * 0.86 : r; d += (i ? "L" : "M") + (50 + rr * Math.cos(a)).toFixed(1) + " " + (50 + rr * Math.sin(a)).toFixed(1); } return '<path d="' + d + 'Z"' + at + "/>"; }
     if (cat === "Enfoque") { for (i = 0; i < 8; i++) { a = (i * 45 + 22.5) * Math.PI / 180; p.push((50 + r * Math.cos(a)).toFixed(1) + "," + (50 + r * Math.sin(a)).toFixed(1)); } return '<polygon points="' + p.join(" ") + '"' + at + "/>"; }
     if (cat === "Maestría") { for (i = 0; i < 10; i++) { a = (-90 + i * 36) * Math.PI / 180; var r2 = i % 2 ? r * 0.7 : r * 1.06; d += (i ? "L" : "M") + (50 + r2 * Math.cos(a)).toFixed(1) + " " + (50 + r2 * Math.sin(a)).toFixed(1); } return '<path d="' + d + 'Z"' + at + "/>"; }
+    if (cat === "Foro") { var L = 50 - r, R = 50 + r, T = 50 - r * 0.86, B = 50 + r * 0.56, k = r * 0.34; return '<path d="M' + (L + k) + " " + T + " H" + (R - k) + " Q" + R + " " + T + " " + R + " " + (T + k) + " V" + (B - k) + " Q" + R + " " + B + " " + (R - k) + " " + B + " H" + (L + r * 0.62) + " L" + (L + r * 0.2) + " " + (50 + r * 0.98) + " L" + (L + r * 0.26) + " " + B + " Q" + L + " " + B + " " + L + " " + (B - k) + " V" + (T + k) + " Q" + L + " " + T + " " + (L + k) + " " + T + 'Z"' + at + "/>"; }
     if (cat === "Seguridad") return '<path d="M50 ' + (50 - r) + " L" + (50 + r * 0.86) + " " + (50 - r * 0.62) + " V" + (50 + r * 0.1) + " C" + (50 + r * 0.86) + " " + (50 + r * 0.62) + " 50 " + (50 + r) + " 50 " + (50 + r) + " C50 " + (50 + r) + " " + (50 - r * 0.86) + " " + (50 + r * 0.62) + " " + (50 - r * 0.86) + " " + (50 + r * 0.1) + " V" + (50 - r * 0.62) + 'Z"' + at + "/>";
     return '<rect x="' + (50 - r * 0.86) + '" y="' + (50 - r * 0.86) + '" width="' + (r * 1.72) + '" height="' + (r * 1.72) + '" rx="' + (r * 0.3) + '" transform="rotate(45 50 50)"' + at + "/>";
   }
@@ -185,8 +226,12 @@
   rm1:["M12 6a7 7 0 100 14 7 7 0 000-14z","M12 10v4l2 1","M4 7l3-3","M20 7l-3-3"],
   sk1:["M12 3a9 9 0 000 18c1 0 2-1 1-2-1-2 0-3 2-3h3a3 3 0 003-3c0-5-4-10-9-10z","M7.5 11h.01","M10 7.5h.01","M15 7.5h.01"]
   };
-  var GLA={n250:"n50",n500:"n10",n1000:"n100",n2500:"n50",w100k:"w50k",w250k:"w10k",w500k:"w50k",w1m:"w1k",im25:"im5",im100:"im5",s60:"s7",s120:"s30",s250:"s30",s365:"s30",d500:"d10",d1000:"d100",d2500:"d100",d10000:"d100",v50:"v5",v200:"v5",c10:"c1",t25:"t5",ar50:"ar1",f3000:"f60",f9000:"f600",f18000:"f600",f60000:"f60",fn100:"f1",fn500:"f1",lk10:"lk",lv10:"lv",sx_night:"moon",sx_dawn:"sun",sx_tronx:"lv",sx_epic:"n1",sx_burst:"d100",sx_date:"gift",sx_days:"s30",sx_marathon:"f60",sx_all:"all",lv20:"lv",lv30:"lv",lv50:"lv"};
+  var GLA={n250:"n50",n500:"n10",n1000:"n100",n2500:"n50",w100k:"w50k",w250k:"w10k",w500k:"w50k",w1m:"w1k",im25:"im5",im100:"im5",s60:"s7",s120:"s30",s250:"s30",s365:"s30",d500:"d10",d1000:"d100",d2500:"d100",d10000:"d100",v50:"v5",v200:"v5",c10:"c1",t25:"t5",ar50:"ar1",f3000:"f60",f9000:"f600",f18000:"f600",f60000:"f60",fn100:"f1",fn500:"f1",lk10:"lk",lv10:"lv",sx_night:"moon",sx_dawn:"sun",sx_tronx:"lv",sx_epic:"n1",sx_burst:"d100",sx_date:"gift",sx_days:"s30",sx_marathon:"f60",sx_all:"all",fo_g:"fouser",fo_p1:"fomega",fo_p10:"fomega",fo_p50:"fomega",fo_p200:"fomega",fo_c1:"fochat",fo_c25:"fochat",fo_c100:"fochat",fo_l10:"foheart",fo_l100:"foheart",fo_l500:"foheart",fo_n1:"n1",fo_s1:"sk1",fo_i3:"im5",fo_sv1:"fotray",fo_sv10:"fotray",fo_ed:"w1k",fo_hn:"t5",fo_rc:"fomail",fo_lr10:"lv",fo_lr100:"lv",fo_fs:"fogem",fo_p500:"fomega",fo_lr1000:"lv",fo_c500:"fochat",fo_p1000:"fomega",sx_fo_night:"moon",sx_fo_pioneer:"foflag",sx_fo_echo:"fochat",sx_fo_selflike:"foheart",sx_fo_scroll:"w10k",sx_fo_tronx:"lv",sx_fo_eye:"foeye",sx_fo_detect:"fosearch",sx_fo_chameleon:"t5",sx_fo_regular:"s7",sx_fo_party:"gift",sx_fo_return:"foagain",lv20:"lv",lv30:"lv",lv50:"lv"};
   GL.q=["M9 9a3 3 0 116 0c0 2-3 2-3 5","M12 18h.01"];GL.moon=["M20 14A8 8 0 1110 4a6.5 6.5 0 0010 10z"];GL.sun=["M12 8a4 4 0 100 8 4 4 0 000-8z","M12 2v2","M12 20v2","M2 12h2","M20 12h2","M5 5l1.5 1.5","M17.5 17.5L19 19","M5 19l1.5-1.5","M17.5 6.5L19 5"];GL.gift=["M4 10h16v10H4z","M3 7h18v3H3z","M12 7v13","M12 7c-2-4-6-3-4 0","M12 7c2-4 6-3 4 0"];
+  GL.fochat=["M4 5h16v11H9l-5 4z","M8 9h8","M8 12h5"];GL.fomega=["M4 10v4h3l7 4V6l-7 4z","M17 9a4 4 0 010 6"];GL.foheart=["M12 20s-7-4.5-7-10a4 4 0 017-2.5 4 4 0 017 2.5c0 5.500-7 10-7 10z"];
+  GL.fouser=["M12 4a4 4 0 100 8 4 4 0 000-8z","M4 20c1-4 4-6 8-6s7 2 8 6"];GL.fotray=["M12 4v10","M8 10l4 4 4-4","M4 18h16"];GL.fomail=["M3 6h18v12H3z","M3 7l9 7 9-7"];
+  GL.fogem=["M6 4h12l4 5-10 11L2 9z","M2 9h20","M9 4l-2 5 5 11 5-11-2-5"];GL.foflag=["M5 21V4","M5 4h12l-2 4 2 4H5"];GL.foeye=["M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z","M12 9a3 3 0 100 6 3 3 0 000-6z"];
+  GL.fosearch=["M11 4a7 7 0 100 14 7 7 0 000-14z","M16 16l5 5"];GL.foagain=["M4 12a8 8 0 018-8 8 8 0 016 2.5","M20 4v5h-5","M20 12a8 8 0 01-8 8 8 8 0 01-6-2.5","M4 20v-5h5"];
   GL.lv=["M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3-5.6-3.1-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z"];GL.all=["M4 18L3 8l5 4 4-7 4 7 5-4-1 10z","M4 21h16"];
   function glyph(id,c,on){var g=GL[GLA[id]||id]||[];var dark=on?c[2]:'#15172e',lite=on?c[3]:'#7f84ad',s='<g transform="translate(27 27) scale(1.9)" fill="none" stroke-linecap="round" stroke-linejoin="round">';
    g=g.map(function(d){var m=/^M([\d.]+) ([\d.]+)h\.01$/.exec(d);return m?'M'+(+m[1]-1.3)+' '+m[2]+'a1.3 1.3 0 102.6 0a1.3 1.3 0 10-2.6 0':d});
@@ -355,6 +400,8 @@
     st.actDays = Object.keys(settings.act || {}).filter(function (k) { return settings.act[k] > 0; }).length; st.maxSess = 0; (settings.focusLog || []).forEach(function (f) { if (f.m > st.maxSess) st.maxSess = f.m; });
     var nS = 0; ACH.forEach(function (a) { if (a.sec && a.id !== "sx_all" && settings.ach[a.id]) nS++; }); st.nSec = nS;
     st.lvl = settings.max && settings.max.xp != null ? lvlOf(settings.max.bk ? settings.max.bk.xp : settings.max.xp) : 1; var nA = 0; ACH.forEach(function (a) { if (a.id !== "all" && settings.ach[a.id]) nA++; }); st.nAch = nA;
+    var ff = settings.foro && typeof settings.foro === "object" && !Array.isArray(settings.foro) ? settings.foro : {}, FN = function (k) { return Math.max(0, Math.floor(+ff[k] || 0)); };
+    st.fo = { g: FN("g"), li: FN("li"), p: FN("p"), pt: FN("pt"), pn: FN("pn"), ps: FN("ps"), pi: FN("pi"), c: FN("c"), l: FN("l"), sv: FN("sv"), ed: FN("ed"), hn: FN("hn"), zm: FN("zm"), sa: FN("sa"), rc: FN("rc"), lr: FN("lr"), ce: FN("ce"), ls: FN("ls"), pg: FN("pg"), tx: FN("tx"), fn: FN("fn"), fh: FN("fh"), fs: FN("fs"), days: ff.d && typeof ff.d === "object" ? Object.keys(ff.d).length : 0 };
     st.folders = Object.keys(fo).length; st.fMin = (settings.focus && settings.focus.min) || 0; st.fN = (settings.focus && settings.focus.n) || 0;
     return st;
   }
@@ -421,7 +468,7 @@
   function compactN(n) { return n >= 10000 ? (Math.round(n / 100) / 10).toLocaleString("es") + "k" : n.toLocaleString("es"); }
   function renderProfile() {
     var p = getProfile(), st = universeStats(), w = writeStats(), lv = maxLevel();
-    paintAvatar($("pfAv"), p); frApply($("pfAv").parentNode, $("pfAv"), frEq(), 132);
+    paintAvatar($("pfAv"), p); frApply($("pfAv").parentNode, $("pfAv"), frEq(), 92);
     $("pfBan").style.background = PF_COVERS[p.cover];
     $("pfNameOut").textContent = p.name || "Explorador"; mxPinTag($("pfNameOut"), 22); $("pfBioOut").textContent = p.bio;
     $("pfLvl").textContent = "⭐ " + lv.title + " · Nivel " + lv.L;

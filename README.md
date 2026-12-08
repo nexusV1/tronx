@@ -147,6 +147,7 @@ El número tiene la forma `X.Y.Z` y el último número (`Z`) cuenta cuántas cos
 
 ## Cambios
 
+- **1.82.11**: Nueva categoría de logros Foro (26 logros) y 12 secretos nuevos; arreglo del marco de perfil que se veía agrandado.
 - **1.82.10**: El menú Explorador abre más rápido; en el Foro se ven tu foto de perfil, marco, pin y luz de nombre, y se actualizan solos.
 - **1.82.9**: El @usuario del Foro toma el nombre de tu perfil; si está ocupado se le suma un número.
 - **1.82.7**: Usuarios (@) únicos en el Foro, editables desde Mi cuenta y con búsqueda por @usuario.
