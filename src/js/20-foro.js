@@ -370,7 +370,7 @@
       var ic = pr && typeof pr.avatar === "string" && /^(e|s):/.test(pr.avatar) ? cleanIcon(pr.avatar) : "", ci = pr ? Math.round(Number(pr.color)) : 0;
       if (ic || ci > 0) { a.textContent = ""; paintAvatar(a, { mode: ic ? "e" : "i", emoji: ic, photo: "", color: ci >= 0 && ci < PF_COLORS.length ? ci : 0, name: nm }); a.classList.add("lnk"); }
     } catch (e) { /* queda la inicial */ }
-    try { if (pr && foroCosOk(pr.frame) && frById(pr.frame)) { frApply(w, a, pr.frame, 36); } } catch (e) { /* sin marco */ }
+    try { if (pr && foroCosOk(pr.frame) && frById(pr.frame)) { frApply(w, a, pr.frame, 36, true); } } catch (e) { /* sin marco */ }
     return w;
   }
   function foroDeco(node, pr, px) {
