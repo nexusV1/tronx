@@ -1,5 +1,5 @@
   /* ---------- menú cósmico ---------- */
-  var menuTimer = 0, menuFullTimer = 0, pausedAnims = [];
+  var menuTimer = 0, menuFullTimer = 0, menuPauseTimer = 0, pausedAnims = [];
   function relTime(ts) {
     var d = Math.floor((Date.now() - ts) / 86400000);
     return d <= 0 ? "hoy" : d === 1 ? "ayer" : "hace " + d + " días";
@@ -46,7 +46,7 @@
     var m = $("menu");
     if (!m.hidden && !m.classList.contains("closing")) return;
     renderMenu(); try { foroMenuStats(); } catch (e) { /* sin Foro */ }
-    clearTimeout(menuTimer); clearTimeout(menuFullTimer);
+    clearTimeout(menuTimer); clearTimeout(menuFullTimer); clearTimeout(menuPauseTimer);
     m.classList.remove("on", "closing", "full"); m.hidden = false;
     try { if (navigator.vibrate) navigator.vibrate(10); } catch {}
     requestAnimationFrame(function () {
@@ -54,13 +54,17 @@
       $("menuBtn").setAttribute("aria-expanded", "true");
       pushLayer("menu");
       // el trabajo pesado va después de que arranca la animación, no antes
-      menuFullTimer = setTimeout(function () { m.classList.add("full"); pauseBehind(); try { $("mnClose").focus({ preventScroll: true }); } catch {} }, 360);
+      menuFullTimer = setTimeout(function () {
+        m.classList.add("full"); try { $("mnClose").focus({ preventScroll: true }); } catch {}
+        // pausar lo de abajo es otro trabajo: va en un momento aparte para no juntar todo en el mismo cuadro
+        menuPauseTimer = setTimeout(function () { if (m.classList.contains("on") && !m.classList.contains("closing")) pauseBehind(); }, 350);
+      }, 360);
     });
   }
   function closeMenuUI() {
     var m = $("menu");
     if (m.hidden || m.classList.contains("closing")) return;
-    clearTimeout(menuFullTimer);
+    clearTimeout(menuFullTimer); clearTimeout(menuPauseTimer);
     resumeBehind();
     m.classList.remove("on", "full"); m.classList.add("closing");
     $("menuBtn").setAttribute("aria-expanded", "false");

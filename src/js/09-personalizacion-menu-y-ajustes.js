@@ -306,6 +306,7 @@
   $("settingsClose").addEventListener("click", function () { closeLayer("settings"); });
   $("settings").addEventListener("click", function (e) { if (e.target === $("settings")) closeLayer("settings"); });
   var NEWS = [
+    { v: "1.83.5", d: "8 dic 2026", t: "Todo más fluido", lv: "Nova", cat: "mejora", l: ["Escribir tu nombre y descripción en el perfil ya no se traba.", "El explorador se abre mucho más rápido, sobre todo cuando lo abrís varias veces."] },
     { v: "1.83.4", d: "8 dic 2026", t: "Entrá con Google desde el inicio", lv: "Nova", cat: "nuevo", l: ["La pantalla de bienvenida ahora tiene \"Iniciar sesión o crear cuenta\" con Google, y debajo \"Entrar sin iniciar sesión\".", "Al volver del inicio de sesión entrás directo a la app y al Foro."] },
     { v: "1.83.3", d: "8 dic 2026", t: "Tus números del Foro", lv: "Nova", cat: "nuevo+mejora", l: ["Nueva tarjeta del Foro en el menú, con un circuito luminoso que muestra las visitas, los me gusta y los comentarios de tus publicaciones.", "El Foro ahora cuenta las visitas de cada publicación."] },
     { v: "1.83.2", d: "8 dic 2026", t: "Inventario y marco del Foro", lv: "Nova", cat: "nuevo", l: ["Nuevo Inventario en el menú: ahí aparecen tus marcos, pines y luces de nombre, y los equipás o quitás con un toque.", "Marco épico \"Voces del Foro\" con globos de chat que explotan y vuelven a aparecer. Es gratis: lo recibís al iniciar sesión con Google y entrar al Foro, con una animación de aviso."] },

@@ -15,7 +15,7 @@
       color: ci >= 0 && ci < PF_COLORS.length ? ci : 0, cover: vi >= 0 && vi < PF_COVERS.length ? vi : 0
     };
   }
-  function setProfile(patch) {
+  function setProfile(patch, nosave) {
     var o = settings.profile && typeof settings.profile === "object" ? settings.profile : {}, g = getProfile();
     var p = { name: o.name != null ? String(o.name).slice(0, 24) : g.name, bio: g.bio, color: g.color, cover: g.cover, photo: g.photo, avatar: g.mode === "p" ? "p" : g.mode === "e" ? g.emoji : "i" };
     if (patch.name != null) p.name = String(patch.name).slice(0, 24);
@@ -24,7 +24,7 @@
     if (patch.cover != null) p.cover = patch.cover;
     if (patch.photo != null) p.photo = patch.photo;
     if (patch.avatar != null) p.avatar = patch.avatar;
-    settings.profile = p; saveSettings();
+    settings.profile = p; if (!nosave) saveSettings();
   }
   function pfInitials(name) {
     var w = String(name || "").trim().split(/\s+/).filter(Boolean);
@@ -32,6 +32,9 @@
     return (w[0].charAt(0) + (w.length > 1 ? w[1].charAt(0) : "")).toUpperCase();
   }
   function paintAvatar(box, p) {
+    // si nada cambió no se vuelve a armar (evita volver a decodificar la foto cada vez que se abre el menú)
+    var pk = p.mode + "|" + p.color + "|" + (p.mode === "p" ? p.photo.length + p.photo.slice(-24) : p.mode === "e" ? p.emoji : pfInitials(p.name));
+    if (box._pk === pk && box.firstChild) return; box._pk = pk;
     box.textContent = ""; box.style.background = "";
     if (p.mode === "p") { var im = el("img"); im.alt = ""; im.src = p.photo; box.appendChild(im); return; }
     box.style.background = PF_COLORS[p.color];
@@ -335,6 +338,7 @@
   }, { rootMargin: "80px" }) : null;
   function frApply(wrap, av, id, D) {
     if (!wrap || !av) return;
+    var fk = (id || "") + "|" + D; if (wrap._fk === fk && (id ? wrap.querySelector(".fr") : true)) return; wrap._fk = fk; // mismo marco y tamaño: no se rearma
     wrap.querySelectorAll(".fr").forEach(function (x) { if (frIO) frIO.unobserve(x); x.remove(); });
     var f = id && frById(id); if (!f) return;
     var m = frMarkup(f), sz = Math.round(D * 1.6), off = -Math.round(D * 0.3);

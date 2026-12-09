@@ -147,6 +147,7 @@ El número tiene la forma `X.Y.Z` y el último número (`Z`) cuenta cuántas cos
 
 ## Cambios
 
+- **1.83.5**: Optimización: el perfil ya no se traba al escribir nombre y descripción, y el explorador abre más rápido.
 - **1.83.4**: Inicio de sesión con Google desde la pantalla de bienvenida (con opción de entrar sin cuenta); páginas de inicio y privacidad en docs/ para GitHub Pages.
 - **1.83.3**: Tarjeta del Foro en el menú con circuito animado de visitas, me gusta y comentarios; el Foro cuenta visitas por publicación (supabase/foro.sql).
 - **1.83.2**: Inventario (marcos, pines y luces de nombre) y marco épico del Foro, que se entrega al iniciar sesión con Google y entrar al Foro.

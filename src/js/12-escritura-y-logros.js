@@ -592,6 +592,13 @@
   $("pfPhotoChg").addEventListener("click", function () { $("pfFile").click(); });
   $("pfPhotoDel").addEventListener("click", function () { setProfile({ photo: "", avatar: "i" }); renderPfEditor(); renderProfile(); renderMenu(); });
   $("pfFile").addEventListener("change", function () { var f = $("pfFile").files && $("pfFile").files[0]; $("pfFile").value = ""; pfLoadPhoto(f); });
-  $("pfName").addEventListener("input", function () { setProfile({ name: $("pfName").value }); paintAvatar($("pfPv"), getProfile()); renderProfile(); renderMenu(); });
-  $("pfBioIn").addEventListener("input", function () { setProfile({ bio: $("pfBioIn").value }); renderProfile(); });
+  // Escribir nombre/descripción: se actualiza en memoria al instante y lo pesado (guardar, redibujar perfil y menú) espera a que dejes de teclear.
+  var pfTxT = 0;
+  function pfTxFlush() { if (!pfTxT) return; clearTimeout(pfTxT); pfTxT = 0; saveSettings(); renderProfile(); renderMenu(); }
+  function pfTxLater() { clearTimeout(pfTxT); pfTxT = setTimeout(pfTxFlush, 450); }
+  $("pfName").addEventListener("input", function () { setProfile({ name: $("pfName").value }, true); var g = getProfile(); if (g.mode === "i") paintAvatar($("pfPv"), g); $("pfNameOut").textContent = g.name || "Explorador"; pfTxLater(); });
+  $("pfBioIn").addEventListener("input", function () { setProfile({ bio: $("pfBioIn").value }, true); $("pfBioOut").textContent = getProfile().bio; pfTxLater(); });
+  ["pfName", "pfBioIn"].forEach(function (i) { $(i).addEventListener("blur", pfTxFlush); });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) pfTxFlush(); });
+  window.addEventListener("pagehide", pfTxFlush);
 
