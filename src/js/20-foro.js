@@ -107,7 +107,8 @@
     foroNet(fetch(c.url + "/auth/v1/token?grant_type=pkce", { method: "POST", headers: { apikey: c.key, "Content-Type": "application/json" }, body: JSON.stringify({ auth_code: code, code_verifier: ver }) }).then(foroParse)).then(function (r) {
       foroSave(r); try { var f0 = foStats(); if (!f0.g) f0.g = Date.now(); f0.li = (+f0.li || 0) + 1; foStatDone(); } catch (e) { /* sin logros */ }
       var br = capPlugin("Browser"); if (br && br.close) { try { br.close().catch(function () {}); } catch { /* no hace falta */ } }
-      if (vincIsOpen()) vincRender(); else if (!foroEl || foroEl.hidden) foroOpen(); else foroRender();
+      if (document.getElementById("splash") && window.TronxUniverse && TronxUniverse.enter) { TronxUniverse.enter(); setTimeout(function () { foroOpen(); }, 1500); }
+      else if (vincIsOpen()) vincRender(); else if (!foroEl || foroEl.hidden) foroOpen(); else foroRender();
       toast("Sesión iniciada");
     }).catch(function (e) { toast("No se pudo iniciar sesión: " + e.message); });
   }
@@ -747,3 +748,9 @@
   }
 
   var mnForo = $("mnForo"); if (mnForo) mnForo.addEventListener("click", function () { closeMenuThen(foroOpen); });
+  /* pantalla de bienvenida: iniciar sesión arriba y entrar sin cuenta abajo */
+  (function () {
+    var lb = $("loginBtn"), eb = $("enterBtn"); if (!lb || !eb || foroS || !foroCfg()) return;
+    lb.hidden = false; var l = eb.querySelector(".lbl"); if (l) l.textContent = "Entrar sin iniciar sesión";
+    lb.addEventListener("click", foroLogin);
+  })();

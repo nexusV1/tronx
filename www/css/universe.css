@@ -127,6 +127,17 @@
   place-items: center;
   padding: 0 clamp(22px, 7vw, 40px) max(34px, 5vh);
 }
+.cta { row-gap: 14px; }
+.login {
+  width: min(100%, 340px); display: flex; align-items: center; justify-content: center; gap: 10px; padding: 15px 20px;
+  border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.1);
+  color: #fff; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 10px 28px -16px rgba(120, 100, 255, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: transform 0.15s, background 0.2s;
+}
+.login[hidden] { display: none; }
+.login:active { transform: scale(0.97); background: rgba(255, 255, 255, 0.18); }
+.login .gg { width: 22px; height: 22px; flex: none; background: #fff; border-radius: 50%; padding: 3px; box-sizing: border-box; }
 .enter {
   position: relative;
   isolation: isolate;
