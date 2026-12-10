@@ -93,7 +93,7 @@
     if (c.pin) { var sp = el("span", "nmpin"); sp.innerHTML = pinSvg(c.pin, px); sp.setAttribute("title", mxPinById(c.pin).n); host.appendChild(sp); }
     if (c.off === "founder") host.appendChild(idVerify(Math.max(16, Math.round(px * 0.95))));
   }
-  var TT_CROWN = '<svg class="tt-i" viewBox="0 0 24 20" aria-hidden="true"><path d="M2 16L0.8 5.4 7 10.4 12 2.4l5 8 6.2-5L22 16z" fill="#ffd25a" stroke="#7a4a10" stroke-width="1" stroke-linejoin="round"/><rect x="2" y="16.6" width="20" height="2.6" rx=".8" fill="#ffc83a" stroke="#7a4a10" stroke-width="1"/></svg>';
+  var TT_CROWN = '<svg class="tt-i" viewBox="0 0 24 20" aria-hidden="true"><path d="M2 16L1 5 7.5 10 12 1.5 16.5 10 23 5 22 16Z" fill="#E89B08" stroke="#783400" stroke-width=".9" stroke-linejoin="round"/><path d="M2 16L1 5 7.5 10 6 16Z" fill="#FFE078"/><path d="M12 1.5L16.5 10 15 16 12 16Z" fill="#A65300"/><path d="M12 1.5L7.5 10 9 16 12 16Z" fill="#FFB522"/><path d="M22 16L23 5 16.5 10 18 16Z" fill="#A65300"/><path d="M12 8.2L14.2 11.4 12 14.6 9.8 11.4Z" fill="#E040FF" stroke="#FFF1B0" stroke-width=".7" stroke-linejoin="round"/><path d="M12 8.2L9.8 11.4 12 11.4Z" fill="#F8C4FF"/><rect x="2" y="16.6" width="20" height="2.6" rx=".8" fill="#FFB522" stroke="#783400" stroke-width=".9"/><path d="M3 17.4H21" stroke="#FFF1B0" stroke-width=".6"/></svg>';
   function idTitle(id) {
     var d = id && ttById(id); if (!d) return null;
     var s = el("div", "tt tt-" + d.id + (d.a ? " tt-a" : "")), t = el("span", "tt-t"); t.textContent = d.n;
@@ -103,16 +103,26 @@
 
   /* ----- Sello Génesis (distintivo independiente, extremo derecho de la cabecera) ----- */
   function idSealSvg() {
-    var T = "M24 22H72Q75 22 75 25V35Q75 38 72 38H56V74Q56 77 53 77H43Q40 77 40 74V38H24Q21 38 21 35V25Q21 22 24 22Z";
+    var T = "M24 22H72Q75 22 75 25V35Q75 38 72 38H56V74Q56 77 53 77H43Q40 77 40 74V38H24Q21 38 21 35V25Q21 22 24 22Z",
+      TL = "M24 22H48V77H43Q40 77 40 74V38H24Q21 38 21 35V25Q21 22 24 22Z",
+      TR = "M48 22H72Q75 22 75 25V35Q75 38 72 38H56V74Q56 77 53 77H48Z",
+      A1 = "M4 54A44 16 0 0 0 92 54", A2 = "M8 54A40 12 0 0 0 88 54", A0 = "M6 54A42 14 0 0 0 90 54";
     return '<svg viewBox="0 0 96 96" width="100%" height="100%" aria-hidden="true" focusable="false"><defs>'
-      + '<linearGradient id="sgF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6d8ff"/><stop offset=".38" stop-color="#9a6bff"/><stop offset="1" stop-color="#4a1fd8"/></linearGradient>'
-      + '<linearGradient id="sgS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a2fd8"/><stop offset="1" stop-color="#1c0b66"/></linearGradient>'
-      + '<linearGradient id="sgR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b78cff"/><stop offset=".5" stop-color="#7fe0ff"/><stop offset="1" stop-color="#d98cff"/></linearGradient></defs>'
-      + '<g class="sg-ring" transform="rotate(-16 48 54)"><path d="M6 54A42 14 0 0 1 90 54" fill="none" stroke="url(#sgR)" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round"/></g>'
-      + '<g class="sg-t"><path d="' + T + '" transform="translate(3.2 4.4)" fill="url(#sgS)"/><path d="' + T + '" fill="url(#sgF)" stroke="#f4ecff" stroke-opacity=".85" stroke-width="1.1" stroke-linejoin="round"/>'
-      + '<path d="M24 24.5H70" stroke="#fff" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round"/><path d="M42.5 40.5V73" stroke="#fff" stroke-opacity=".45" stroke-width="1.4" stroke-linecap="round"/><path d="M23 30L40 24" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/></g>'
-      + '<g class="sg-ring" transform="rotate(-16 48 54)"><path d="M6 54A42 14 0 0 0 90 54" fill="none" stroke="url(#sgR)" stroke-width="3" stroke-linecap="round"/><path class="sg-hl" d="M6 54A42 14 0 0 0 90 54" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" pathLength="100" stroke-dasharray="9 91"/></g>'
-      + '<path class="sg-tw" d="M12 20L13.4 15.6 14.8 20 19.2 21.4 14.8 22.8 13.4 27.2 12 22.8 7.6 21.4Z" fill="#fff"/><path class="sg-tw d2" d="M82 14L83 11 84 14 87 15 84 16 83 19 82 16 79 15Z" fill="#ffe9a0"/><circle class="sg-tw d3" cx="84" cy="70" r="1.6" fill="#d8c4ff"/><circle class="sg-tw d4" cx="14" cy="76" r="1.3" fill="#fff"/></svg>';
+      + '<linearGradient id="sgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1B0"/><stop offset=".28" stop-color="#FFB522"/><stop offset=".5" stop-color="#A65300"/><stop offset=".72" stop-color="#E89B08"/><stop offset="1" stop-color="#783400"/></linearGradient>'
+      + '<linearGradient id="sgL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8C4FF"/><stop offset=".4" stop-color="#E040FF"/><stop offset="1" stop-color="#8500FF"/></linearGradient>'
+      + '<linearGradient id="sgD" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8500FF"/><stop offset=".6" stop-color="#7900E8"/><stop offset="1" stop-color="#310064"/></linearGradient>'
+      + '<linearGradient id="sgR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E040FF"/><stop offset=".5" stop-color="#8500FF"/><stop offset="1" stop-color="#E040FF"/></linearGradient>'
+      + '<radialGradient id="sgH"><stop offset="0" stop-color="#E040FF" stop-opacity=".55"/><stop offset=".6" stop-color="#8500FF" stop-opacity=".2"/><stop offset="1" stop-color="#8500FF" stop-opacity="0"/></radialGradient>'
+      + '<clipPath id="sgC"><path d="' + T + '"/></clipPath></defs>'
+      + '<circle class="sg-hz" cx="48" cy="50" r="46" fill="url(#sgH)"/>'
+      + '<g transform="rotate(-16 48 54)"><path d="' + A0 + '" fill="none" stroke="#8500FF" stroke-opacity=".5" stroke-width="3.4" stroke-linecap="round"/><path d="' + A1 + '" fill="none" stroke="url(#sgG)" stroke-width=".7" stroke-opacity=".7"/><path d="' + A2 + '" fill="none" stroke="url(#sgG)" stroke-width=".7" stroke-opacity=".7"/></g>'
+      + '<g class="sg-t"><path d="' + T + '" transform="translate(3.2 4.4)" fill="#1c0640"/><path d="' + TL + '" fill="url(#sgL)"/><path d="' + TR + '" fill="url(#sgD)"/>'
+      + '<path d="M24 23.2H72" stroke="#fff" stroke-opacity=".8" stroke-width="1.4" stroke-linecap="round"/><path d="M42.4 40V74" stroke="#fff" stroke-opacity=".5" stroke-width="1.2" stroke-linecap="round"/><path d="M48 22V77" stroke="#310064" stroke-opacity=".55" stroke-width=".9"/><path d="M48 38L56 38 48 46Z" fill="#310064" fill-opacity=".5"/>'
+      + '<g clip-path="url(#sgC)"><g transform="rotate(20 48 48)"><rect class="sg-gl" x="-30" y="0" width="12" height="96" fill="#fff" opacity=".65"/></g></g>'
+      + '<path d="' + T + '" fill="none" stroke="url(#sgG)" stroke-width="2.2" stroke-linejoin="round"/><path d="' + T + '" fill="none" stroke="#FFF1B0" stroke-width=".4" stroke-opacity=".8" stroke-linejoin="round" transform="translate(0 -.4)"/>'
+      + '<g class="sg-gem"><path d="M48 24L54 30.4 48 36.8 42 30.4Z" fill="#E040FF" stroke="url(#sgG)" stroke-width="1.3" stroke-linejoin="round"/><path d="M48 25.8L52 30.4 48 35 44 30.4Z" fill="#310064"/><path d="M48 25.8L44 30.4 48 30.4Z" fill="#F8C4FF"/><path d="M48 30.4L52 30.4 48 35Z" fill="#8500FF"/></g></g>'
+      + '<g transform="rotate(-16 48 54)"><path d="' + A0 + '" fill="none" stroke="url(#sgR)" stroke-width="3.4" stroke-linecap="round"/><path d="' + A1 + '" fill="none" stroke="url(#sgG)" stroke-width=".8"/><path d="' + A2 + '" fill="none" stroke="url(#sgG)" stroke-width=".8"/><path class="sg-hl" d="' + A0 + '" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" pathLength="100" stroke-dasharray="8 92"/></g>'
+      + '<path class="sg-tw" d="M12 20L13.4 15.6 14.8 20 19.2 21.4 14.8 22.8 13.4 27.2 12 22.8 7.6 21.4Z" fill="#FFF1B0"/><path class="sg-tw d2" d="M82 14L83 11 84 14 87 15 84 16 83 19 82 16 79 15Z" fill="#F8C4FF"/><path class="sg-tw d3" d="M48 3L49 6 52 7 49 8 48 11 47 8 44 7 47 6Z" fill="#FFE078"/><circle class="sg-tw d3" cx="85" cy="70" r="1.6" fill="#E040FF"/><circle class="sg-tw d4" cx="12" cy="76" r="1.3" fill="#fff"/></svg>';
   }
   function idSealPaint() {
     var s = $("pfSeal"); if (!s) return;

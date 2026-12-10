@@ -1102,6 +1102,8 @@ function mxBadgeSvg(k, px, u) {
     e.className = "mx-bd" + (k ? " " + k : ""); e.style.width = e.style.height = px + "px";
     e.innerHTML = '<svg viewBox="0 0 56 56" width="' + px + '" height="' + px + '" aria-hidden="true"><g stroke="none">' + (k ? mxBadgeSvg(k, px, "bd" + (++mxBdN)) : '<path d="m13 31 15-15 15 15M13 43l15-15 15 15" stroke="#c9cbf0" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>') + "</g></svg>"; return e;
   }
+  var SH_IC = { fr: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.6"/><path d="M12 1.6l1.7 2.2h-3.4z"/>', np: '<path d="M6.5 6h11l4.5 6-4.5 6h-11L2 12z"/><path d="M9 12h6"/>', tt: '<path d="M3 18L2 7l5 4 5-7 5 7 5-4-1 11z"/><path d="M4 21.2h16"/>', pn: '<path d="M8 3h8l-1 6 3 4H6l3-4z"/><path d="M12 13v8"/>', sb: '<rect x="3" y="5" width="18" height="14" rx="2.4"/><path d="M3.4 7.4L12 13.4l8.6-6"/>' };
+  function shIcon(k, n) { return '<svg viewBox="0 0 24 24" width="' + n + '" height="' + n + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SH_IC[k] + '</svg>'; }
   var mxTab = "home", mxMisTab = "d", mxFrSel = "", mxFrFil = "", mxShopSec = "fr", mxPkGen = 0;
   function mk(tag, cls, txt) { var e = el(tag, cls); if (txt != null) e.textContent = txt; return e; }
   function fmtMx(n) { return Number(n).toLocaleString("es"); }
@@ -1167,17 +1169,17 @@ function mxBadgeSvg(k, px, u) {
     } else if (mxTab === "shop") {
       var inv = m.inv, test = !!m.bk, cards = {};
       var shTabs = mk("div", "mx-shs");
-      [["fr", "Marcos", "\ud83d\uddbc\ufe0f"], ["np", "Placas", "\ud83c\udff7\ufe0f"], ["tt", "T\u00edtulos", "\ud83d\udc51"], ["pn", "Pines", "\ud83d\udccc"], ["sb", "Sobres", "\ud83c\udf81"]].forEach(function (a) {
+      [["fr", "Marcos"], ["np", "Placas"], ["tt", "T\u00edtulos"], ["pn", "Pines"], ["sb", "Sobres"]].forEach(function (a) {
         var b = mk("button", null); b.type = "button"; b.setAttribute("aria-pressed", a[0] === mxShopSec ? "true" : "false");
-        b.appendChild(mk("i", null, a[2])); b.appendChild(mk("span", null, a[1]));
+        var ic = mk("i"); ic.innerHTML = shIcon(a[0], 20); b.appendChild(ic); b.appendChild(mk("span", null, a[1]));
         b.addEventListener("click", function () { mxShopSec = a[0]; mxRender(); }); shTabs.appendChild(b);
       });
       box.appendChild(shTabs);
       if (mxShopSec === "np" || mxShopSec === "tt") {
         idShop(box, m, mxShopSec, test);
       } else if (mxShopSec !== "fr") {
-        var soon = mxShopSec === "pn" ? ["\ud83d\udccc", "Pines", "Pr\u00f3ximamente", "Colecciones de pines para lucir en tu perfil. Los vas a poder comprar ac\u00e1 con tus estrellas."] : ["\ud83c\udf81", "Sobres", "Pr\u00f3ximamente", "Sobres sorpresa con pines y recompensas. Los vas a poder comprar ac\u00e1 con tus estrellas."];
-        var sc = mk("div", "mx-soon"); sc.appendChild(mk("div", "mx-soon-i", soon[0])); sc.appendChild(mk("b", null, soon[1])); sc.appendChild(mk("span", "mx-soon-b", soon[2])); sc.appendChild(mk("p", null, soon[3]));
+        var soon = mxShopSec === "pn" ? ["pn", "Pines", "Pr\u00f3ximamente", "Colecciones de pines para lucir en tu perfil. Los vas a poder comprar ac\u00e1 con tus estrellas."] : ["sb", "Sobres", "Pr\u00f3ximamente", "Sobres sorpresa con pines y recompensas. Los vas a poder comprar ac\u00e1 con tus estrellas."];
+        var sc = mk("div", "mx-soon"); var si = mk("div", "mx-soon-i"); si.innerHTML = shIcon(soon[0], 46); sc.appendChild(si); sc.appendChild(mk("b", null, soon[1])); sc.appendChild(mk("span", "mx-soon-b", soon[2])); sc.appendChild(mk("p", null, soon[3]));
         var gh = mk("div", "mx-soon-g"); for (var gi = 0; gi < 6; gi++) { var gc = mk("div", "mx-soon-c"); gc.style.animationDelay = gi * 70 + "ms"; gc.appendChild(mk("div", "mx-fq-m", "?")); gh.appendChild(gc); }
         sc.appendChild(gh); box.appendChild(sc);
       } else {
