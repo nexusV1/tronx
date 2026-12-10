@@ -1163,8 +1163,6 @@ function mxBadgeSvg(k, px, u) {
       wc.appendChild(wg);
       wc.appendChild(mk("p", "mx-wb", wk.best && wk.best.v > 0 ? "Tu mejor día fue el " + DAYS_ES[wk.best.d] + " con " + fmtMx(wk.best.v) + " palabras." : "Escribí algo hoy para empezar tu semana."));
       box.appendChild(wc);
-      var s3 = mk("div", "mx-sec"); s3.appendChild(mk("span", null, "Novedades")); var l3 = mk("button", "mx-link", "Ver todas"); l3.type = "button"; l3.addEventListener("click", function () { mxGo("news"); }); s3.appendChild(l3); box.appendChild(s3);
-      var n0 = NEWS[0], nc = mk("div", "mx-card"), nw = mk("div", "mx-nw cur"); nw.style.border = "0"; nw.style.padding = "0"; nw.appendChild(el("i")); var nt = mk("div"); nt.appendChild(mk("b", null, "Versión " + n0.v + " · " + n0.t)); nt.appendChild(mk("span", null, (n0.l && n0.l[0]) || "")); nw.appendChild(nt); nc.appendChild(nw); box.appendChild(nc);
       var gd = mk("button", "mx-btn", "Ver guía de MAX"); gd.type = "button"; gd.addEventListener("click", function () { mxTourShow(0); }); box.appendChild(gd);
     } else if (mxTab === "shop") {
       var inv = m.inv, test = !!m.bk, cards = {};
@@ -1175,10 +1173,8 @@ function mxBadgeSvg(k, px, u) {
         b.addEventListener("click", function () { mxShopSec = a[0]; mxRender(); }); shTabs.appendChild(b);
       });
       box.appendChild(shTabs);
-      if (mxShopSec === "np" || mxShopSec === "tt") {
-        idShop(box, m, mxShopSec, test);
-      } else if (mxShopSec !== "fr") {
-        var soon = mxShopSec === "pn" ? ["pn", "Pines", "Pr\u00f3ximamente", "Colecciones de pines para lucir en tu perfil. Los vas a poder comprar ac\u00e1 con tus estrellas."] : ["sb", "Sobres", "Pr\u00f3ximamente", "Sobres sorpresa con pines y recompensas. Los vas a poder comprar ac\u00e1 con tus estrellas."];
+      if (mxShopSec !== "fr") {
+        var soon = mxShopSec === "np" ? ["np", "Placas de nombre", "Pr\u00f3ximamente", "Placas animadas para tu nombre. Las vas a poder comprar ac\u00e1 con tus estrellas."] : mxShopSec === "tt" ? ["tt", "T\u00edtulos", "Pr\u00f3ximamente", "T\u00edtulos para lucir debajo de tu nombre. Los vas a poder comprar ac\u00e1 con tus estrellas."] : mxShopSec === "pn" ? ["pn", "Pines", "Pr\u00f3ximamente", "Colecciones de pines para lucir en tu perfil. Los vas a poder comprar ac\u00e1 con tus estrellas."] : ["sb", "Sobres", "Pr\u00f3ximamente", "Sobres sorpresa con pines y recompensas. Los vas a poder comprar ac\u00e1 con tus estrellas."];
         var sc = mk("div", "mx-soon"); var si = mk("div", "mx-soon-i"); si.innerHTML = shIcon(soon[0], 46); sc.appendChild(si); sc.appendChild(mk("b", null, soon[1])); sc.appendChild(mk("span", "mx-soon-b", soon[2])); sc.appendChild(mk("p", null, soon[3]));
         var gh = mk("div", "mx-soon-g"); for (var gi = 0; gi < 6; gi++) { var gc = mk("div", "mx-soon-c"); gc.style.animationDelay = gi * 70 + "ms"; gc.appendChild(mk("div", "mx-fq-m", "?")); gh.appendChild(gc); }
         sc.appendChild(gh); box.appendChild(sc);

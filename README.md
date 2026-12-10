@@ -147,7 +147,7 @@ El número tiene la forma `X.Y.Z` y el último número (`Z`) cuenta cuántas cos
 
 ## Cambios
 
-- **1.83.7**: Placas de nombre y títulos nuevos (Tienda e Inventario), perfil rediseñado, verificación de fundador, marco Origen e íconos nuevos en la Tienda.
+- **1.83.7**: Próximamente placas de nombre y títulos en la Tienda, perfil rediseñado, verificación de fundador, marco Origen e íconos nuevos en la Tienda.
 - **1.83.5**: Optimización: el perfil ya no se traba al escribir nombre y descripción, y el explorador abre más rápido.
 - **1.83.4**: Inicio de sesión con Google desde la pantalla de bienvenida (con opción de entrar sin cuenta); páginas de inicio y privacidad en docs/ para GitHub Pages.
 - **1.83.3**: Tarjeta del Foro en el menú con circuito animado de visitas, me gusta y comentarios; el Foro cuenta visitas por publicación (supabase/foro.sql).
