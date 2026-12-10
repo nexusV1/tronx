@@ -1167,13 +1167,15 @@ function mxBadgeSvg(k, px, u) {
     } else if (mxTab === "shop") {
       var inv = m.inv, test = !!m.bk, cards = {};
       var shTabs = mk("div", "mx-shs");
-      [["fr", "Marcos", "\ud83d\uddbc\ufe0f"], ["pn", "Pines", "\ud83d\udccc"], ["sb", "Sobres", "\ud83c\udf81"]].forEach(function (a) {
+      [["fr", "Marcos", "\ud83d\uddbc\ufe0f"], ["np", "Placas", "\ud83c\udff7\ufe0f"], ["tt", "T\u00edtulos", "\ud83d\udc51"], ["pn", "Pines", "\ud83d\udccc"], ["sb", "Sobres", "\ud83c\udf81"]].forEach(function (a) {
         var b = mk("button", null); b.type = "button"; b.setAttribute("aria-pressed", a[0] === mxShopSec ? "true" : "false");
         b.appendChild(mk("i", null, a[2])); b.appendChild(mk("span", null, a[1]));
         b.addEventListener("click", function () { mxShopSec = a[0]; mxRender(); }); shTabs.appendChild(b);
       });
       box.appendChild(shTabs);
-      if (mxShopSec !== "fr") {
+      if (mxShopSec === "np" || mxShopSec === "tt") {
+        idShop(box, m, mxShopSec, test);
+      } else if (mxShopSec !== "fr") {
         var soon = mxShopSec === "pn" ? ["\ud83d\udccc", "Pines", "Pr\u00f3ximamente", "Colecciones de pines para lucir en tu perfil. Los vas a poder comprar ac\u00e1 con tus estrellas."] : ["\ud83c\udf81", "Sobres", "Pr\u00f3ximamente", "Sobres sorpresa con pines y recompensas. Los vas a poder comprar ac\u00e1 con tus estrellas."];
         var sc = mk("div", "mx-soon"); sc.appendChild(mk("div", "mx-soon-i", soon[0])); sc.appendChild(mk("b", null, soon[1])); sc.appendChild(mk("span", "mx-soon-b", soon[2])); sc.appendChild(mk("p", null, soon[3]));
         var gh = mk("div", "mx-soon-g"); for (var gi = 0; gi < 6; gi++) { var gc = mk("div", "mx-soon-c"); gc.style.animationDelay = gi * 70 + "ms"; gc.appendChild(mk("div", "mx-fq-m", "?")); gh.appendChild(gc); }
@@ -1231,7 +1233,7 @@ function mxBadgeSvg(k, px, u) {
       };
       paintTop(false);
       [["", "Clásicos", "Los marcos originales de Tronx."], ["nuc", "Familia nuclear", "Armaduras de reactor con una secuencia especial de energía que ocurre muy de vez en cuando."]].forEach(function (fm, fi) {
-        var lst = FR_LIST.filter(function (f) { return !f.evt && !(f.fg && !inv[f.id]) && (f.fam || "") === fm[0] && (!mxFrFil || f.r.indexOf(mxFrFil) === 0); }); if (!lst.length) return;
+        var lst = FR_LIST.filter(function (f) { return !f.evt && !f.fx && !(f.fg && !inv[f.id]) && (f.fam || "") === fm[0] && (!mxFrFil || f.r.indexOf(mxFrFil) === 0); }); if (!lst.length) return;
         var hd = mk("div", "mx-fam" + (fm[0] ? " " + fm[0] : "")); hd.appendChild(mk("b", null, fm[1])); hd.appendChild(mk("span", null, lst.length + (lst.length === 1 ? " marco" : " marcos"))); box.appendChild(hd); box.appendChild(mk("p", "mx-famd", fm[2]));
         var gr = mk("div", "mx-fg");
         (fi === 0 && !mxFrFil ? [null] : []).concat(lst).forEach(function (f, ci) {

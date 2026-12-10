@@ -282,3 +282,49 @@ begin
 end $$;
 drop trigger if exists foro_cnt_views on public.post_views;
 create trigger foro_cnt_views after insert on public.post_views for each row execute function public.foro_count_view();
+
+-- ---------- placas de nombre, títulos y roles oficiales ----------
+-- Los roles oficiales (fundador) solo se asignan desde el servidor: nadie puede escribirlos desde la app.
+create table if not exists public.official_roles (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  role text not null check (role in ('founder')),
+  granted_at timestamptz not null default now()
+);
+alter table public.official_roles enable row level security;
+drop policy if exists official_roles_read on public.official_roles;
+create policy official_roles_read on public.official_roles for select to authenticated using (true);
+revoke insert, update, delete, truncate on public.official_roles from anon, authenticated;
+
+alter table public.profiles
+  add column if not exists nameplate text not null default '' check (nameplate ~ '^[a-z0-9_]{0,24}$'),
+  add column if not exists title text not null default '' check (title ~ '^[a-z0-9_]{0,24}$'),
+  add column if not exists official text not null default '' check (official in ('', 'founder'));
+
+-- "official" siempre se calcula desde official_roles y los cosméticos exclusivos del fundador se quitan a los demás.
+create or replace function public.profiles_guard() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  new.official := coalesce((select r.role from public.official_roles r where r.user_id = new.id), '');
+  if new.official <> 'founder' then
+    if new.frame = 'origen' then new.frame := ''; end if;
+    if new.nameplate = 'genesis' then new.nameplate := ''; end if;
+    if new.title = 'fundador' then new.title := ''; end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists profiles_guard on public.profiles;
+create trigger profiles_guard before insert or update on public.profiles for each row execute function public.profiles_guard();
+
+create or replace function public.official_roles_sync() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.profiles set official = '' where id = coalesce(new.user_id, old.user_id);
+  return null;
+end $$;
+drop trigger if exists official_roles_sync on public.official_roles;
+create trigger official_roles_sync after insert or update or delete on public.official_roles for each row execute function public.official_roles_sync();
+revoke execute on function public.profiles_guard() from public, anon, authenticated;
+revoke execute on function public.official_roles_sync() from public, anon, authenticated;
+
+-- el cliente solo puede cambiar su placa y su título (official no es editable: lo calcula el servidor)
+grant update (nameplate, title) on public.profiles to authenticated;

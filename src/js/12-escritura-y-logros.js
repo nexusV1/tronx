@@ -413,7 +413,7 @@
       else if (settings.ach[a.id] && at && !settings.achAtFix && settings.ach[a.id] > at) settings.ach[a.id] = at;
     });
     if (!settings.achAtFix) { settings.achAtFix = 1; clearTimeout(statsSaveT); statsSaveT = setTimeout(saveSettings, 800); }
-    fresh.forEach(function (a) { grantXp(TIER_XP[a.tier], Math.round(TIER_XP[a.tier] / 2)); if (a.tier >= 4 || a.sec) settings.achPend.push(a.id); });
+    fresh.forEach(function (a) { idAchGrant(a.id); grantXp(TIER_XP[a.tier], Math.round(TIER_XP[a.tier] / 2)); if (a.tier >= 4 || a.sec) settings.achPend.push(a.id); });
     if (fresh.length) {
       var low = fresh.filter(function (a) { return a.tier < 4 && !a.sec; });
       if (!silent && low.length && typeof toast === "function") toast("Logro desbloqueado: " + low[0].n + (low.length > 1 ? " (+" + (low.length - 1) + ")" : ""));
@@ -470,8 +470,7 @@
     var p = getProfile(), st = universeStats(), w = writeStats(), lv = maxLevel();
     paintAvatar($("pfAv"), p); frApply($("pfAv").parentNode, $("pfAv"), frEq(), 92);
     $("pfBan").style.background = PF_COVERS[p.cover];
-    $("pfNameOut").textContent = p.name || "Explorador"; mxPinTag($("pfNameOut"), 22); $("pfBioOut").textContent = p.bio;
-    $("pfLvl").textContent = "⭐ " + lv.title + " · Nivel " + lv.L;
+    idPaintHeader(p); $("pfBioOut").textContent = p.bio;
     var lc = $("pfLvCard"); lc.textContent = "";
     var lce = el("div", "pf-lve"); lce.innerHTML = emblemSvg(lv.rank.i, lv.L, 84, false); lc.appendChild(lce);
     var lcb = el("div", "pf-lvb"), lcr = el("span", "pf-lvr"), lct = el("strong"), lcn = el("small"), lcbar = el("div", "pf-lvbar"), lci = el("i"), lcx = el("div", "pf-lvx");
@@ -596,7 +595,7 @@
   var pfTxT = 0;
   function pfTxFlush() { if (!pfTxT) return; clearTimeout(pfTxT); pfTxT = 0; saveSettings(); renderProfile(); renderMenu(); }
   function pfTxLater() { clearTimeout(pfTxT); pfTxT = setTimeout(pfTxFlush, 450); }
-  $("pfName").addEventListener("input", function () { setProfile({ name: $("pfName").value }, true); var g = getProfile(); if (g.mode === "i") paintAvatar($("pfPv"), g); $("pfNameOut").textContent = g.name || "Explorador"; pfTxLater(); });
+  $("pfName").addEventListener("input", function () { setProfile({ name: $("pfName").value }, true); var g = getProfile(); if (g.mode === "i") paintAvatar($("pfPv"), g); var pnt = $("pfNameOut").querySelector(".np-t"); if (pnt) pnt.textContent = g.name || "Explorador"; pfTxLater(); });
   $("pfBioIn").addEventListener("input", function () { setProfile({ bio: $("pfBioIn").value }, true); $("pfBioOut").textContent = getProfile().bio; pfTxLater(); });
   ["pfName", "pfBioIn"].forEach(function (i) { $(i).addEventListener("blur", pfTxFlush); });
   document.addEventListener("visibilitychange", function () { if (document.hidden) pfTxFlush(); });

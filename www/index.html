@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="css/14-tienda.css">
 <link rel="stylesheet" href="css/15-foro.css">
 <link rel="stylesheet" href="css/16-inventario.css">
+  <link rel="stylesheet" href="css/17-identidad.css">
 <link rel="stylesheet" href="css/universe.css">
 <link rel="stylesheet" href="css/constellations.css">
 </head>
@@ -716,8 +717,10 @@
     </div>
     <div class="pf-head">
     <div class="pf-avw"><span class="pf-av" id="pfAv"></span><button class="pf-edit" id="pfEdit" type="button" aria-label="Cambiar foto o avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></button></div>
-    <div class="pf-id"><h2 id="pfNameOut">Explorador</h2><p id="pfBioOut"></p><span class="pf-lvl" id="pfLvl"></span></div>
+    <div class="pf-id"><h2 id="pfNameOut">Explorador</h2><div class="pf-tt" id="pfTitle" hidden></div><p id="pfBioOut"></p></div>
+      <button type="button" class="pf-seal" id="pfSeal" hidden></button>
     </div>
+    <div class="pf-sep" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1.5l2.1 8.4 8.4 2.1-8.4 2.1L12 22.5l-2.1-8.4L1.5 12l8.4-2.1z"/></svg></div>
     <div class="pf-seg" id="pfSeg" role="tablist" aria-label="Secciones del perfil">
       <button type="button" role="tab" data-pt="sum" aria-selected="true">Resumen</button>
       <button type="button" role="tab" data-pt="ach" aria-selected="false">Logros</button>

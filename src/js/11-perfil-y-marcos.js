@@ -61,6 +61,124 @@
     +'<g transform="translate(80 8) scale(1.4)"><ellipse cx="0" cy="1" rx="14" ry="9" fill="#8b6cff" opacity=".5" filter="url(#bl)"/><path d="M-8-6h16a3.5 3.5 0 013.5 3.5v7A3.5 3.5 0 018 8H-1l-5 5V8h-2a3.5 3.5 0 01-3.5-3.5v-7A3.5 3.5 0 01-8-6z" fill="url(#fgB)" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/><path d="M-9-3.5A3 3 0 01-7-5.5H4" stroke="#fff" stroke-opacity=".55" stroke-width=".9" stroke-linecap="round" fill="none"/><circle class="tw" cx="-4" cy="0" r="1.3" fill="#fff"/><circle class="tw" style="animation-delay:.3s" cx="0" cy="0" r="1.3" fill="#fff"/><circle class="tw" style="animation-delay:.6s" cx="4" cy="0" r="1.3" fill="#fff"/></g>'
     +frSpark(34,34,5,'#fff',0)+frSpark(128,40,4,'#aee9ff',.8)+frSpark(124,124,5,'#ffc2ee',1.4)+frSpark(36,126,4,'#fff',.4);
     return ['',o]}});
+  FR_LIST.push({id:'origen',n:'Origen',r:'Fundador',p:0,fx:1,c:'#ffd25a',f:function(){
+    /* Marco Origen (diseño 2): doble anillo violeta con filos dorados, corona imperial de tres puntas, adornos laterales integrados en el anillo, emblema inferior angular; oro metálico facetado y estático + energía violeta orbital por delante y por detrás del avatar */
+    var D2R=Math.PI/180,SC=.1347;
+    function n1(v){return Math.round(v*10)/10}
+    function pt(r,a){return [80+r*Math.cos(a*D2R),80+r*Math.sin(a*D2R)]}
+    function pu(x,y){return [n1(80+(x-627)*SC),n1(80+(y-627)*SC)]}
+    var Y0='#783400',Y1='#A65300',Y2='#E89B08',Y3='#FFB522',Y4='#FFE078',Y5='#FFF1B0',V0='#310064',V1='#7900E8',V2='#8500FF',V3='#E040FF',V4='#F8C4FF';
+    function mg(id,x1,y1,x2,y2,st,u){var o='<linearGradient id="'+id+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'"'+(u?' gradientUnits="userSpaceOnUse"':'')+'>';st.forEach(function(s){o+='<stop offset="'+s[0]+'" stop-color="'+s[1]+'"'+(s[2]!=null?' stop-opacity="'+s[2]+'"':'')+'/>'});return o+'</linearGradient>'}
+    /* ---- geometría dorada (coordenadas de la imagen de referencia; se escala con SC alrededor del centro del avatar). Se define la mitad izquierda y se refleja ---- */
+    var GF=[],MIR='translate(1254 0) scale(-1 1)';
+    function add(d,k,e){GF.push({d:d,k:k,m:0,e:e});GF.push({d:d,k:k,m:1,e:e})}
+    /* anillo dorado interior (lo dibuja el bisel, ver ring()) */
+    /* adornos laterales (izquierda; el espejo es la derecha) */
+    /* cresta superior curva */
+    add('M120 600L118 578Q125 500 170 450L196 492L147 598Z','d');
+    add('M170 450Q210 410 262 380Q216 440 198 500L196 492Z','l');
+    add('M170 450L196 492L186 540L150 570Q132 520 170 450Z','m');
+    add('M147 598L186 540L198 500L212 548L200 560Z','d');
+    /* pico pequeño junto a la gema */
+    add('M214 552L243 503L258 598Z','m');add('M243 503L258 598L236 580Z','l');
+    /* cresta inferior curva */
+    add('M124 617L168 640L205 705Q222 745 238 796Q180 760 140 706Q128 660 124 617Z','m');
+    add('M124 617L168 640L150 690L136 668Z','l');
+    add('M168 640L205 705Q222 745 238 796L214 740L176 690Z','d');
+    add('M140 706L238 796Q180 760 140 706Z','d');
+    /* corona: cuernos laterales */
+    add('M383 55Q450 72 515 107Q478 118 497 152L552 172L548 215L462 222Q440 150 383 55Z','m');
+    add('M383 55Q450 72 515 107Q478 118 497 152L470 150L420 110Z','l');
+    add('M383 55L420 110L470 150L497 152L552 172L548 215L500 218Z','m');
+    add('M383 55L500 218L462 222Q440 150 383 55Z','d');
+    /* corona: bandas */
+    add('M466 214L535 193L603 190L603 222L528 224L463 246Z','m');
+    add('M466 214L535 193L603 190L603 200L535 206Z','l');
+    add('M452 250L520 236L600 236L612 262L540 258L458 266Z','d');
+    add('M452 250L520 236L600 236L598 244L520 246Z','l');
+    /* emblema inferior: brazos */
+    add('M311 886L365 905L450 945L535 975L530 992L440 985L370 950L330 915Z','m',1);
+    add('M311 886L365 905L450 945L535 975L520 972L440 955L360 920Z','l',1);
+    add('M395 975L470 985L535 1000L585 1100L560 1090L500 1040L440 1010L427 1024L400 990Z','m',1);
+    add('M395 975L470 985L535 1000L525 1010L470 1000L405 992Z','l',1);
+    add('M440 1010L500 1040L560 1090L585 1100L520 1030Z','d',1);
+    /* cristales violeta junto a la corona */
+    var CRY=[['M355 166L432 190L448 232L395 238Z'],['M355 166L432 190L410 205Z']];
+    /* piezas centrales (no se reflejan) */
+    var GC=[
+      ['M627 10L712 103L701 142L627 262L553 142L542 103Z','m'],
+      ['M627 10L542 103L584 108L627 62Z','l'],['M627 10L712 103L670 108L627 62Z','m'],
+      ['M592 245L627 288L662 245L627 262Z','d'],
+      ['M627 855L724 967L627 1178L530 967Z','m',1],
+      ['M627 855L530 967L574 967L627 905Z','l',1],['M627 855L724 967L680 967L627 905Z','m',1],
+      ['M530 967L574 967L627 1057L627 1178Z','d',1],['M724 967L680 967L627 1057L627 1178Z','m',1]
+    ];
+    function sh(d,tr,g,k){return '<path d="'+d+'"'+(tr?' transform="'+tr+'"':'')+' fill="url(#'+g+'@)" stroke="'+(k=='l'?Y4:Y0)+'" stroke-width="2.6" stroke-opacity=".9" stroke-linejoin="round"/>'}
+    var TS='translate(80 80) scale('+SC+') translate(-627 -627)',EMB='translate(627 979.6) scale(.8) translate(-627 -855)';
+    function goldDraw(){var o='<g transform="'+TS+'">';GF.forEach(function(f,i){o+=sh(f.d,(f.e?EMB+' ':'')+(f.m?MIR:''),'oq'+(i>>1),f.k)});GC.forEach(function(f,i){o+=sh(f[0],f[2]?EMB:'','oq'+(GF.length/2+i),f[1])});return o+'</g>'}
+    function goldClip(){var o='<clipPath id="oK@">';GF.forEach(function(f){o+='<path d="'+f.d+'" transform="'+TS+(f.e?' '+EMB:'')+(f.m?' '+MIR:'')+'"/>'});GC.forEach(function(f){o+='<path d="'+f[0]+'" transform="'+TS+(f[2]?' '+EMB:'')+'"/>'});return o+'<path clip-rule="evenodd" d="M80 27.2A52.8 52.8 0 1 1 79.99 27.2ZM80 30A50 50 0 1 0 80.01 30Z"/></clipPath>'}
+    /* rayos: elipses inclinadas, distinta velocidad y sentido; finos, afilados y saturados */
+    var RY=[{t:-25,k:.62,R:74,th:150,du:11,d:1,w:4.4,ph:20},{t:200,k:.66,R:72,th:140,du:13,d:-1,w:4,ph:200},{t:-12,k:.28,R:76,th:120,du:9,d:1,w:3.2,ph:300},{t:35,k:.9,R:64,th:150,du:8,d:-1,w:4.2,ph:120},{t:-60,k:.8,R:66,th:130,du:12,d:1,w:3.6,ph:60},{t:75,k:.5,R:68,th:110,du:7.5,d:-1,w:3,ph:250},{t:110,k:.6,R:70,th:100,du:10,d:1,w:3,ph:160}];
+    function poly(q,sc){var P=[],Q=[],N=30,j,t,a,h;for(j=0;j<=N;j++){t=j/N;a=-q.d*q.th*t;h=q.w*sc*Math.pow(1-t,1.6)*Math.min(1,(t+.06)*7);var o=pt(q.R+h,a),p=pt(q.R-h,a);P.push(n1(o[0])+' '+n1(o[1]));Q.push(n1(p[0])+' '+n1(p[1]))}return 'M'+P.join('L')+'L'+Q.reverse().join('L')+'Z'}
+    function rayDefs(s){var o='';RY.forEach(function(q,k){var T=pt(q.R,-q.d*q.th),H=pt(q.R,0),g='gradientUnits="userSpaceOnUse" x1="'+n1(T[0])+'" y1="'+n1(T[1])+'" x2="'+n1(H[0])+'" y2="'+n1(H[1])+'"';
+      o+='<linearGradient id="oc'+k+s+'" '+g+'><stop offset="0" stop-color="'+V3+'" stop-opacity="0"/><stop offset=".35" stop-color="'+V2+'" stop-opacity=".4"/><stop offset=".65" stop-color="'+V2+'" stop-opacity=".95"/><stop offset=".9" stop-color="'+V3+'"/><stop offset="1" stop-color="'+V4+'"/></linearGradient>'
+       +'<linearGradient id="oe'+k+s+'" '+g+'><stop offset="0" stop-color="'+V3+'" stop-opacity="0"/><stop offset=".55" stop-color="'+V4+'" stop-opacity=".8"/><stop offset="1" stop-color="#fff"/></linearGradient>'});return o}
+    function ray(q,k,s,cp){
+      var H=pt(q.R,0),dl=-(q.ph/360)*q.du,cls=q.d>0?'spin':'spinr',dots='',f=[.22,.45,.7],ro=[3.2,-4,2.6],r2=[.9,.7,.6];
+      f.forEach(function(u,m){var p=pt(q.R+ro[m],-q.d*q.th*u);dots+='<circle cx="'+n1(p[0])+'" cy="'+n1(p[1])+'" r="'+r2[m]+'" fill="'+V3+'" opacity="'+(.9-m*.2)+'"/>'});
+      return '<g transform="rotate('+q.t+' 80 80) translate(80 80) scale(1 '+q.k+') translate(-80 -80)" clip-path="url(#'+cp+s+')"><g class="'+cls+'" transform="rotate('+(q.d>0?q.ph:-q.ph)+')" style="animation-duration:'+q.du+'s;animation-delay:'+n1(dl)+'s">'
+        +'<path d="'+poly(q,2.6)+'" fill="url(#oc'+k+s+')" opacity=".2"/><path d="'+poly(q,1)+'" fill="url(#oc'+k+s+')"/><path d="'+poly(q,.3)+'" fill="url(#oe'+k+s+')"/>'+dots
+        +'<circle cx="'+n1(H[0])+'" cy="80" r="'+n1(q.w*2.2)+'" fill="url(#oH@)"/><circle cx="'+n1(H[0])+'" cy="80" r="'+n1(q.w*.34)+'" fill="'+V4+'"/></g></g>'}
+    /* gema facetada: bisel dorado, 4 facetas contrastadas, faceta central, destellos y halo violeta que pulsa */
+    function gemSvg(w,h,x,y,tb,dl){var b=w*(tb||.2),iw=w-b,ih=h-b*1.6,c=-ih*.12;
+      return '<g transform="translate('+x+' '+y+')"><circle class="pl" style="animation-delay:'+(dl||0)+'s" r="'+n1(h*1.5)+'" fill="url(#oGl@)"/>'
+        +'<path d="M0 '+(-h)+'L'+w+' 0 0 '+h+' '+(-w)+' 0Z" fill="url(#oGz@)" stroke="'+Y0+'" stroke-width=".5" stroke-linejoin="round"/>'
+        +'<path d="M0 '+n1(-ih)+'L'+n1(-iw)+' 0 0 '+c+'Z" fill="url(#oGa@)"/><path d="M0 '+n1(-ih)+'L'+n1(iw)+' 0 0 '+c+'Z" fill="url(#oGb@)"/>'
+        +'<path d="M'+n1(-iw)+' 0L0 '+n1(ih)+' 0 '+c+'Z" fill="url(#oGc@)"/><path d="M'+n1(iw)+' 0L0 '+n1(ih)+' 0 '+c+'Z" fill="url(#oGd@)"/>'
+        +'<path class="cs" style="animation-delay:'+(dl||0)+'s" d="M0 '+n1(-ih)+'L'+n1(-iw)+' 0 0 '+c+'Z" fill="#fff"/><path class="cs" style="animation-delay:'+n1((dl||0)+2.1)+'s" d="M'+n1(iw)+' 0L0 '+n1(ih)+' 0 '+c+'Z" fill="'+V4+'"/>'
+        +'<path d="M0 '+n1(-ih*.5)+'L'+n1(iw*.42)+' '+n1(c*.2)+' 0 '+n1(ih*.46)+' '+n1(-iw*.42)+' '+n1(c*.2)+'Z" fill="'+V4+'" opacity=".16"/>'
+        +'<path d="M0 '+n1(-ih)+'L'+n1(-iw)+' 0" stroke="'+V4+'" stroke-width=".5" opacity=".9"/><path d="M0 '+n1(-ih*.78)+'L'+n1(-iw*.2)+' '+n1(-ih*.22)+' 0 '+n1(-ih*.3)+' '+n1(iw*.14)+' '+n1(-ih*.4)+'Z" fill="#fff" opacity=".85"/>'
+        +'<path d="M0 '+(-h)+'L'+w+' 0" stroke="'+Y5+'" stroke-width=".5" opacity=".9"/></g>'}
+    function gems(){var s1=pu(627,145),s2=pu(202,605),s3=pu(627,1075.6);
+      return gemSvg(9.6,12.4,s1[0],s1[1],.26,0)+gemSvg(7.4,10.6,s2[0],s2[1],.3,.8)+gemSvg(7.4,10.6,160-s2[0],s2[1],.3,.8)+gemSvg(8.8,11.2,s3[0],s3[1],.25,1.6)}
+    /* doble anillo violeta con filos dorados y anillo dorado interior */
+    function rings(){var o='';
+      [[57,5.6,6.4],[63,4.2,9]].forEach(function(q,i){var r=q[0],w=q[1];
+        o+='<circle cx="80" cy="80" r="'+r+'" stroke="'+V2+'" stroke-width="'+n1(w*2.4)+'" opacity=".22"/><circle cx="80" cy="80" r="'+r+'" stroke="url(#oVr@)" stroke-width="'+w+'"/><circle cx="80" cy="80" r="'+n1(r-w*.2)+'" stroke="'+V4+'" stroke-width=".7" opacity=".85"/>'
+         +'<circle cx="80" cy="80" r="'+n1(r-w/2)+'" stroke="url(#oEr@)" stroke-width=".45" opacity=".5"/><circle cx="80" cy="80" r="'+n1(r+w/2)+'" stroke="url(#oEr@)" stroke-width=".45" opacity=".5"/>'
+         +'<circle cx="80" cy="80" r="'+r+'" stroke="#fff" stroke-width="'+n1(w*.34)+'" stroke-linecap="round" pathLength="100" stroke-dasharray="7 93" opacity=".9" class="'+(i?'spinr':'spin')+'" style="animation-duration:'+q[2]+'s"/>'});
+      return o+'<circle cx="80" cy="80" r="51.7" stroke="url(#oEr@)" stroke-width="3.4" opacity=".6"/><circle cx="80" cy="80" r="52.8" stroke="'+Y5+'" stroke-width=".3" opacity=".5"/><circle cx="80" cy="80" r="50.6" stroke="'+V3+'" stroke-width=".8" opacity=".85"/>'}
+    function crystals(){var o='<g transform="'+TS+'">';['','mirror'].forEach(function(m){var tr=m?' transform="'+MIR+'"':'';
+      o+='<path d="M355 166L432 190L448 232L395 238Z"'+tr+' fill="url(#oGc@)" stroke="'+V4+'" stroke-width="2.4" stroke-opacity=".85" stroke-linejoin="round"/><path d="M355 166L432 190L410 207L384 195Z"'+tr+' fill="url(#oGa@)" stroke="'+V4+'" stroke-width="1.4" stroke-opacity=".7" stroke-linejoin="round"/><path class="cs" style="animation-delay:'+(m?1.6:.3)+'s" d="M355 166L432 190L410 207L384 195Z"'+tr+' fill="#fff"/>'});return o+'</g>'}
+    function common(s){var o='';
+      o+='<radialGradient id="oGl'+s+'"><stop offset="0" stop-color="'+V3+'" stop-opacity=".75"/><stop offset=".45" stop-color="'+V2+'" stop-opacity=".4"/><stop offset="1" stop-color="'+V1+'" stop-opacity="0"/></radialGradient>'
+       +'<radialGradient id="oH'+s+'"><stop offset="0" stop-color="'+V4+'" stop-opacity=".95"/><stop offset=".3" stop-color="'+V3+'" stop-opacity=".7"/><stop offset=".65" stop-color="'+V2+'" stop-opacity=".25"/><stop offset="1" stop-color="'+V1+'" stop-opacity="0"/></radialGradient>'
+       +'<clipPath id="oF'+s+'"><rect x="-80" y="-80" width="320" height="160"/></clipPath><clipPath id="oN'+s+'"><rect x="-80" y="80" width="320" height="160"/></clipPath>'+rayDefs(s);return o}
+    function goldCommon(s){var o='',n=GF.length/2+GC.length,i,k,j;
+      for(i=0;i<n;i++){k=i<GF.length/2?GF[i*2].k:GC[i-GF.length/2][1];j=(i%5)*.06;
+        o+=k=='l'?mg('oq'+i+s,0,0,.4+j,1,[[0,'#fff'],[.12,Y5],[.3,Y4],[.5,Y3],[.58,Y1],[.62,Y5],[.8,Y2],[1,Y0]])
+          :k=='m'?mg('oq'+i+s,0,0,1,1-j,[[0,Y4],[.2,Y3],[.4,Y2],[.48,'#4a2000'],[.55,Y3],[.78,Y1],[1,Y0]])
+          :mg('oq'+i+s,1,0,0,1,[[0,Y2],[.22,Y1],[.5,'#3a1800'],[.8,Y0],[1,'#C06A06']])}
+      o+=mg('oEr'+s,20,20,140,140,[[0,Y5],[.18,Y3],[.38,Y1],[.52,Y2],[.74,Y4],[.88,Y2],[1,Y0]],1)
+       +mg('oVr'+s,20,10,140,150,[[0,V4],[.14,V3],[.34,V2],[.6,V1],[.82,V2],[1,V3]],1)
+       +mg('oGz'+s,0,0,1,1,[[0,Y4],[.5,Y2],[1,Y0]])
+       +mg('oGa'+s,0,0,1,1,[[0,V4],[1,V3]])+mg('oGb'+s,1,0,0,1,[[0,V2],[1,V3]])+mg('oGc'+s,0,0,1,1,[[0,V1],[1,V0]])+mg('oGd'+s,1,0,0,1,[[0,V0],[1,V1]]);return o}
+    function sub(t,s){return t.replace(/@/g,s)}
+    /* capa trasera: aura y mitad lejana de los rayos (el avatar los tapa) */
+    var back='<defs>'+sub(common('b'),'b')+'<radialGradient id="oAb"><stop offset=".6" stop-color="'+V2+'" stop-opacity="0"/><stop offset=".68" stop-color="'+V2+'" stop-opacity=".42"/><stop offset=".82" stop-color="'+V1+'" stop-opacity=".16"/><stop offset="1" stop-color="'+V1+'" stop-opacity="0"/></radialGradient></defs><circle class="pl" style="animation-duration:5.5s" cx="80" cy="80" r="94" fill="url(#oAb)"/>';
+    RY.forEach(function(q,k){back+=sub(ray(q,k,'b','oF'),'b')});
+    /* capa principal: anillos, oro metálico estático, gemas y reflejos */
+    var main='<defs>'+sub(goldCommon('m')+goldClip(),'m')+mg('oS',0,0,1,0,[[0,Y5,0],[.5,Y5,.9],[1,Y5,0]])+'</defs>'
+      +sub(rings(),'m')+sub(crystals()+goldDraw()+gems(),'m')
+      +'<g clip-path="url(#oKm)"><g transform="rotate(24 80 80)"><rect class="gl" x="-30" y="-40" width="26" height="240" fill="url(#oS)"/></g><g transform="rotate(-24 80 80)"><rect class="gl" style="animation-delay:-3.6s" x="-30" y="-40" width="18" height="240" fill="url(#oS)" opacity=".75"/></g><g transform="rotate(62 80 80)"><rect class="gl" style="animation-duration:13s;animation-delay:-5s" x="-30" y="-40" width="40" height="240" fill="url(#oS)" opacity=".4"/></g><g transform="rotate(-8 80 80)"><rect class="gl" style="animation-duration:17s;animation-delay:-11s" x="-30" y="-40" width="34" height="240" fill="url(#oS)" opacity=".35"/></g></g>';
+    /* capa delantera: mitad cercana de los rayos, destellos y partículas */
+    var front='<defs>'+sub(common('f'),'f')+'</defs>';
+    RY.forEach(function(q,k){front+=sub(ray(q,k,'f','oN'),'f')});
+    var SP=[[20,36,4.4,0],[142,32,3.6,.8],[146,124,4.8,1.5],[16,126,3.4,.4],[104,-2,2.8,1.1],[56,158,2.6,1.9],[8,80,2.6,.6],[152,86,3,1.3]];
+    SP.forEach(function(s){front+=frSpark(s[0],s[1],s[2],V4,s[3])});
+    [[47,3,3,.5,2.9],[113,3,3,2.2,3.3],[80,7,3.6,1.3,2.6],[80,15,3.4,.2,3.1],[23,77,3.2,1,2.7],[137,77,3.2,2.6,3.4],[80,140,3.6,1.8,2.8],[37.4,50.2,2.6,.9,3.6],[122.6,109.8,2.6,2,3.2],[44,119,2.4,2.9,3.8],[116,41,2.4,.1,3]].forEach(function(d){front+=frSpark(d[0],d[1],d[2],Y5,d[3]).replace('style="animation-delay:','style="animation-duration:'+d[4]+'s;animation-delay:')});
+    [[12,100,.7,.3],[150,64,.8,1.2],[40,10,.7,1.7],[122,152,.7,.6],[6,60,.6,2],[156,104,.6,.9],[28,148,.6,1.4],[132,12,.7,.2]].forEach(function(d){front+='<circle class="tw" style="animation-delay:'+d[3]+'s" cx="'+d[0]+'" cy="'+d[1]+'" r="'+d[2]+'" fill="'+V3+'"/>'});
+    return [back,main,front]}});
   FR_LIST.push({id:'aurora',n:'Aurora',r:'Épico',p:1000,c:'#b48cff',f:function(){function arc(c,len,sp,rev,w,bl){return '<circle cx="80" cy="80" r="55" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" pathLength="100" stroke-dasharray="'+len+' '+(100-len)+'" class="'+(rev?'spinr':'spin')+'" style="animation-duration:'+sp+'s"'+(bl?' filter="url(#bl)"':'')+'/>'}var s=arc('#34f5c5',38,7,0,8,1)+arc('#7c5cff',34,10,1,8,1)+arc('#3aa8ff',30,13,0,8,1)+arc('#34f5c5',38,7,0,3)+arc('#a98bff',34,10,1,3)+arc('#6fc4ff',30,13,0,3);return ['','<g transform="rotate(-90 80 80)">'+s+'</g>']}});
   FR_LIST.push({id:'cons',n:'Constelación',r:'Épico',p:1000,c:'#b48cff',f:function(){var pts=[[-100,62],[-62,55],[-22,64],[20,57],[58,66],[98,56],[140,63],[176,57],[212,65]],d='',s='';pts.forEach(function(q,i){var p=frPt(q[1],q[0]);d+=(i?'L':'M')+frP(p)});var defs='<defs><linearGradient id="cl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fe3ff"/><stop offset="1" stop-color="#c3a8ff"/></linearGradient></defs>';s+='<circle cx="80" cy="80" r="56" stroke="#8fb0ff" stroke-opacity=".22" stroke-width="10" filter="url(#bl)"/><circle cx="80" cy="80" r="56" stroke="#a9b8ff" stroke-opacity=".3" stroke-width=".8"/>';s+='<path class="cdl" pathLength="100" d="'+d+'" stroke="url(#cl)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="100" stroke-dashoffset="100" filter="url(#bl2)" opacity=".8"/><path class="cdl" pathLength="100" d="'+d+'" stroke="#e6f6ff" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="100" stroke-dashoffset="100"/>';pts.forEach(function(q,i){var p=frPt(q[1],q[0]),r=3.2+(i%3)*1.5;s+=frSpark(p[0],p[1],r*1.5,'#fff',i*.35)});[[20,48],[75,70],[130,44],[200,72],[250,52],[300,70]].forEach(function(q,i){var p=frPt(q[1],q[0]);s+='<circle class="tw" style="animation-delay:'+(i*.5)+'s" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r=".9" fill="#d6e6ff"/>'});return ['',defs+'<g class="spin" style="animation-duration:70s">'+s+'</g>']}});
   FR_LIST.push({id:'sol',n:'Sol',r:'Mítico I',p:3000,c:'#ff6bd6',f:function(){
@@ -303,9 +421,9 @@
   +'<circle class="fr-xr" cx="80" cy="'+CY+'" r="8" stroke="#cfeeff" stroke-width="2.6"/><circle class="fr-xr" style="animation-delay:6.95s" cx="80" cy="'+CY+'" r="8" stroke="#ffb02e" stroke-width="1.8"/><circle class="fr-xr" style="animation-delay:7.15s" cx="80" cy="'+CY+'" r="8" stroke="#7fd0ff" stroke-width="1.2"/>'+zb+ex+sh+em+'</g>';
  var front=rings+pl+sl+br, live=cap(12,80,0)+cap(148,80,1)+at+rx, evl='<g clip-path="url(#xo)">'+cd+zz+'</g>'+bl;
  return [back,front,runs,live,evl]}});
-  var FR_DEFS = '<defs><filter id="bl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter><filter id="bl2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>', frN = 0, FR_CLS = { spin: 1, spinr: 1, tw: 1, np: 1, hue: 1, run: 1, cdl: 1, fl2: 1, pl: 1, sway: 1, em2: 1, pw: 1, pop: 1, pb: 1 };
+  var FR_DEFS = '<defs><filter id="bl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter><filter id="bl2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>', frN = 0, FR_CLS = { gl: 1, cs: 1, pl: 1, gp: 1, spin: 1, spinr: 1, tw: 1, np: 1, hue: 1, run: 1, cdl: 1, fl2: 1, pl: 1, sway: 1, em2: 1, pw: 1, pop: 1, pb: 1 };
   function frById(id) { for (var i = 0; i < FR_LIST.length; i++) if (FR_LIST[i].id === id) return FR_LIST[i]; return null; }
-  function frEq() { var m = settings.max; return m && m.eq && frById(m.eq.frame) ? m.eq.frame : ""; }
+  function frEq() { var m = settings.max, f = m && m.eq && frById(m.eq.frame); return f && (!f.fx || idFounder()) ? m.eq.frame : ""; }
   function frMarkup(f) {
     var r = f.f(), u = "_" + (++frN);
     function fix(t) { return t.replace(/id="(\w+)"/g, 'id="$1' + u + '"').replace(/url\(#(\w+)\)/g, "url(#$1" + u + ")").replace(/class="([^"]+)"/g, function (a, c) { return 'class="' + c.split(" ").map(function (x) { return FR_CLS[x] ? "fr-" + x : x; }).join(" ") + '"'; }); }
@@ -340,7 +458,7 @@
   var frStillCss = null, frStillMem = {};
   function frStillStyle() {
     if (frStillCss !== null) return frStillCss;
-    var o = ".fr-xcr,.fr-xh,.fr-xg,.fr-xsm,.fr-xl,.fr-xsh,.fr-xm,.fr-xcg,.fr-xcd,.fr-xzb,.fr-xzg,.fr-xza,.fr-xzb2,.fr-xfb,.fr-xry,.fr-xsk{opacity:0}*{animation:none!important}svg{fill:none;stroke:none}";
+    var o = ".fr-spin,.fr-spinr{transform-origin:80px 80px}.fr-xcr,.fr-xh,.fr-xg,.fr-xsm,.fr-xl,.fr-xsh,.fr-xm,.fr-xcg,.fr-xcd,.fr-xzb,.fr-xzg,.fr-xza,.fr-xzb2,.fr-xfb,.fr-xry,.fr-xsk,.fr-cs{opacity:0}*{animation:none!important}svg{fill:none;stroke:none}";
     frStillCss = o; return o;
   }
   function frStillUri(f, i, m) {

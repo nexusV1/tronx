@@ -29,13 +29,15 @@
     /* vista previa: así te ven en el perfil y en el Foro */
     var pv = fh("div", "iv-pv"), pw = fh("div", "iv-pw"), pa = fh("span", "iv-pa"), nm = fh("div", "iv-nm");
     paintAvatar(pa, prof); pw.appendChild(pa); pv.appendChild(pw);
-    var nn = fh("span", "iv-name", prof.name || "Explorador"); nm.appendChild(nn); pv.appendChild(nm); b.appendChild(pv);
-    frApply(pw, pa, frEq() || "", 92); mxPinTag(nn, 20);
+    var nn = fh("span", "iv-name"); nm.appendChild(nn); pv.appendChild(nm);
+    idName(nn, prof.name || "Explorador", idOwn(), 20); var ttp = idTitle(idEqId("tt")); if (ttp) { ttp.classList.add("sm"); pv.appendChild(ttp); } b.appendChild(pv);
+    frApply(pw, pa, frEq() || "", 92);
     var chips = fh("div", "iv-chips");
-    var frs = FR_LIST.filter(function (f) { return !!m.inv[f.id]; });
+    var frs = FR_LIST.filter(function (f) { return f.fx ? idFounder() : !!m.inv[f.id]; });
     var pns = MX_PINS.filter(function (q) { return !!m.pins[q.id]; });
     var lds = Object.keys(MX_LED).filter(function (k) { return !!m.inv["led_" + k]; });
-    [["fr", "Marcos", frs.length], ["pn", "Pines", pns.length], ["ld", "Luces", lds.length]].forEach(function (t) {
+    var nps = NP_LIST.filter(function (d) { return idOwned("np", d); }), tts = TT_LIST.filter(function (d) { return idOwned("tt", d); });
+    [["fr", "Marcos", frs.length], ["np", "Placas", nps.length], ["tt", "Títulos", tts.length], ["pn", "Pines", pns.length], ["ld", "Luces", lds.length]].forEach(function (t) {
       var c = fh("button", null, t[1] + " · " + t[2]); c.type = "button"; c.setAttribute("aria-pressed", t[0] === ivTab ? "true" : "false");
       c.addEventListener("click", function () { ivTab = t[0]; ivRender(); }); chips.appendChild(c);
     });
@@ -48,6 +50,8 @@
         var on = frEq() === f.id, t = ivTile(on, f.n, f.r, mxRc(f.r, f.c), function () { ivEquip("frame", on ? "" : f.id, on ? "Marco quitado" : "Marco equipado: " + f.n); });
         var a2 = fh("span", "iv-ta"); paintAvatar(a2, prof); t.box.appendChild(a2); frApply(t.box, a2, f.id, 52); gr.appendChild(t.b);
       });
+    } else if (ivTab === "np" || ivTab === "tt") {
+      idInvTiles(gr, ivTab, prof);
     } else if (ivTab === "pn") {
       pns.forEach(function (q) {
         var on = m.eq.pin === q.id, t = ivTile(on, q.n, q.r, mxRc(q.r, "#8f93c8"), function () { ivEquip("pin", on ? "" : q.id, on ? "Pin quitado" : "Pin equipado: " + q.n); });
@@ -61,8 +65,8 @@
     }
     if (!gr.children.length) {
       var em = fh("div", "iv-em");
-      em.appendChild(fh("b", null, ivTab === "fr" ? "Todavía no tenés marcos" : ivTab === "pn" ? "Todavía no tenés pines" : "Todavía no tenés luces de nombre"));
-      em.appendChild(fh("p", null, ivTab === "fr" ? "Conseguilos en la Tienda de MAX, en los Eventos o iniciando sesión en el Foro." : ivTab === "pn" ? "Aparecen en los sobres de la Tienda de MAX y en los Eventos." : "Se ganan subiendo de nivel en el Camino SEIS."));
+      em.appendChild(fh("b", null, ivTab === "fr" ? "Todavía no tenés marcos" : ivTab === "np" ? "Todavía no tenés placas de nombre" : ivTab === "tt" ? "Todavía no tenés títulos" : ivTab === "pn" ? "Todavía no tenés pines" : "Todavía no tenés luces de nombre"));
+      em.appendChild(fh("p", null, ivTab === "fr" ? "Conseguilos en la Tienda de MAX, en los Eventos o iniciando sesión en el Foro." : ivTab === "np" ? "Se compran en la Tienda de MAX, en la pestaña Placas." : ivTab === "tt" ? "Se compran en la Tienda de MAX o se ganan con logros y eventos." : ivTab === "pn" ? "Aparecen en los sobres de la Tienda de MAX y en los Eventos." : "Se ganan subiendo de nivel en el Camino SEIS."));
       gr.appendChild(em); gr.className = "iv-g emp";
     }
     b.appendChild(gr);
