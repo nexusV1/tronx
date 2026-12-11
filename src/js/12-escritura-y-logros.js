@@ -319,8 +319,10 @@
     if (id0) s += glyph(id0, c, on);
     return '<svg viewBox="-2 -4 104 106" aria-hidden="true">' + s + "</svg>";
   }
+  /* las medallas fuera de pantalla pausan sus animaciones: menos trabajo y menos batería */
+  var mdIO = "IntersectionObserver" in window ? new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle("md-p", !e.isIntersecting); }); }, { rootMargin: "60px" }) : null;
   function medal(a, on) {
-    var m = el("div", "md " + (on ? TIER_CLS[a.tier] : "off")); m.innerHTML = medalSvg(a.c, a.tier, on, a.id); m.setAttribute("aria-hidden", "true"); return m;
+    var m = el("div", "md " + (on ? TIER_CLS[a.tier] : "off")); m.innerHTML = medalSvg(a.c, a.tier, on, a.id); m.setAttribute("aria-hidden", "true"); if (mdIO && on) mdIO.observe(m); return m;
   }
   function fmtN(n) { return Number(n).toLocaleString("es"); }
   function renderAch() {

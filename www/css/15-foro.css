@@ -221,14 +221,13 @@
 .show .fs .pt { animation: fcpt 2.8s ease-in-out infinite; }
 .show .fs.v .pt { animation-delay: 1.2s; } .show .fs.l .pt { animation-delay: 1.9s; } .show .fs.c .pt { animation-delay: 2.8s; }
 .show .fs .pt.p2 { animation-delay: calc(var(--d, 0s) + 2.2s); }
-.show .fc-id { animation: fcidle 9s linear infinite; }
-.show .fc-id.iv { animation-delay: 4s; } .show .fc-id.il { animation-delay: 7s; } .show .fc-id.ic { animation-delay: 10s; }
+.show .fc-id.go { animation: fcidle 1.1s linear 1 both; }
 @keyframes fcring { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.9); } }
 @keyframes fcdraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes fcspark { 0% { opacity: 0; offset-distance: 0%; } 4% { opacity: 1; } 92% { opacity: 1; } 100% { opacity: 0; offset-distance: 100%; } }
 @keyframes fcpop { 0% { opacity: 0; transform: scale(.6); } 100% { opacity: 1; transform: none; } }
 @keyframes fcpt { 0% { opacity: 0; transform: translateY(0); } 25% { opacity: .9; } 100% { opacity: 0; transform: translateY(-9px); } }
-@keyframes fcidle { 0%, 88% { opacity: 0; offset-distance: 0%; } 90% { opacity: 1; offset-distance: 0%; } 99% { opacity: 1; } 100% { opacity: 0; offset-distance: 100%; } }
+@keyframes fcidle { 0% { opacity: 1; offset-distance: 0%; } 92% { opacity: 1; } 100% { opacity: 0; offset-distance: 100%; } }
 .show .fc-g { opacity: .85; }
 :root:not([data-dark="1"]) .fs { background: linear-gradient(170deg, #26276f, #181a4f); }
 @media (prefers-reduced-motion: reduce) {

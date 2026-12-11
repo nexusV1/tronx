@@ -193,7 +193,7 @@
   function foroPanelUrls() { foroUrls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch { /* ya liberada */ } }); foroUrls = []; }
   function foroPaintTabs() { Array.prototype.forEach.call(foTabs.children, function (b) { var srtB = b.dataset.k === "_sort", on = srtB ? foroSort === "top" : b.dataset.k === foroTab; b.classList.toggle("on", on); if (srtB) b.setAttribute("aria-pressed", on ? "true" : "false"); else b.setAttribute("aria-selected", on ? "true" : "false"); }); }
   /* números del Foro bajo el botón del menú: me gusta, visitas y comentarios de tus publicaciones */
-  var FO_STATS = "tronx.foro.stats", foStAt = 0, foStT = 0, foStTm = [];
+  var FO_STATS = "tronx.foro.stats", foStAt = 0, foStT = 0, foIdT = 0, foStTm = [];
   function foroStatsCache() { try { var o = JSON.parse(localStorage.getItem(FO_STATS) || "null"); return o && o.u === (foroS && foroS.uid) ? o : null; } catch (e) { return null; } }
   function foroStatsFmt(x) { return x >= 10000 ? (Math.round(x / 100) / 10).toString().replace(".", ",") + " mil" : String(x); }
   /* cada número empieza a contar cuando su tarjeta aparece */
@@ -239,11 +239,21 @@
   }
   function foroMenuStats() {
     var li = $("mnForoLi"), box = $("mnForoStats"); if (!li || !box) return;
-    clearTimeout(foStT); foStTm.forEach(clearTimeout); foStTm = []; li.classList.remove("show");
+    clearTimeout(foStT); foStTm.forEach(clearTimeout); foStTm = []; li.classList.remove("show"); clearInterval(foIdT);
     if (!foroS) { li.classList.remove("fc-on"); return; }
     var cached = foroStatsCache(), zero = { l: 0, v: 0, c: 0 };
     li.classList.add("fc-on"); foroStatsPaint(cached || zero, zero, true);
-    foStT = setTimeout(function () { foroCircuit(); li.classList.add("show"); }, 420);
+    foStT = setTimeout(function () {
+      foroCircuit(); li.classList.add("show");
+      /* chispa ocasional por los circuitos: se lanza de a una con un temporizador (una animación infinita mantenía la tarjeta repintándose todo el tiempo) */
+      var ids = ["iv", "il", "ic"], ik = 0; clearInterval(foIdT);
+      foIdT = setInterval(function () {
+        if (!li.isConnected || !li.classList.contains("show")) { clearInterval(foIdT); return; }
+        if (!li.offsetParent) return;
+        var e = li.querySelector(".fc-id." + ids[ik++ % 3]); if (!e) return;
+        e.classList.add("go"); e.addEventListener("animationend", function () { e.classList.remove("go"); }, { once: true });
+      }, 7000);
+    }, 420);
     if (Date.now() - foStAt < 45000) return;
     foStAt = Date.now();
     foroApi("GET", "/rest/v1/posts?select=likes_count,comments_count,views_count&author=eq." + foroS.uid + "&limit=1000").then(function (r) {

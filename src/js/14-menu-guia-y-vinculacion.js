@@ -13,7 +13,7 @@
   function updateMenuBadge() { $("mbDot").hidden = !(backupOverdue() || newsUnseen()); }
   function renderMenu() {
     var p = getProfile(), st = universeStats(), over = backupOverdue();
-    paintAvatar($("mnAv"), p); frApply($("mnAv").parentNode, $("mnAv"), frEq(), 60);
+    paintAvatar($("mnAv"), p); frApply($("mnAv").parentNode, $("mnAv"), frEq(), 60, true);
     $("mnName").textContent = p.name || "Explorador"; mxPinTag($("mnName"), 18);
     var lv = maxLevel();
     $("mnRank").textContent = "Nivel " + lv.L + " · " + lv.title;

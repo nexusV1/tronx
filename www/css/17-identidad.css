@@ -30,8 +30,9 @@
 /* Génesis: hexágono apuntado, borde dorado y cielo violeta */
 
 /* verificación dorada */
-.vfy { flex: none; display: inline-flex; padding: 0; border: 0; background: none; cursor: pointer; vertical-align: middle; filter: drop-shadow(0 0 4px rgba(255, 200, 60, 0.7)); -webkit-tap-highlight-color: transparent; }
+.vfy { flex: none; display: inline-flex; padding: 0; border: 0; background: none; cursor: pointer; vertical-align: middle; -webkit-tap-highlight-color: transparent; }
 .vfy svg { display: block; overflow: visible; }
+.ve:nth-of-type(even) { display: none; }
 .ve { fill: url(#vfe); transform-box: fill-box; transform-origin: center; opacity: 0; animation: vember 2.4s ease-out infinite; }
 @keyframes vember { 0% { transform: translate(0, 0) scale(1); opacity: 0; } 12% { opacity: 1; } 55% { opacity: .9; transform: translate(calc(var(--dx) * .6), calc(var(--dy) * .55)) scale(.85); } 100% { transform: translate(var(--dx), var(--dy)) scale(.15); opacity: 0; } }
 .vau { transform-box: fill-box; transform-origin: center; animation: vaura 3s ease-in-out infinite; }
@@ -170,3 +171,7 @@
 @keyframes idinc { from { opacity: 0; transform: translateY(14px) scale(.92); } }
 @keyframes idinh { 0%, 100% { transform: scale(.9); opacity: .7; } 50% { transform: scale(1.05); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .idin, .idin-c, .idin-h { animation: none; } }
+
+.md.md-p, .md.md-p * { animation-play-state: paused !important; }
+/* medallas pequeñas del perfil: solo brillo y destellos; el resto de sus animaciones es innecesario a ese tamaño y cuesta mucho */
+.pf-mini .md *:not(.mz-tw):not(.mz-shine) { animation: none !important; }
