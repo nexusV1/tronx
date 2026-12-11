@@ -2,6 +2,7 @@
 /* nombre + placa + pines + verificación */
 .pf-id h2, .fo-who b, .iv-name { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px 6px; max-width: 100%; }
 .pf-id h2:has(.np:not(.np-0)) { font-size: 21px; }
+.pf-id h2:has(.np.np-genesis:not(.np-0)) { font-size: 15.5px; }
 .fo-who b { display: flex; flex-wrap: nowrap; overflow: visible; white-space: normal; }
 .pf-id h2 .nmpin, .fo-who b .nmpin, .iv-name .nmpin, .fo-cw b .nmpin { margin-left: 0; flex: none; }
 .np { position: relative; display: inline-flex; align-items: center; min-width: 0; max-width: 100%; flex: 0 1 auto; }
@@ -27,16 +28,24 @@
 .np-cosmos::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle at 30% 70%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 70% 25%, #fff 0 1px, transparent 1.6px); opacity: 0.2; animation: nptw 2.6s ease-in-out infinite; }
 @keyframes nptw { 50% { opacity: 1; } }
 /* Génesis: hexágono apuntado, borde dorado y cielo violeta */
-.np-genesis { padding: 0.2em 1.2em !important; border-radius: 0 !important; margin-left: 5px !important; background: linear-gradient(100deg, #FFF1B0, #FFB522 9%, #A65300 17%, #8500FF 34%, #E040FF 50%, #8500FF 66%, #A65300 83%, #FFB522 91%, #FFF1B0); clip-path: polygon(0.7em 0, calc(100% - 0.7em) 0, 100% 50%, calc(100% - 0.7em) 100%, 0.7em 100%, 0 50%); filter: none; }
-.np-genesis::before { content: ""; position: absolute; inset: 1.8px; z-index: -1; clip-path: polygon(0.7em 0, calc(100% - 0.7em) 0, 100% 50%, calc(100% - 0.7em) 100%, 0.7em 100%, 0 50%); background: radial-gradient(circle at 0.62em 50%, #F8C4FF 0 1px, #E040FF 2px, transparent 4px), radial-gradient(circle at calc(100% - 0.62em) 50%, #F8C4FF 0 1px, #E040FF 2px, transparent 4px), radial-gradient(ellipse at 50% 0, rgba(224, 64, 255, 0.55), transparent 70%), radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.9) 0 .8px, transparent 1.4px), radial-gradient(circle at 76% 66%, rgba(255, 224, 120, 0.9) 0 .8px, transparent 1.4px), linear-gradient(180deg, #4a10b0, #1a0545 55%, #2e0a7a); }
-.np-genesis::after { z-index: 0; }
-.np-genesis .np-t { color: #fff; text-shadow: 0 0 8px #b98cff, 0 0 14px rgba(185, 140, 255, 0.6); font-style: italic; }
-.np-genesis .np-t.nm-led { font-style: normal; }
-.np-genesis.np-a { overflow: visible; }
 
 /* verificación dorada */
 .vfy { flex: none; display: inline-flex; padding: 0; border: 0; background: none; cursor: pointer; vertical-align: middle; filter: drop-shadow(0 0 4px rgba(255, 200, 60, 0.7)); -webkit-tap-highlight-color: transparent; }
 .vfy svg { display: block; }
+
+/* Génesis: placa de nebulosa con doble filo violeta y puntas de flecha */
+.np-genesis { position: relative; padding: 0.28em 1.75em !important; margin: 0 1em 0 1.15em !important; border-radius: 0 !important; background: none !important; clip-path: none !important; overflow: visible !important; flex: 0 1 auto; min-width: 7.8em; display: inline-flex; align-items: center; justify-content: center; filter: drop-shadow(0 0 6px rgba(170, 70, 255, 0.85)); }
+.np-genesis::before, .np-genesis::after { content: none !important; }
+.np-genesis i { position: absolute; display: block; pointer-events: none; }
+.ng-o { inset: 0; z-index: 0; clip-path: polygon(.8em 0, calc(100% - .8em) 0, 100% 50%, calc(100% - .8em) 100%, .8em 100%, 0 50%); background: linear-gradient(180deg, #f4dcff, #d08cff 45%, #f0c8ff); }
+.ng-i { inset: 1.1px; z-index: 0; overflow: hidden; clip-path: polygon(.78em 0, calc(100% - .78em) 0, 100% 50%, calc(100% - .78em) 100%, .78em 100%, 0 50%); background: linear-gradient(180deg, #b35cff, #8a2cff 50%, #c470ff); }
+.ng-i::before { content: ""; position: absolute; inset: 1.3px; clip-path: polygon(.74em 0, calc(100% - .74em) 0, 100% 50%, calc(100% - .74em) 100%, .74em 100%, 0 50%); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.5' stop-color='%23e9d2ff'/%3E%3Cstop offset='1' stop-color='%23b070ff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='10' cy='10' r='10' fill='url(%23g)' opacity='.55'/%3E%3Cpath d='M10 1.5L15.5 10 10 18.5 4.5 10Z' fill='%23fbf4ff'/%3E%3C/svg%3E") no-repeat left .55em center / .6em, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.5' stop-color='%23e9d2ff'/%3E%3Cstop offset='1' stop-color='%23b070ff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='10' cy='10' r='10' fill='url(%23g)' opacity='.55'/%3E%3Cpath d='M10 1.5L15.5 10 10 18.5 4.5 10Z' fill='%23fbf4ff'/%3E%3C/svg%3E") no-repeat right .55em center / .6em, radial-gradient(circle at 24% 28%, rgba(255, 255, 255, 0.85) 0 .5px, transparent 1.1px), radial-gradient(circle at 58% 70%, rgba(215, 190, 255, 0.8) 0 .5px, transparent 1.1px), radial-gradient(circle at 80% 30%, rgba(255, 255, 255, 0.8) 0 .5px, transparent 1px), radial-gradient(circle at 40% 22%, rgba(190, 150, 255, 0.7) 0 .5px, transparent 1px), radial-gradient(ellipse at 50% 135%, rgba(160, 70, 255, 0.6), transparent 62%), radial-gradient(ellipse at 18% 40%, rgba(90, 60, 200, 0.35), transparent 60%), linear-gradient(180deg, #0f1138, #171045 60%, #1d0f55); }
+.ng-i::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 38%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent); transform: translateX(-130%); animation: npsw 4.2s ease-in-out infinite; }
+.ng-l, .ng-r { top: -4%; bottom: -4%; width: 1.05em; z-index: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 56' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e6ccff'/%3E%3Cstop offset='1' stop-color='%239b5cff'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238f4cf2'/%3E%3Cstop offset='1' stop-color='%234d1fc0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M23 1L1 28H9L23 13Z' fill='url(%23a)'/%3E%3Cpath d='M1 28L23 55V43L9 28Z' fill='url(%23b)'/%3E%3Cpath d='M23 1L1 28' stroke='%23fff' stroke-opacity='.6' stroke-width='.8' fill='none'/%3E%3C/svg%3E") center / 100% 100% no-repeat; filter: drop-shadow(0 0 2px rgba(190, 120, 255, 0.7)); }
+.ng-l { left: -1.1em; }
+.ng-r { right: -1.1em; transform: scaleX(-1); }
+.np-genesis .np-t { z-index: 1; padding-right: 0.1em; flex: 0 1 auto; color: #f6eeff; font-style: italic; font-weight: 800; text-shadow: 0 2px 3px rgba(20, 0, 70, 0.85), 0 0 9px rgba(185, 140, 255, 0.55); }
+.np-genesis .np-t.nm-led { font-style: normal; }
 
 /* títulos */
 .pf-tt { margin-top: 6px; }
@@ -54,17 +63,25 @@
 .tt-tiempo { --c: #d58cff; --b: rgba(194, 91, 255, 0.16); box-shadow: 0 0 10px rgba(194, 91, 255, 0.35); }
 .tt-navideno { --c: #ff8a8a; --b: rgba(255, 70, 70, 0.14); box-shadow: 0 0 10px rgba(255, 90, 90, 0.35); }
 .tt-leyenda { --c: #ffd25a; --b: rgba(255, 210, 90, 0.14); box-shadow: 0 0 12px rgba(255, 210, 90, 0.4); }
-.tt-fundador { --c: #FFB522; padding: 4px 11px; color: #FFE078; background: linear-gradient(90deg, #783400, #A65300 7%, #310064 20%, #4a10b0 50%, #310064 80%, #A65300 93%, #783400); border-width: 1.5px; border-color: #FFB522; box-shadow: 0 0 12px rgba(133, 0, 255, 0.75), inset 0 0 9px rgba(224, 64, 255, 0.4), inset 0 1px 0 rgba(255, 241, 176, 0.6); text-shadow: 0 0 6px rgba(224, 64, 255, 0.9), 0 1px 1px #310064; }
-.tt-fundador.sm { padding: 1px 9px; }
+
+/* Fundador de Tronx: marco vectorial trazado de la referencia */
+.tt-fundador { position: relative; display: inline-block; flex: none; width: 17.9em; height: 2.65em; max-width: none; font-size: 10.2px; padding: 0; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; filter: drop-shadow(0 0 4px rgba(255, 150, 30, 0.5)); }
+.tt-fundador svg.tf { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tt-fundador .tt-t { position: absolute; left: 25.3%; width: 63.6%; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; z-index: 1; color: #f7eac4; font-weight: 700; font-size: 1.16em; letter-spacing: .01em; transform: scaleX(.91); text-shadow: 0 0 7px rgba(255, 196, 90, 0.38), 0 1px 2px rgba(0, 0, 0, 0.7); overflow: visible; text-overflow: clip; white-space: nowrap; }
+.tt-fundador.tt-a::after { display: none; }
+.tt-fundador.sm { font-size: 7.4px; }
+.tf-sw { animation: tfsw 4.6s ease-in-out infinite; }
+@keyframes tfsw { 0%, 30% { transform: translateX(0); } 75%, 100% { transform: translateX(450px); } }
+@media (prefers-reduced-motion: reduce) { .tf-sw { animation: none; opacity: 0; } }
 
 /* Sello Génesis */
-.pf-seal { flex: none; align-self: flex-start; margin: 44px -4px 0 -6px; padding: 0; border: 0; background: none; width: 60px; height: 60px; cursor: pointer; filter: drop-shadow(0 0 8px rgba(133, 0, 255, 0.85)); animation: sgfl 4.4s ease-in-out infinite; -webkit-tap-highlight-color: transparent; }
+.pf-seal { flex: none; align-self: flex-start; margin: 44px -4px 0 -6px; padding: 0; border: 0; background: none; width: 66px; height: 50px; cursor: pointer; filter: drop-shadow(0 0 8px rgba(133, 0, 255, 0.85));  -webkit-tap-highlight-color: transparent; }
 .pf-seal[hidden] { display: none; }
 .pf-seal svg { display: block; overflow: visible; }
 @keyframes sgfl { 50% { transform: translateY(-4px); } }
-.sg-hl { animation: sghl 3.4s linear infinite; }
+.sg-hl { animation: none; }
 @keyframes sghl { to { stroke-dashoffset: -100; } }
-.sg-tw { animation: sgtw 2.6s ease-in-out infinite; }
+.sg-tw { animation: none; }
 .sg-tw.d2 { animation-delay: -0.7s; } .sg-tw.d3 { animation-delay: -1.3s; } .sg-tw.d4 { animation-delay: -1.9s; }
 @keyframes sgtw { 0%, 100% { opacity: 0.15; } 50% { opacity: 1; } }
 
@@ -105,7 +122,6 @@
 @media (prefers-reduced-motion: reduce) { .np-a::after, .tt-a::after, .np-pulso::before, .np-cosmos::before, .sg-hl, .sg-tw, .pf-seal, .pf-sep::after, .pf-sep svg { animation: none; } }
 .idin-i svg { width: 84px; height: 84px; }
 .fo-who .tt .tt-t, .fo-cw .tt .tt-t, .iv-pv .tt .tt-t { font-size: inherit; color: inherit; }
-.np-genesis .np-t { padding-right: 0.15em; }
 .iv-pv .tt { align-self: center; }
 
 /* marco Origen: reflejo que recorre el oro de vez en cuando */
@@ -120,10 +136,12 @@
 .fr .fr-cs { animation: frcs 4.2s ease-in-out infinite; opacity: 0; }
 @keyframes frcs { 0%, 58%, 100% { opacity: 0; } 70% { opacity: .85; } 82% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .fr .fr-cs { animation: none; opacity: 0; } }
-.sg-gl { animation: sggl 5.2s cubic-bezier(.45, 0, .25, 1) infinite; }
-@keyframes sggl { 0%, 50% { transform: translateX(0); } 88%, 100% { transform: translateX(150px); } }
-.sg-hz { animation: sghz 3.6s ease-in-out infinite; }
+.sg-gl { animation: sggl 8s cubic-bezier(.4, 0, .3, 1) infinite; }
+@keyframes sggl { 0%, 62% { transform: translateX(0); } 90%, 100% { transform: translateX(150px); } }
+.sg-hz { animation: none; }
 @keyframes sghz { 50% { opacity: 0.55; } }
-.sg-gem { animation: sggm 2.4s ease-in-out infinite; }
+.sg-gem { animation: none; }
 @keyframes sggm { 50% { opacity: 0.7; } }
 @media (prefers-reduced-motion: reduce) { .sg-gl, .sg-hz, .sg-gem { animation: none; } .sg-gl { opacity: 0; } }
+@keyframes tgsw { 0%, 30% { background-position: left .95em center, right .95em center, 130% 0, 0 0, 0 0; } 75%, 100% { background-position: left .95em center, right .95em center, -30% 0, 0 0, 0 0; } }
+@media (prefers-reduced-motion: reduce) { .tt-fundador .tg-i::after { animation: none; } }
