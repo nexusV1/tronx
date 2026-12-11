@@ -147,6 +147,7 @@ El número tiene la forma `X.Y.Z` y el último número (`Z`) cuenta cuántas cos
 
 ## Cambios
 
+- **1.83.9**: Insignia de verificado dorada con chispas y ventanas informativas del verificado y del Sello Génesis rediseñadas.
 - **1.83.8**: Título y sello de fundador rediseñados con más detalle (borde, corona, letras y brillo).
 - **1.83.7**: Próximamente placas de nombre y títulos en la Tienda, perfil rediseñado, verificación de fundador, marco Origen e íconos nuevos en la Tienda.
 - **1.83.5**: Optimización: el perfil ya no se traba al escribir nombre y descripción, y el explorador abre más rápido.

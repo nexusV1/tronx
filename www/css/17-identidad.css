@@ -31,7 +31,14 @@
 
 /* verificación dorada */
 .vfy { flex: none; display: inline-flex; padding: 0; border: 0; background: none; cursor: pointer; vertical-align: middle; filter: drop-shadow(0 0 4px rgba(255, 200, 60, 0.7)); -webkit-tap-highlight-color: transparent; }
-.vfy svg { display: block; }
+.vfy svg { display: block; overflow: visible; }
+.ve { fill: url(#vfe); transform-box: fill-box; transform-origin: center; opacity: 0; animation: vember 2.4s ease-out infinite; }
+@keyframes vember { 0% { transform: translate(0, 0) scale(1); opacity: 0; } 12% { opacity: 1; } 55% { opacity: .9; transform: translate(calc(var(--dx) * .6), calc(var(--dy) * .55)) scale(.85); } 100% { transform: translate(var(--dx), var(--dy)) scale(.15); opacity: 0; } }
+.vau { transform-box: fill-box; transform-origin: center; animation: vaura 3s ease-in-out infinite; }
+@keyframes vaura { 0%, 100% { transform: scale(.85); opacity: .25; } 50% { transform: scale(1.05); opacity: .5; } }
+.vsh { animation: vsh 4.2s cubic-bezier(.4, 0, .3, 1) infinite; }
+@keyframes vsh { 0%, 55% { transform: translateX(0) skewX(-20deg); } 85%, 100% { transform: translateX(46px) skewX(-20deg); } }
+@media (prefers-reduced-motion: reduce) { .ve { animation: none; opacity: 0; } .vau, .vsh { animation: none; } }
 
 /* Génesis: placa de nebulosa con doble filo violeta y puntas de flecha */
 .np-genesis { position: relative; padding: 0.28em 1.75em !important; margin: 0 1em 0 1.15em !important; border-radius: 0 !important; background: none !important; clip-path: none !important; overflow: visible !important; flex: 0 1 auto; min-width: 7.8em; display: inline-flex; align-items: center; justify-content: center; filter: drop-shadow(0 0 6px rgba(170, 70, 255, 0.85)); }
@@ -97,12 +104,6 @@
 .pf-id p { margin-top: 6px; }
 
 /* ventana informativa */
-.idin { position: fixed; inset: 0; z-index: 500; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(6, 4, 20, 0.72); }
-.idin-c { width: min(340px, 100%); padding: 24px 20px 18px; border-radius: 22px; text-align: center; background: var(--raised, #1c1840); border: 1px solid rgba(255, 210, 90, 0.5); box-shadow: 0 0 30px -6px rgba(255, 200, 60, 0.45); color: var(--ink, #fff); }
-.idin-i { display: grid; place-items: center; margin-bottom: 8px; }
-.idin-n { display: block; font-size: 18px; margin-bottom: 8px; }
-.idin-c p { margin: 0 0 16px; font-size: 14px; line-height: 1.5; color: var(--muted, #b9b6dd); }
-.idin-b { padding: 10px 22px; border: 0; border-radius: 999px; background: var(--accent, #7c5cff); color: #fff; font: inherit; font-weight: 700; }
 
 /* Tienda e Inventario */
 .id-sg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
@@ -120,7 +121,6 @@
 .fo-who .tt.sm { margin-top: 2px; }
 @media (max-width: 360px) { .pf-head { position: relative; } .pf-seal { position: absolute; right: -6px; top: -2px; margin: 0; width: 50px; height: 50px; } .pf-id h2 { padding-right: 0; } .np:not(.np-0) { padding: 0.1em 0.6em; } }
 @media (prefers-reduced-motion: reduce) { .np-a::after, .tt-a::after, .np-pulso::before, .np-cosmos::before, .sg-hl, .sg-tw, .pf-seal, .pf-sep::after, .pf-sep svg { animation: none; } }
-.idin-i svg { width: 84px; height: 84px; }
 .fo-who .tt .tt-t, .fo-cw .tt .tt-t, .iv-pv .tt .tt-t { font-size: inherit; color: inherit; }
 .iv-pv .tt { align-self: center; }
 
@@ -145,3 +145,28 @@
 @media (prefers-reduced-motion: reduce) { .sg-gl, .sg-hz, .sg-gem { animation: none; } .sg-gl { opacity: 0; } }
 @keyframes tgsw { 0%, 30% { background-position: left .95em center, right .95em center, 130% 0, 0 0, 0 0; } 75%, 100% { background-position: left .95em center, right .95em center, -30% 0, 0 0, 0 0; } }
 @media (prefers-reduced-motion: reduce) { .tt-fundador .tg-i::after { animation: none; } }
+
+/* Ventana informativa del Sello y la insignia de verificación */
+.idin { position: fixed; inset: 0; z-index: 500; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(5, 3, 18, 0.78); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); animation: idinf .22s ease-out; }
+.idin-c { --ia: 255, 200, 60; position: relative; width: min(330px, 100%); padding: 18px 22px 22px; border-radius: 26px; text-align: center; color: var(--ink, #fff); background: radial-gradient(120% 70% at 50% 0%, rgba(var(--ia), .2), transparent 62%), linear-gradient(180deg, #1d1840, #120f2c); border: 1px solid rgba(var(--ia), .55); box-shadow: 0 0 0 1px rgba(0, 0, 0, .5), 0 18px 50px -10px rgba(0, 0, 0, .8), 0 0 40px -8px rgba(var(--ia), .55); animation: idinc .34s cubic-bezier(.2, .9, .3, 1.2); }
+.idin-s { --ia: 150, 100, 255; }
+.idin-k { display: inline-block; margin-bottom: 6px; padding: 3px 11px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: rgb(var(--ia)); background: rgba(var(--ia), .12); border: 1px solid rgba(var(--ia), .4); }
+.idin-i { position: relative; display: grid; place-items: center; height: 118px; margin-bottom: 4px; }
+.idin-h { position: absolute; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, rgba(var(--ia), .5), transparent 66%); animation: idinh 3s ease-in-out infinite; }
+.idin-g { position: relative; display: grid; place-items: center; }
+.idin-i svg { width: 90px; height: 90px; overflow: visible; }
+.idin-s .idin-i svg { width: 112px; height: 84px; }
+.idin-n { display: block; font-size: 20px; font-weight: 800; letter-spacing: .01em; }
+.idin-d { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 0 12px; }
+.idin-d i { flex: 1; max-width: 70px; height: 1px; background: linear-gradient(90deg, transparent, rgba(var(--ia), .8)); }
+.idin-d i:last-child { transform: scaleX(-1); }
+.idin-d em { width: 7px; height: 7px; transform: rotate(45deg); background: rgb(var(--ia)); box-shadow: 0 0 8px rgba(var(--ia), .9); }
+.idin-c p { margin: 0 0 14px; font-size: 14px; line-height: 1.55; color: var(--muted, #bdb9e3); }
+.idin-t { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 18px; }
+.idin-t span { padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; color: rgb(var(--ia)); background: rgba(var(--ia), .1); border: 1px solid rgba(var(--ia), .3); }
+.idin-b { width: 100%; padding: 12px 22px; border: 0; border-radius: 14px; font: inherit; font-weight: 800; letter-spacing: .02em; color: #fff; background: linear-gradient(180deg, #9a7bff, #6a46f0); box-shadow: 0 6px 18px -6px rgba(106, 70, 240, .8), inset 0 1px 0 rgba(255, 255, 255, .35); }
+.idin-v .idin-b { color: #2a1a00; background: linear-gradient(180deg, #ffe46b, #f0ab10); box-shadow: 0 6px 18px -6px rgba(240, 171, 16, .8), inset 0 1px 0 rgba(255, 255, 255, .5); }
+@keyframes idinf { from { opacity: 0; } }
+@keyframes idinc { from { opacity: 0; transform: translateY(14px) scale(.92); } }
+@keyframes idinh { 0%, 100% { transform: scale(.9); opacity: .7; } 50% { transform: scale(1.05); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .idin, .idin-c, .idin-h { animation: none; } }
