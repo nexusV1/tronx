@@ -147,6 +147,7 @@ El número tiene la forma `X.Y.Z` y el último número (`Z`) cuenta cuántas cos
 
 ## Cambios
 
+- **1.84.3**: Vuelve la pestaña Eventos de MAX (sin eventos activos) y novedades del fin del evento GTA VI.
 - **1.84.2**: Fin del evento GTA VI: puntos SEIS convertidos en estrellas, sobres en el Inventario y limpieza del evento.
 - **1.84.1**: Solo se muestran los marcos que tenés conseguidos.
 - **1.84.0**: Optimización: el perfil y el explorador usan menos procesador (medallas, tarjeta del Foro y marco del menú).

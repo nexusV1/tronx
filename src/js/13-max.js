@@ -892,7 +892,7 @@ function mxBadgeSvg(k, px, u) {
     var lv = maxLevel(), m = getMax(), c = mxCtx(); box.textContent = "";
     $("mxBal").textContent = "⭐ " + fmtMx(m.stars);
     var rdy = mxReady(); $("mxDot").hidden = !rdy;
-    $("mxTitle").textContent = { home: "MAX", shop: "Tienda", mis: "Misiones", lvl: "Niveles", news: "Novedades" }[mxTab];
+    $("mxTitle").textContent = { home: "MAX", shop: "Tienda", evt: "Eventos", mis: "Misiones", lvl: "Niveles", news: "Novedades" }[mxTab];
     document.querySelectorAll("#mxNav button").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.mx === mxTab ? "true" : "false"); });
     if (mxTab === "home") {
       var hero = mk("div", "mx-hero"); hero.appendChild(mk("small", null, "Tu nivel")); hero.appendChild(mk("h2", null, lv.title + " · Nivel " + lv.L));
@@ -1005,6 +1005,11 @@ function mxBadgeSvg(k, px, u) {
       box.appendChild(mk("p", "mx-note", "Pronto habrá más: pines, sobres, portadas, efectos de nombre y fondos. Tus estrellas: " + fmtMx(m.stars) + " ⭐"));
       syncCards();
       }
+    } else if (mxTab === "evt") {
+      var ev0 = mk("div", "mx-card"); ev0.style.textAlign = "center";
+      ev0.appendChild(mk("b", null, "No hay eventos activos"));
+      ev0.appendChild(mk("p", "mx-note", "Acá van a aparecer los eventos de Tronx con sus misiones y recompensas. Cuando haya uno nuevo, lo vas a ver en esta pestaña."));
+      box.appendChild(ev0);
     } else if (mxTab === "mis") {
       var ch = mk("div", "mx-chips"); [["d", "Diarias"], ["w", "Semanales"], ["s", "Rachas"]].forEach(function (a) { var b = mk("button", null, a[1]); b.type = "button"; b.setAttribute("aria-pressed", a[0] === mxMisTab ? "true" : "false"); b.addEventListener("click", function () { mxMisTab = a[0]; mxRender(); }); ch.appendChild(b); }); box.appendChild(ch);
       if (mxMisTab === "d") {
