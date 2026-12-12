@@ -423,7 +423,7 @@
  return [back,front,runs,live,evl]}});
   var FR_DEFS = '<defs><filter id="bl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter><filter id="bl2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>', frN = 0, FR_CLS = { gl: 1, cs: 1, pl: 1, gp: 1, spin: 1, spinr: 1, tw: 1, np: 1, hue: 1, run: 1, cdl: 1, fl2: 1, pl: 1, sway: 1, em2: 1, pw: 1, pop: 1, pb: 1 };
   function frById(id) { for (var i = 0; i < FR_LIST.length; i++) if (FR_LIST[i].id === id) return FR_LIST[i]; return null; }
-  function frEq() { var m = settings.max, f = m && m.eq && frById(m.eq.frame); return f && (!f.fx || idFounder()) ? m.eq.frame : ""; }
+  function frEq() { var m = settings.max, f = m && m.eq && frById(m.eq.frame); return f && (f.fx ? idFounder() : !!(m.inv && m.inv[f.id])) ? m.eq.frame : ""; /* solo se ve un marco que la persona tiene */ }
   function frMarkup(f) {
     var r = f.f(), u = "_" + (++frN);
     function fix(t) { return t.replace(/id="(\w+)"/g, 'id="$1' + u + '"').replace(/url\(#(\w+)\)/g, "url(#$1" + u + ")").replace(/class="([^"]+)"/g, function (a, c) { return 'class="' + c.split(" ").map(function (x) { return FR_CLS[x] ? "fr-" + x : x; }).join(" ") + '"'; }); }

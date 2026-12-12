@@ -147,6 +147,7 @@ El número tiene la forma `X.Y.Z` y el último número (`Z`) cuenta cuántas cos
 
 ## Cambios
 
+- **1.84.1**: Solo se muestran los marcos que tenés conseguidos.
 - **1.84.0**: Optimización: el perfil y el explorador usan menos procesador (medallas, tarjeta del Foro y marco del menú).
 - **1.83.9**: Insignia de verificado dorada con chispas y ventanas informativas del verificado y del Sello Génesis rediseñadas.
 - **1.83.8**: Título y sello de fundador rediseñados con más detalle (borde, corona, letras y brillo).
