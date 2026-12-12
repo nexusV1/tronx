@@ -1,5 +1,5 @@
   /* ---------- Inventario: marcos, pines y luces de nombre que ya conseguiste ----------
-     Acá se equipan y se quitan. Las compras y los premios siguen en la Tienda, los Eventos y el Camino. */
+     Acá se equipan y se quitan. Las compras y los premios siguen en la Tienda y en los sobres. */
   var ivEl = null, ivBody = null, ivTab = "fr";
   function ivBuild() {
     if (ivEl) return;
@@ -37,7 +37,7 @@
     var pns = MX_PINS.filter(function (q) { return !!m.pins[q.id]; });
     var lds = Object.keys(MX_LED).filter(function (k) { return !!m.inv["led_" + k]; });
     var nps = NP_LIST.filter(function (d) { return idOwned("np", d); }), tts = TT_LIST.filter(function (d) { return idOwned("tt", d); });
-    [["fr", "Marcos", frs.length], ["np", "Placas", nps.length], ["tt", "Títulos", tts.length], ["pn", "Pines", pns.length], ["ld", "Luces", lds.length]].forEach(function (t) {
+    [["fr", "Marcos", frs.length], ["np", "Placas", nps.length], ["tt", "Títulos", tts.length], ["pn", "Pines", pns.length], ["ld", "Luces", lds.length], ["pk", "Sobres", mxPkList(m).length]].forEach(function (t) {
       var c = fh("button", null, t[1] + " · " + t[2]); c.type = "button"; c.setAttribute("aria-pressed", t[0] === ivTab ? "true" : "false");
       c.addEventListener("click", function () { ivTab = t[0]; ivRender(); }); chips.appendChild(c);
     });
@@ -50,6 +50,17 @@
         var on = frEq() === f.id, t = ivTile(on, f.n, f.r, mxRc(f.r, f.c), function () { ivEquip("frame", on ? "" : f.id, on ? "Marco quitado" : "Marco equipado: " + f.n); });
         var a2 = fh("span", "iv-ta"); paintAvatar(a2, prof); t.box.appendChild(a2); frApply(t.box, a2, f.id, 52); gr.appendChild(t.b);
       });
+    } else if (ivTab === "pk") {
+      var pkl = mxPkList(m);
+      gr.className = "mx-pkl";
+      pkl.forEach(function (pk, qi) {
+        var c = fh("button", "mx-pkcard"); c.type = "button"; c.setAttribute("aria-label", "Abrir sobre de " + pk.s + (pk.s === 1 ? " estrella" : " estrellas"));
+        var w = fh("div"); w.innerHTML = mxPkSvg(pk.s, pk.mi ? "mi" : ""); c.appendChild(w.firstChild); c.appendChild(fh("b", null, pk.mi ? "Mítico" : pk.s + (pk.s === 1 ? " estrella" : " estrellas")));
+        c.addEventListener("click", function () { if (m.bk) { toast("Estás en modo prueba: restablecé tu nivel real para abrir sobres"); return; } mxPkHost = ivEl; mxPkAfter = function () { mxPkHost = null; mxPkAfter = null; ivRender(); try { renderMenu(); renderProfile(); } catch (e) { } }; mxPkOpenUi(qi); });
+        gr.appendChild(c);
+      });
+      if (pkl.length) { var ft = fh("p", "mx-note", "Cada sobre puede traer estrellas, XP, un pin y el marco GTA VI. Probabilidad del marco por sobre: 1★ " + String(MX_PK.tiers[1].fp).replace(".", ",") + " %, 2★ " + String(MX_PK.tiers[2].fp).replace(".", ",") + " %, 3★ " + String(MX_PK.tiers[3].fp).replace(".", ",") + " %, 4★ " + String(MX_PK.tiers[4].fp).replace(".", ",") + " %, 5★ " + String(MX_PK.tiers[5].fp).replace(".", ",") + " %, 6★ " + String(MX_PK.tiers[6].fp).replace(".", ",") + " %.");
+        ft.style.cssText = "grid-column:1/-1;margin:8px 4px 0"; gr.appendChild(ft); }
     } else if (ivTab === "np" || ivTab === "tt") {
       idInvTiles(gr, ivTab, prof);
     } else if (ivTab === "pn") {
@@ -65,12 +76,12 @@
     }
     if (!gr.children.length) {
       var em = fh("div", "iv-em");
-      em.appendChild(fh("b", null, ivTab === "fr" ? "Todavía no tenés marcos" : ivTab === "np" ? "Todavía no tenés placas de nombre" : ivTab === "tt" ? "Todavía no tenés títulos" : ivTab === "pn" ? "Todavía no tenés pines" : "Todavía no tenés luces de nombre"));
-      em.appendChild(fh("p", null, ivTab === "fr" ? "Conseguilos en la Tienda de MAX, en los Eventos o iniciando sesión en el Foro." : ivTab === "np" ? "Se compran en la Tienda de MAX, en la pestaña Placas." : ivTab === "tt" ? "Se compran en la Tienda de MAX o se ganan con logros y eventos." : ivTab === "pn" ? "Aparecen en los sobres de la Tienda de MAX y en los Eventos." : "Se ganan subiendo de nivel en el Camino SEIS."));
+      em.appendChild(fh("b", null, ivTab === "fr" ? "Todavía no tenés marcos" : ivTab === "np" ? "Todavía no tenés placas de nombre" : ivTab === "tt" ? "Todavía no tenés títulos" : ivTab === "pk" ? "No tenés sobres" : ivTab === "pn" ? "Todavía no tenés pines" : "Todavía no tenés luces de nombre"));
+      em.appendChild(fh("p", null, ivTab === "fr" ? "Conseguilos en la Tienda de MAX, en los sobres o iniciando sesión en el Foro." : ivTab === "np" ? "Se compran en la Tienda de MAX, en la pestaña Placas." : ivTab === "tt" ? "Se compran en la Tienda de MAX o se ganan con logros." : ivTab === "pn" ? "Aparecen al abrir sobres." : ivTab === "pk" ? "Los sobres que tengas se abren desde acá." : "Eran del evento GTA VI y ya no se consiguen."));
       gr.appendChild(em); gr.className = "iv-g emp";
     }
     b.appendChild(gr);
-    b.appendChild(fh("p", "iv-note", "Tocá un objeto para equiparlo y tocalo de nuevo para quitarlo. Lo que equipás se ve en tu perfil, en el menú y en el Foro."));
+    if (ivTab !== "pk") b.appendChild(fh("p", "iv-note", "Tocá un objeto para equiparlo y tocalo de nuevo para quitarlo. Lo que equipás se ve en tu perfil, en el menú y en el Foro."));
   }
   /* ---------- aviso animado al conseguir un marco ---------- */
   var ivRw = null;

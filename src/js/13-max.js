@@ -368,33 +368,25 @@
   }
   /* pantallas */
 
-  /* Evento GTA VI: sobres de la suerte (misiones), puntos SEIS y tienda del evento */
+  /* Sobres de la suerte del evento GTA VI (ya terminado): se abren desde el Inventario */
   var MX_PK = { tiers: [null,
-    { s: 1, xp: 5, st: 15, fp: 0.002, up: 0.45, sx: 2 }, { s: 2, xp: 12, st: 35, fp: 0.02, up: 0.35, sx: 3 }, { s: 3, xp: 25, st: 70, fp: 0.2, up: 0.25, sx: 5 },
-    { s: 4, xp: 40, st: 120, fp: 1, up: 0.15, sx: 8 }, { s: 5, xp: 70, st: 200, fp: 3, up: 0.08, sx: 12 }, { s: 6, xp: 120, st: 350, fp: 6, up: 0, sx: 20 } ], taps: 6, lvStep: 25, lvMax: 10 };
-  var MX_SHOP = { packs: [{ s: 1, c: 8 }, { s: 2, c: 20 }, { s: 3, c: 40 }], xch: [{ c: 20, st: 60, l: "⭐ 60" }, { c: 60, st: 200, l: "⭐ 200" }, { c: 20, xp: 40, l: "40 XP" }, { c: 60, xp: 130, l: "130 XP" }] };
+    { s: 1, xp: 5, st: 15, fp: 0.012, up: 0.45, sx: 2 }, { s: 2, xp: 12, st: 35, fp: 0.12, up: 0.35, sx: 3 }, { s: 3, xp: 25, st: 70, fp: 1.2, up: 0.25, sx: 5 },
+    { s: 4, xp: 40, st: 120, fp: 6, up: 0.15, sx: 8 }, { s: 5, xp: 70, st: 200, fp: 18, up: 0.08, sx: 12 }, { s: 6, xp: 120, st: 350, fp: 36, up: 0, sx: 20 } ], taps: 6, lvStep: 25, lvMax: 10 };
   var MX_PT = [null, { bg: "#1a0d45", gl: "#8f6bff", bd: "#ffffff" }, { bg: "#2b0f5a", gl: "#c25bff", bd: "#ffd9f6" }, { bg: "#4a1068", gl: "#ff4fa3", bd: "#ffc2dc" },
     { bg: "#5a1a4a", gl: "#ff7a5c", bd: "#ffd2a0" }, { bg: "#6a2038", gl: "#ffa63d", bd: "#ffe27a" }, { bg: "#240a5c", gl: "#ffd25a", bd: "#fff6c0" }];
   var STAR_P = "12,2 15.1,8.6 22.3,9.5 17,14.5 18.4,21.7 12,18.2 5.6,21.7 7,14.5 1.7,9.5 8.9,8.6";
-  var mxEvSel = "", mxEvTab = "mis", mxPkBusy = false, pkUid = 0;
+  var mxPkBusy = false, pkUid = 0;
   function rand01() { try { var a = new Uint32Array(1); (window.crypto || window.msCrypto).getRandomValues(a); return a[0] / 4294967296; } catch (e) { return Math.random(); } }
   function mxPkList(m) { if (!m.pk || typeof m.pk !== "object") m.pk = { n: 0, l: [] }; if (!Array.isArray(m.pk.l)) m.pk.l = []; return m.pk.l; }
   function mxSx(m) { if (!m.sx || typeof m.sx !== "object") m.sx = { p: 0, t: 0 }; return m.sx; }
-  /* el Cubo del Destino todavía no se puede conseguir ni abrir: se muestra como «Próximamente». Para activarlo, poné true. */
-  var MX_CB_ON = false;
-  var MX_LV = [{ n: 6, s: 1 }, { n: 16, x: 16 }, { n: 36, x: 26 }, { n: 66, x: 40 }, { n: 106, x: 66 }, { n: 206, s: 5, mx: 2 }, { n: 299, l: "gta" }].concat(MX_CB_ON ? [{ n: 366, c: 1 }] : []);
-  function mxLvProg(m) { var x = mxSx(m); if (typeof x.g !== "number") x.g = x.t || 0; return x.g; }
-  function mxLvReached(m) { var g = mxLvProg(m), n = 0; while (n < MX_LV.length && g >= MX_LV[n].n) n++; return n; }
-  function mxLvDone(m) { var x = mxSx(m); return Math.min(MX_LV.length, Math.max(0, x.lc | 0)); }
-  function mxSxAdd(m, n, prog) { var x = mxSx(m); mxLvProg(m); x.p = (x.p || 0) + n; x.t = (x.t || 0) + n; if (prog) x.g += n; }
   var MX_PINS = [
     { id: "sol", n: "Atardecer", r: "Común", w: 30 },
     { id: "gat", n: "Cocodrilo", r: "Común", w: 30 },
     { id: "cas", n: "Casete", r: "Raro", w: 15 },
     { id: "gta", n: "GTA", r: "Raro", w: 15 },
     { id: "pal", n: "Palmera", r: "Épico", w: 7 },
-    { id: "vi", n: "VI", r: "Legendario", w: 3 },
-    { id: "cub", n: "Cubo del Destino", r: "Mítico", w: 0 }];
+    { id: "vi", n: "VI", r: "Legendario", w: 3 }
+  ];
   var pinN = 0;
   function pinStk(I, px, u) {
     var D = "#12051f", VP = "M-15 -8H-3.4V-5.8H-5.6L-1.6 3.6L2.4 -5.8H.2V-8H11.8V-5.8H9.6L1.6 8H-4.8L-12.8 -5.8H-15Z", IP = "M13.4 -8H22.6V-5.8H20.4V5.8H22.6V8H13.4V5.8H15.6V-5.8H13.4Z", VI = VP + IP;
@@ -484,7 +476,6 @@
     return o + "</svg>";
   }
   function pinSvg(id, px) {
-    if (id === "cub") return cbPinSvg(px);
     var u = "pn" + (++pinN), D = "#12051f", I = ["sol", "gat", "cas", "gta", "pal", "vi"].indexOf(id); if (I === 5) return '<svg class="pin" width="' + px + '" height="' + px + '" viewBox="-2 -2 52 52" aria-hidden="true"><image href="img/pin-vi.webp" x="1.9" y="-.97" width="48.65" height="47.07"/></svg>'; if (I > 1) return pinStk(I, px, u); var tier = I < 2 ? 0 : I < 4 ? 1 : I === 4 ? 2 : 3;
     function poly(R, n, a0, k) { var o = ""; for (var i = 0; i < n; i++) { var a = (a0 + i * 360 / n) * Math.PI / 180; o += (i ? "L" : "M") + (24 + R * Math.cos(a)).toFixed(2) + " " + (24 + R * Math.sin(a)).toFixed(2); } return o + "Z"; }
     var teeth = ""; for (var i = 0; i < 40; i++) { var a = (i * 9) * Math.PI / 180, R = i % 2 ? 20.6 : 23.4; teeth += (i ? "L" : "M") + (24 + R * Math.cos(a)).toFixed(2) + " " + (24 + R * Math.sin(a)).toFixed(2); } teeth += "Z";
@@ -605,13 +596,6 @@
     mxLedApply(node, mxLedId());
     var o = node.querySelector(".nmpin"); if (o) o.remove();
     try { var m = getMax(), id = m.eq && m.eq.pin; if (!id || !m.pins[id] || !mxPinById(id)) return; var sp = el("span", "nmpin"); sp.innerHTML = pinSvg(id, px); sp.setAttribute("title", mxPinById(id).n); node.appendChild(sp); } catch (e) {}
-  }
-  function sixIco(px) {
-    var u = "sx" + px;
-    return '<svg class="six" width="' + px + '" height="' + px + '" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="' + u + 'a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a5cff"/><stop offset=".5" stop-color="#d93cc8"/><stop offset="1" stop-color="#ff2e93"/></linearGradient><linearGradient id="' + u + 'b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a1280"/><stop offset="1" stop-color="#6a1a8a"/></linearGradient><linearGradient id="' + u + 'v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffc2e6"/></linearGradient><g id="' + u + 'i"><path d="' + VI_D + '"/></g></defs>'
-      + '<circle cx="16" cy="16.8" r="14.6" fill="#14052a" fill-opacity=".45"/><circle cx="16" cy="16" r="14.6" fill="url(#' + u + 'a)"/><circle cx="16" cy="16" r="14.6" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.5"/>'
-      + '<circle cx="16" cy="16" r="11.2" fill="url(#' + u + 'b)" stroke="#ffb8e6" stroke-opacity=".75" stroke-width=".9"/><path d="M7 11.4Q16 4.6 25 11.4" stroke="#fff" stroke-opacity=".38" stroke-width="1.3" fill="none" stroke-linecap="round"/>'
-      + viSvg(u, 16, 16.4, .27) + '</svg>';
   }
   /* "VI" dibujado con trazos propios: se ve igual en cualquier celular, sin depender de fuentes */
   var VI_D = "M-26 -15H-14L-8 2L-2 -15H10L-2.4 15H-13.6Z M16 -15H27V15H16Z";
@@ -763,8 +747,9 @@
     return { bg: o + '<rect y="520" width="400" height="280" fill="url(#ss' + L + ')"/></svg>', fg: FG };
   }
   function mxCount(el, to, calm, pre) { if (calm) { el.textContent = pre + fmtMx(to); return; } var t0 = performance.now(), d = 800; (function f(t) { var k = Math.min(1, (t - t0) / d); el.textContent = pre + fmtMx(Math.round(to * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(f); })(t0); }
+  var mxPkHost = null, mxPkAfter = null; /* desde el Inventario el sobre se abre sobre esa pantalla */
   function mxPkOpenUi(idx) {
-    var m = getMax(), l = mxPkList(m), pk = l[idx]; if (!pk || mxPkBusy) return; mxPkBusy = true;
+    var m = getMax(), l = mxPkList(m), pk = l[idx]; if (!pk || mxPkBusy) return; mxPkBusy = true; var host = mxPkHost || $("max"), after = mxPkAfter;
     var TP = pk.mx || MX_PK.taps, calm = calmOn(), tms = [], ov = mk("div", "mx-pko"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", pk.mi ? "Sobre mítico" : "Sobre de la suerte"); if (pk.mi) { ov.setAttribute("data-mi", "1"); ov.appendChild(mk("p", "mx-pkmi", "MÍTICO · " + MX_MI_FP + " % de marco")); }
     function later(f, ms) { if (calm) ms = Math.min(ms, 80); tms.push(setTimeout(f, ms)); }
     var scn = null, scL = 0; function theme() { var t = pk.mi ? MX_MI : MX_PT[pk.s]; ov.style.setProperty("--bg", t.bg); ov.style.setProperty("--gl", t.gl); ov.setAttribute("data-s", pk.s); if (scL !== pk.s) { var old = scn; scL = pk.s; scn = mxSceneEl(pk.s); ov.insertBefore(scn, ov.firstChild); void scn.offsetWidth; scn.classList.add("on"); if (old) { old.classList.remove("on"); later(function () { old.remove(); }, 1400); } } }
@@ -775,7 +760,7 @@
     var sr = mk("div", "mx-pks"); for (var i = 0; i < 6; i++) { var si = mk("i"); si.style.setProperty("--n", i); si.innerHTML = '<svg viewBox="0 0 24 24"><polygon class="b" points="' + STAR_P + '"/><polygon class="hi" points="' + STAR_P + '" transform="translate(12 12.3) scale(.5) translate(-12 -12)"/></svg>'; sr.appendChild(si); } ov.appendChild(sr);
     var art = mk("button", "mx-pka"); art.type = "button"; art.setAttribute("aria-label", "Tocar el sobre para mejorarlo"); ov.appendChild(art);
     var hint = mk("p", "mx-pkh"), ct = mk("div", "mx-pkd"), acts = mk("div", "mx-pkac"), bo = mk("button");
-    for (var di = 0; di < TP; di++) ct.appendChild(el("i")); ov.appendChild(hint); ov.appendChild(ct); ov.appendChild(acts); $("max").appendChild(ov); $("max").classList.add("pkopen");
+    for (var di = 0; di < TP; di++) ct.appendChild(el("i")); ov.appendChild(hint); ov.appendChild(ct); ov.appendChild(acts); host.appendChild(ov); host.classList.add("pkopen");
     function sparks(host) { if (calm) return; var c = mk("span", "mx-stp"); for (var q = 0; q < 8; q++) { var b = el("b"), an = (q / 8) * 6.2832 + rand01() * .6, dd = 28 + rand01() * 26; b.style.setProperty("--x", Math.round(Math.cos(an) * dd) + "px"); b.style.setProperty("--y", Math.round(Math.sin(an) * dd) + "px"); if (q % 2) b.style.width = b.style.height = "5px"; c.appendChild(b); } host.appendChild(c); later(function () { c.remove(); }, 900); }
     function drawStars(prev) { sr.classList.toggle("full", pk.s === 6); for (var k = 0; k < 6; k++) { sr.children[k].className = k < pk.s ? "on" : ""; if (prev !== undefined && k >= prev && k < pk.s) { sr.children[k].classList.add("stn"); sparks(sr.children[k]); (function (n) { later(function () { n.classList.remove("stn"); }, 900); })(sr.children[k]); } } }
     function drawArt() { art.innerHTML = mxPkSvg(pk.s, pk.mi ? "mi" : ""); }
@@ -792,7 +777,7 @@
       else later(drawCt, calm ? 0 : 380);
       if (pk.t >= TP) later(openNow, up ? 1700 : 1000);
     }
-    function close() { tms.forEach(clearTimeout); ov.remove(); $("max").classList.remove("pkopen"); mxPkBusy = false; mxRender(); }
+    function close() { tms.forEach(clearTimeout); ov.remove(); host.classList.remove("pkopen"); mxPkBusy = false; if (after) after(); else mxRender(); }
     art.addEventListener("click", tap); x.addEventListener("click", close);
     var openNow = function () {
       if (ov.classList.contains("opening")) return; ov.classList.add("opening"); art.disabled = true; bo.disabled = true; hint.textContent = ""; ct.textContent = "";
@@ -804,7 +789,7 @@
         var hit = !mm.inv.gta6 && rand01() * 100 < (pk.mi ? MX_MI_FP : t.fp); if (hit) { mm.inv.gta6 = Date.now(); mm.eq.frame = "gta6"; }
         var pinGot = null, pinDup = false;
         if (MX_PIN.ch[pk.s] && rand01() * 100 < MX_PIN.ch[pk.s]) { pinGot = mxPinPick(); if (!mm.pins) mm.pins = {}; if (mm.pins[pinGot]) pinDup = true; else mm.pins[pinGot] = Date.now(); }
-        if (!pinGot) { mxSxAdd(mm, t.sx, true); grantXp(t.xp, t.st); }
+        if (!pinGot) grantXp(t.xp, t.st);
         maxSave(); $("mxBal").textContent = "⭐ " + fmtMx(getMax().stars);
         art.remove(); acts.textContent = ""; sr.classList.add("big"); fx.classList.add("rv");
         var h = mk("h2"), rw = mk("div", "mx-pkrw"), cnt = [];
@@ -822,265 +807,31 @@
           if (pinDup) ov.insertBefore(mk("span", "mx-pkpnd", "Ya lo tenías en tu colección"), hint);
         } else {
           ov.insertBefore(rw, hint);
-          var rows = [["st", "⭐", t.st, "Estrellas"], ["xp", "XP", t.xp, "Experiencia"], ["sx", "", t.sx, "Puntos SEIS"]];
-          rows.forEach(function (r, k) { var row = mk("div", "rr " + r[0]); row.style.animationDelay = (calm ? 0 : k * 0.22) + "s"; var ic = mk("span", "ic"); if (r[0] === "sx") ic.innerHTML = sixIco(26); else ic.textContent = r[1]; var tx = mk("div", "tx"), n = mk("b", "n", "+0"); tx.appendChild(n); tx.appendChild(mk("small", null, r[3])); row.appendChild(ic); row.appendChild(tx); rw.appendChild(row); cnt.push([n, r[2]]); });
+          var rows = [["st", "⭐", t.st, "Estrellas"], ["xp", "XP", t.xp, "Experiencia"]];
+          rows.forEach(function (r, k) { var row = mk("div", "rr " + r[0]); row.style.animationDelay = (calm ? 0 : k * 0.22) + "s"; var ic = mk("span", "ic"); ic.textContent = r[1]; var tx = mk("div", "tx"), n = mk("b", "n", "+0"); tx.appendChild(n); tx.appendChild(mk("small", null, r[3])); row.appendChild(ic); row.appendChild(tx); rw.appendChild(row); cnt.push([n, r[2]]); });
         }
         later(function () { cnt.forEach(function (c) { mxCount(c[0], c[1], calm, "+"); }); }, 150);
         var more = mxPkList(getMax()).length, b1 = mk("button", "mx-btn mx-pkb", more ? "Siguiente sobre (" + more + ")" : "Cerrar"), b2 = mk("button", "mx-btn", "Cerrar"); b1.type = b2.type = "button"; acts.appendChild(b1); if (more) acts.appendChild(b2);
-        b1.addEventListener("click", function () { if (more) { ov.remove(); $("max").classList.remove("pkopen"); mxPkBusy = false; mxPkOpenUi(0); } else close(); }); b2.addEventListener("click", close);
+        b1.addEventListener("click", function () { if (more) { ov.remove(); host.classList.remove("pkopen"); mxPkBusy = false; mxPkOpenUi(0); } else close(); }); b2.addEventListener("click", close);
       }, 1700);
     };
     draw();
     if (pk.t >= TP) later(openNow, 700);
   }
-  function mxLvClaim(k) {
-    var m = getMax(), lv = MX_LV[k]; if (m.bk || mxLvDone(m) !== k || k >= mxLvReached(m)) return;
-    if (lv.s && mxPkList(m).length >= 60) { toast("Tenés 60 sobres guardados: abrí alguno para reclamar"); return; }
-    mxSx(m).lc = k + 1;
-    if (lv.c) { m.cb = mxCbN(m) + 1; toast("Nivel " + (k + 1) + ": Cubo del Destino conseguido"); }
-    else if (lv.l) { m.inv["led_" + lv.l] = Date.now(); m.eq.led = lv.l; toast("Nivel " + (k + 1) + ": Luz Vice conseguida"); try { renderProfile(); renderMenu(); } catch (e) { } }
-    else if (lv.s) { mxPkGiveS(lv.s, lv.mx); toast("Nivel " + (k + 1) + ": sobre de " + lv.s + (lv.s === 1 ? " estrella" : " estrellas") + (lv.mx ? " especial" : "")); }
-    else { mxSxAdd(m, lv.x, false); maxSave(); toast("Nivel " + (k + 1) + ": +" + lv.x + " puntos SEIS"); }
-    maxSave(); mxRender();
-  }
-  function mxEvShop(box, m, test) {
-    var x = mxSx(m), g = mxLvProg(m), rch = mxLvReached(m), dn = mxLvDone(m);
-    var bal = mk("div", "mx-card mx-sxb"), ic = mk("div", "ic"); ic.innerHTML = sixIco(44); bal.appendChild(ic);
-    var tx = mk("div", "tx"); tx.appendChild(mk("small", null, "Tus puntos SEIS")); tx.appendChild(mk("b", null, fmtMx(x.p || 0))); bal.appendChild(tx); box.appendChild(bal);
-    var lc = mk("div", "mx-card"); lc.appendChild(mk("b", null, "Camino SEIS · Nivel " + rch + " / " + MX_LV.length));
-    var lo = rch ? MX_LV[rch - 1].n : 0, hi = rch < MX_LV.length ? MX_LV[rch].n : lo;
-    var pb = mk("div", "mx-pb"), pi = el("i"); pi.style.width = (rch >= MX_LV.length ? 100 : Math.round((g - lo) / (hi - lo) * 100)) + "%"; pb.appendChild(pi); lc.appendChild(pb);
-    lc.appendChild(mk("p", "mx-note", (rch >= MX_LV.length ? "¡Completaste todos los niveles! " : "Llevás " + fmtMx(g) + " puntos · faltan " + fmtMx(hi - g) + " para el nivel " + (rch + 1) + ". ") + "Solo suman los puntos SEIS de misiones y sobres; los que te dan los niveles no cuentan."));
-    MX_LV.forEach(function (lv, k) {
-      var st = k < dn ? "ok" : k < rch ? "rdy" : "", row = mk("div", "mx-lv " + st); row.appendChild(mk("span", "n", String(k + 1)));
-      var t = mk("div", "t"); t.appendChild(mk("b", null, lv.c ? "Cubo del Destino" : lv.l ? "Luz Vice" : lv.s ? "Sobre de " + lv.s + (lv.s === 1 ? " estrella" : " estrellas") + (lv.mx ? " especial" : "") : lv.x + " puntos SEIS")); t.appendChild(mk("small", null, lv.c ? "Necesitás " + lv.n + " · " + MX_CB_P + " % de conseguir un pin exclusivo" : lv.l ? "Necesitás " + lv.n + " · luz para tu nombre" : lv.mx ? "Necesitás " + lv.n + " · solo " + lv.mx + " toques para mejorarlo" : "Necesitás " + lv.n + " puntos")); row.appendChild(t);
-      if (k < dn) row.appendChild(mk("span", "dn", "✓ Reclamado"));
-      else { var bt = mk("button", "mx-btn", "Reclamar"); bt.type = "button"; bt.disabled = test || k !== dn || k >= rch; bt.addEventListener("click", function () { mxLvClaim(k); }); row.appendChild(bt); }
-      lc.appendChild(row);
-    });
-    if (!MX_CB_ON) { var sr = mk("div", "mx-lv"); sr.appendChild(mk("span", "n", String(MX_LV.length + 1))); var stx = mk("div", "t"); stx.appendChild(mk("b", null, "???")); stx.appendChild(mk("small", null, "Próximamente")); sr.appendChild(stx); lc.appendChild(sr); }
-    box.appendChild(lc);
-    function buy(cost, fn, label) { var mm = getMax(); if (mm.bk || mxSx(mm).p < cost) return; mxSx(mm).p -= cost; fn(mm); maxSave(); $("mxBal").textContent = "⭐ " + fmtMx(getMax().stars); toast(label); mxRender(); }
-    box.appendChild(mk("div", "mx-sec", "Sobres del evento"));
-    var g1 = mk("div", "mx-pkl"); MX_SHOP.packs.forEach(function (p) { var c = mk("button", "mx-pkcard"); c.type = "button"; var w = mk("div"); w.innerHTML = mxPkSvg(p.s); c.appendChild(w.firstChild); c.appendChild(mk("b", null, "Sobre de " + p.s + (p.s === 1 ? " estrella" : " estrellas"))); var pr = mk("span", "pr"); pr.innerHTML = sixIco(15) + " " + fmtMx(p.c); c.appendChild(pr); c.disabled = test || (x.p || 0) < p.c || mxPkList(m).length >= 60; c.addEventListener("click", function () { buy(p.c, function (mm) { mxPkList(mm).push({ s: p.s, t: 0 }); }, "Sobre de " + p.s + (p.s === 1 ? " estrella" : " estrellas") + " añadido"); }); g1.appendChild(c); }); box.appendChild(g1);
-    box.appendChild(mk("div", "mx-sec", "Intercambios"));
-    var g2 = mk("div", "mx-xch"); MX_SHOP.xch.forEach(function (p) { var c = mk("button", "mx-xc"); c.type = "button"; c.appendChild(mk("b", null, p.l)); var pr = mk("span", "pr"); pr.innerHTML = sixIco(15) + " " + fmtMx(p.c); c.appendChild(pr); c.disabled = test || (x.p || 0) < p.c; c.addEventListener("click", function () { buy(p.c, function () { grantXp(p.xp || 0, p.st || 0); }, "Intercambio hecho: " + p.l); }); g2.appendChild(c); }); box.appendChild(g2);
-    box.appendChild(mk("div", "mx-sec", "Luces"));
-    var ld = MX_LED.gta, lk = "led_gta", lcd = mk("div", "mx-card"), lpv = mk("div", "mx-ledp"), lnm = mk("span", null, (getProfile().name || "Explorador"));
-    mxLedApply(lnm, "gta"); lpv.appendChild(lnm); lcd.appendChild(lpv); lcd.appendChild(mk("b", null, ld.n)); lcd.appendChild(mk("p", "mx-note", "Una luz neón con los colores de GTA VI en las letras de tu nombre, en el perfil y en el menú. Premio del nivel 7 del Camino SEIS."));
-    var lbt = mk("button", "mx-btn"); lbt.type = "button";
-    if (m.inv[lk]) { var lon = m.eq.led === "gta"; lbt.textContent = lon ? "Quitar luz" : "Equipar"; lbt.addEventListener("click", function () { m.eq.led = lon ? "" : "gta"; maxSave(); toast(lon ? "Luz quitada" : "Luz equipada"); try { renderProfile(); renderMenu(); } catch (e) { } mxRender(); }); }
-    else { lbt.textContent = "Se consigue en el Camino SEIS · nivel 7"; lbt.disabled = true; }
-    lcd.appendChild(lbt); box.appendChild(lcd);
-    if (test) box.appendChild(mk("p", "mx-note", "Estás en modo prueba: restablecé tu nivel real para usar la tienda."));
-  }
-  var MX_EV_END = new Date(2026, 11, 17, 23, 59, 59, 999).getTime(), mxCdFns = [], mxCdT = 0;
-  function mxCdParts() { var ms = Math.max(0, MX_EV_END - Date.now()), t = Math.floor(ms / 1000); return { end: ms <= 0, d: Math.floor(t / 86400), h: Math.floor(t % 86400 / 3600), m: Math.floor(t % 3600 / 60), s: t % 60 }; }
-  function mxCdAdd(node, fn) {
-    fn(); mxCdFns.push([node, fn]);
-    if (!mxCdT) mxCdT = setInterval(function () {
-      mxCdFns = mxCdFns.filter(function (q) { return document.body.contains(q[0]); });
-      if (!mxCdFns.length) { clearInterval(mxCdT); mxCdT = 0; return; }
-      if (!document.hidden) mxCdFns.forEach(function (q) { q[1](); });
-    }, 1000);
-  }
-  function two(n) { return (n < 10 ? "0" : "") + n; }
-  function mxCdBox() {
-    var w = mk("div", "mx-cdw"), tt = mk("div", "mx-cdt", "El evento termina el 17 de diciembre"), g = mk("div", "mx-cd"), cells = [];
-    ["días", "horas", "minutos", "segundos"].forEach(function (lb) { var c = mk("div"), n = mk("b", null, "00"); c.appendChild(n); c.appendChild(mk("span", null, lb)); g.appendChild(c); cells.push(n); });
-    w.appendChild(tt); w.appendChild(g); w.setAttribute("role", "timer"); w.setAttribute("aria-label", "Tiempo restante del evento");
-    mxCdAdd(w, function () { var p = mxCdParts(); tt.textContent = p.end ? "Evento finalizado" : "El evento termina el 17 de diciembre"; w.classList.toggle("end", p.end); cells[0].textContent = p.d; cells[1].textContent = two(p.h); cells[2].textContent = two(p.m); cells[3].textContent = two(p.s); });
-    return w;
-  }
-  function mxCdLine() {
-    var l = mk("div", "mx-cdl");
-    mxCdAdd(l, function () { var p = mxCdParts(); l.textContent = p.end ? "Evento finalizado" : "Termina en " + p.d + " d " + two(p.h) + " h " + two(p.m) + " min " + two(p.s) + " s"; });
-    return l;
-  }
-  /* Misiones del evento: diarias y semanales (puntos SEIS + sobre) */
-  var MX_EVD = {
-    e1: { n: "Escribí 6 palabras", t: 6, e: "✍️", u: "palabras", g: function (c) { return c.wordsD; } },
-    e2: { n: "Escribí 66 letras", t: 66, e: "🔤", u: "letras", g: function (c) { return c.lettersD; } },
-    e3: { n: "Usá el modo Enfoque durante 6 minutos", t: 6, e: "🎯", u: "minutos", g: function (c) { return c.focusD; } },
-    e4: { n: "Escribí 66 palabras", t: 66, e: "📖", u: "palabras", g: function (c) { return c.wordsD; } },
-    e5: { n: "Completá 1 sesión del modo Enfoque", t: 1, e: "⏱️", u: "sesión", g: function (c) { return c.sessD; } },
-    e6: { n: "Tildá 6 casillas de una lista", t: 6, e: "☑️", u: "casillas", g: function (c) { return c.tasksD; } },
-    e7: { n: "Editá 3 notas", t: 3, e: "✏️", u: "ediciones", g: function (c) { return c.touchD; } },
-    e8: { n: "Creá 2 notas", t: 2, e: "📝", u: "notas", g: function (c) { return c.notesD; } },
-    e9: { n: "Creá 6 notas", t: 6, e: "🗒️", u: "notas", g: function (c) { return c.notesD; } },
-    e10: { n: "Escribí 166 palabras", t: 166, e: "📜", u: "palabras", g: function (c) { return c.wordsD; } }
-  };
-  var MX_EVW = {
-    f1: { n: "Creá 10 notas", t: 10, e: "🗂️", u: "notas", g: function (c) { return c.notesW; } },
-    f2: { n: "Escribí 1.500 palabras", t: 1500, e: "📚", u: "palabras", g: function (c) { return c.wordsW; } },
-    f3: { n: "Usá el modo Enfoque durante 45 minutos", t: 45, e: "🧘", u: "minutos", g: function (c) { return c.focusW; } },
-    f4: { n: "Escribí en 4 días distintos", t: 4, e: "🔥", u: "días", g: function (c) { return c.daysW; } },
-    f5: { n: "Completá 3 sesiones del modo Enfoque", t: 3, e: "⏳", u: "sesiones", g: function (c) { return c.sessW; } },
-    h1: { n: "Escribí 4.000 palabras", t: 4000, e: "🖋️", u: "palabras", g: function (c) { return c.wordsW; } },
-    h2: { n: "Creá 20 notas", t: 20, e: "🗃️", u: "notas", g: function (c) { return c.notesW; } },
-    h3: { n: "Usá el modo Enfoque durante 150 minutos", t: 150, e: "🏆", u: "minutos", g: function (c) { return c.focusW; } },
-    h4: { n: "Escribí los 7 días de la semana", t: 7, e: "🌟", u: "días", g: function (c) { return c.daysW; } },
-    h5: { n: "Completá 8 sesiones del modo Enfoque", t: 8, e: "🎖️", u: "sesiones", g: function (c) { return c.sessW; } },
-    h6: { n: "Creá 30 notas", t: 30, e: "🏅", u: "notas", g: function (c) { return c.notesW; } }
-  };
-  var MX_EVR = { d: { sx: 6, s: 1, k: "Diaria", h: 0 }, f: { sx: 16, s: 2, k: "Semanal · Fácil", h: 0 }, h: { sx: 24, s: 3, k: "Semanal · Difícil", h: 1 } };
-  function mxEvDaily(c) { var L = ["e4", "e5", "e6", "e7", "e8", "e9", "e10"], i = c.dn % 7; return ["e1", "e2", "e3"].concat([0, 2, 4].map(function (k) { return L[(i + k) % 7]; })); }
-  function mxEvWeekly(c) {
-    var w = Math.round(c.w0 / 604800000), F = ["f1", "f2", "f3", "f4", "f5"], H = ["h1", "h2", "h3", "h4", "h5", "h6"];
-    return [0, 1, 3].map(function (k) { return F[(w + k) % 5]; }).concat([0, 2, 4].map(function (k) { return H[(w + k) % 6]; }));
-  }
-  function mxEvKey(kind, c, id) { return (kind === "d" ? "ed:" + c.dk : "ew:" + c.wk) + ":" + id; }
-  function mxEvReady() {
-    var c = mxCtx(), m = getMax(), n = 0; if (mxLgDue(m)) n++;
-    mxEvDaily(c).forEach(function (id) { if (MX_EVD[id].g(c) >= MX_EVD[id].t && !m.cl[mxEvKey("d", c, id)]) n++; });
-    mxEvWeekly(c).forEach(function (id) { if (MX_EVW[id].g(c) >= MX_EVW[id].t && !m.cl[mxEvKey("w", c, id)]) n++; });
-    return n;
-  }
-  function mxEvClaim(key, rw) {
-    var m = getMax(), l = mxPkList(m); if (m.cl[key]) return;
-    if (l.length >= 60) { toast("Tenés muchos sobres guardados. Abrí alguno para poder reclamar más."); return; }
-    m.cl[key] = Date.now(); mxSxAdd(m, rw.sx, true); var s = mxPkGiveS(rw.s);
-    toast("+" + rw.sx + " puntos SEIS · Sobre de " + s + (s === 1 ? " estrella" : " estrellas")); mxRender();
-  }
   /* sobre mítico: 6 estrellas con MX_MI_FP % de probabilidad de que salga el marco GTA VI */
   var MX_MI = { bg: "#3a0620", gl: "#ff3d6e", bd: "#ffd0dc" }, MX_MI_FP = 66;
-  /* regalos por iniciar sesión durante el evento: el 6 de diciembre un sobre de 6 estrellas y el último día un sobre mítico */
+  /* El evento GTA VI terminó. En la actualización: los puntos SEIS pasan a estrellas (1 punto = 6 estrellas) y se regalan 6 sobres de 6 estrellas.
+     Los sobres se abren desde el Inventario y la probabilidad del marco GTA VI es 6 veces mayor. */
+  var MX_SX_RATE = 6, MX_GIFT_PK = 6;
   function mxEvGifts() {
-    var m = getMax(), today = dayKey(Date.now()), got = [];
-    if (!m.gf || typeof m.gf !== "object") m.gf = {};
-    if (today === "2026-12-06" && !m.gf.a) { m.gf.a = Date.now(); mxPkList(m).push({ s: 6, t: 0 }); got.push("sobre de 6 estrellas"); }
-    if (today === dayKey(MX_EV_END) && !m.gf.b) { m.gf.b = Date.now(); mxPkList(m).push({ s: 6, t: 0, mi: 1 }); got.push("sobre mítico"); }
-    if (!got.length) return false;
-    maxSave(); toast("Regalo del evento GTA VI: " + got.join(" y ")); if (typeof mxRender === "function" && $("max") && !$("max").hidden) mxRender();
+    var m = getMax(); if (m.bk || m.ev6) return false;
+    var x = mxSx(m), pts = Math.max(0, Math.floor(x.p || 0)), st = pts * MX_SX_RATE, l = mxPkList(m);
+    m.ev6 = Date.now(); m.stars = (m.stars || 0) + st; x.p = 0;
+    for (var q = 0; q < MX_GIFT_PK; q++) l.push({ s: 6, t: 0 });
+    maxSave();
+    toast("El evento GTA VI terminó: " + (pts ? fmtMx(pts) + " puntos SEIS pasaron a ⭐ " + fmtMx(st) + " y " : "") + "te regalamos " + MX_GIFT_PK + " sobres de 6 estrellas. Abrilos en tu Inventario.");
+    try { renderMenu(); renderProfile(); } catch (e) { }
     return true;
-  }
-  function mxPkGiveS(s, mx) {
-    var m = getMax(), l = mxPkList(m);
-    l.push(mx ? { s: s, t: 0, mx: mx } : { s: s, t: 0 }); maxSave(); return s;
-  }
-  function mxEvCard(d, prog, claimed, rw, onClaim) {
-    var done = prog >= d.t, pct = claimed ? 100 : Math.min(100, Math.floor(prog / d.t * 100)), card = mk("div", "mx-card mx-evm" + (claimed ? " ok" : done ? " rdy" : ""));
-    var top = mk("div", "mx-evm-t"); top.appendChild(mk("span", "mx-evm-e", d.e)); top.appendChild(mk("b", null, d.n)); top.appendChild(mk("em", "mx-evm-k" + (rw.h ? " h" : ""), rw.k)); card.appendChild(top);
-    var pr = mk("div", "mx-evm-p"), pb = mk("div", "mx-evm-pb"), pi = el("i"); pi.style.width = pct + "%"; pb.appendChild(pi); pr.appendChild(pb); pr.appendChild(mk("span", "mx-evm-pc", pct + " %")); card.appendChild(pr);
-    card.appendChild(mk("div", "mx-evm-s", claimed ? "Misión completada" : done ? "Lista para reclamar" : "Faltan " + fmtMx(d.t - prog) + " " + d.u));
-    var r = mk("div", "mx-evm-r"), si = mk("span", "mx-evm-si"); si.innerHTML = sixIco(26); r.appendChild(si); r.appendChild(mk("b", null, String(rw.sx))); r.appendChild(mk("span", "pl", "+"));
-    var pk = mk("span", "mx-evm-pk"); pk.innerHTML = mxPkSvg(rw.s); r.appendChild(pk); r.appendChild(mk("span", "sp"));
-    if (claimed) r.appendChild(mk("span", "mx-evm-ok", "✓ Reclamada"));
-    else { var bt = mk("button", "mx-evm-bt", "Reclamar"); bt.type = "button"; bt.disabled = !done; bt.addEventListener("click", onClaim); r.appendChild(bt); }
-    card.appendChild(r); return card;
-  }
-  /* recompensa diaria del evento: una por día, ciclo de 7 días */
-  var MX_LG = [{ k: "p", s: 1 }, { k: "x", n: 10 }, { k: "s", n: 100 }, { k: "e", n: 60 }, { k: "p", s: 2 }, { k: "x", n: 16 }, { k: "p", s: 4 }];
-  function mxLg(m) { var o = m.lg; if (!o || typeof o !== "object" || Array.isArray(o)) o = m.lg = { d: "", i: 0, n: 0 }; o.i = Math.max(0, Math.min(6, Math.floor(+o.i || 0))); o.n = Math.max(0, Math.floor(+o.n || 0)); return o; }
-  function mxLgDue(m) { return mxLg(m).d !== dayKey(Date.now()); }
-  function mxLgText(r) { return r.k === "p" ? "sobre de " + r.s + (r.s === 1 ? " estrella" : " estrellas") : r.k === "x" ? r.n + " puntos SEIS" : r.k === "s" ? r.n + " estrellas" : r.n + " XP"; }
-  function mxLgClaim() {
-    var m = getMax(), o = mxLg(m); if (!mxLgDue(m)) return false;
-    var idx = o.i, r = MX_LG[idx];
-    if (r.k === "p" && mxPkList(m).length >= 60) { toast("Tenés muchos sobres guardados. Abrí alguno para poder reclamar más."); return false; }
-    o.d = dayKey(Date.now()); o.i = (idx + 1) % 7; o.n++;
-    var txt = mxLgText(r);
-    if (r.k === "p") { var sg = mxPkGiveS(r.s); txt = "sobre de " + sg + (sg === 1 ? " estrella" : " estrellas"); }
-    else if (r.k === "x") mxSxAdd(m, r.n); else if (r.k === "s") grantXp(0, r.n); else grantXp(r.n, 0);
-    maxSave(); toast("Recompensa diaria · Día " + (idx + 1) + ": " + txt); mxRender(); return true;
-  }
-  function mxLgIcon(r) {
-    var w = mk("span", "mx-lg-i");
-    if (r.k === "p") w.innerHTML = mxPkSvg(r.s); else if (r.k === "x") w.innerHTML = sixIco(26); else if (r.k === "s") w.textContent = "\u2b50"; else { w.textContent = "XP"; w.classList.add("xp"); }
-    return w;
-  }
-  function mxLgCard(m) {
-    var o = mxLg(m), due = mxLgDue(m), done = due ? o.i : (o.i === 0 && o.n > 0 ? 7 : o.i), card = mk("div", "mx-card mx-lg");
-    var hd = mk("div", "mx-lg-h"); hd.appendChild(mk("b", null, "Recompensa diaria")); hd.appendChild(mk("em", null, due ? "Hoy: día " + (o.i + 1) + " de 7" : "Reclamada hoy")); card.appendChild(hd);
-    var gr = mk("div", "mx-lg-g");
-    MX_LG.forEach(function (r, i) {
-      var t = mk("div", "mx-lg-t" + (i < done ? " ok" : "") + (due && i === o.i ? " today" : "") + (i === 6 ? " big" : ""));
-      t.appendChild(mk("small", null, "Día " + (i + 1))); t.appendChild(mxLgIcon(r));
-      t.appendChild(mk("span", "q", r.k === "p" ? "1" === String(r.s) ? "1★" : r.s + "★" : "+" + r.n));
-      if (i < done) t.appendChild(mk("i", "ck", "✓")); gr.appendChild(t);
-    });
-    card.appendChild(gr);
-    if (due) { var bt = mk("button", "mx-btn", "Reclamar: " + mxLgText(MX_LG[o.i])); bt.type = "button"; bt.addEventListener("click", function () { mxLgClaim(false); }); card.appendChild(bt); }
-    else card.appendChild(mk("p", "mx-note", "Volvé mañana para reclamar el día " + (o.i + 1) + ": " + mxLgText(MX_LG[o.i]) + "."));
-    return card;
-  }
-  function mxEvMis(box, m) {
-    var c = mxCtx();
-    box.appendChild(mxLgCard(m));
-    box.appendChild(mk("div", "mx-sec", "Misiones diarias"));
-    box.appendChild(mk("p", "mx-note", "Seis misiones que se renuevan todos los días a las 00:00. Cada una otorga 6 puntos SEIS y un sobre de 1 estrella. El modo Enfoque se activa con el botón «Enfoque» del editor de notas."));
-    mxEvDaily(c).forEach(function (id) { var d = MX_EVD[id], key = mxEvKey("d", c, id); box.appendChild(mxEvCard(d, d.g(c), !!m.cl[key], MX_EVR.d, function () { mxEvClaim(key, MX_EVR.d); })); });
-    box.appendChild(mk("div", "mx-sec", "Misiones semanales"));
-    box.appendChild(mk("p", "mx-note", "Seis misiones que se renuevan cada lunes: tres fáciles (16 puntos SEIS y un sobre de 2 estrellas) y tres difíciles (24 puntos SEIS y un sobre de 3 estrellas)."));
-    mxEvWeekly(c).forEach(function (id, i) { var d = MX_EVW[id], rw = i >= 3 ? MX_EVR.h : MX_EVR.f, key = mxEvKey("w", c, id); box.appendChild(mxEvCard(d, d.g(c), !!m.cl[key], rw, function () { mxEvClaim(key, rw); })); });
-  }
-  function mxEvRender(box, m, prof) {
-    if (mxEvSel !== "gta") {
-      box.appendChild(mk("div", "mx-sec", "Eventos activos"));
-      var ec = mk("button", "mx-evb"); ec.type = "button"; ec.appendChild(mk("span", "mx-evch", Date.now() > MX_EV_END ? "EVENTO · FINALIZADO" : "EVENTO · ACTIVO")); ec.appendChild(mk("h3", null, "GTA VI")); ec.appendChild(mk("p", null, "Conseguí el marco exclusivo «VI»: completá misiones para obtener sobres de la suerte y acumular puntos SEIS.")); ec.appendChild(mxCdLine());
-      ec.addEventListener("click", function () { mxEvSel = "gta"; mxEvTab = "mis"; mxRender(); $("mxSc").scrollTop = 0; }); box.appendChild(ec);
-      box.appendChild(mk("div", "mx-evb2", "Próximamente: más eventos con XP, estrellas, marcos y portadas."));
-      return;
-    }
-    var bk = mk("button", "mx-evback", "‹ Eventos"); bk.type = "button"; bk.addEventListener("click", function () { mxEvSel = ""; mxRender(); }); box.appendChild(bk);
-    var hd = mk("div", "mx-evh"); hd.appendChild(mk("span", "mx-evch", Date.now() > MX_EV_END ? "EVENTO · FINALIZADO" : "EVENTO · ACTIVO")); hd.appendChild(mk("h2", null, "GTA VI")); hd.appendChild(mk("p", null, "Completá misiones para ganar sobres, mejoralos con toques y probá suerte para conseguir el marco exclusivo «VI»."));
-    var sxp = mk("div", "mx-sxp"); sxp.innerHTML = sixIco(18); sxp.appendChild(mk("b", null, fmtMx(mxSx(m).p || 0))); sxp.appendChild(mk("span", null, "SEIS")); hd.appendChild(sxp); hd.appendChild(mxCdBox()); box.appendChild(hd);
-    var nt = mk("div", "mx-evn"), ni = mk("span", "mx-evni", "!"), nb = mk("div"); nb.appendChild(mk("b", null, "Nuevas recompensas en camino")); nb.appendChild(mk("p", null, "Durante el evento se irán sumando nuevas recompensas a los sobres. Volvé a revisar con frecuencia.")); nt.appendChild(ni); nt.appendChild(nb); box.appendChild(nt);
-    var gf = getMax().gf || {}, gt = mk("div", "mx-evn"), gi = mk("span", "mx-evni", "🎁"), gb = mk("div");
-    gb.appendChild(mk("b", null, "Regalos por iniciar sesión"));
-    gb.appendChild(mk("p", null, (gf.a ? "✓ " : "") + "6 de diciembre: un sobre de 6 estrellas."));
-    gb.appendChild(mk("p", null, (gf.b ? "✓ " : "") + "17 de diciembre (último día): un sobre mítico con " + MX_MI_FP + " % de probabilidad de conseguir el marco."));
-    gt.appendChild(gi); gt.appendChild(gb); box.appendChild(gt);
-    var tabs = mk("div", "mx-evt"); var er = mxEvReady(); [["mis", "Misiones" + (er ? " · " + er : "")], ["main", "Sobres y marco"], ["shop", "Tienda del evento"]].forEach(function (tb) { var b = mk("button", mxEvTab === tb[0] ? "on" : "", tb[1]); b.type = "button"; b.addEventListener("click", function () { mxEvTab = tb[0]; mxRender(); }); tabs.appendChild(b); }); box.appendChild(tabs);
-    var f = frById("gta6"), inv = m.inv, test = !!m.bk;
-    if (mxEvTab === "shop") { mxEvShop(box, m, test); return; }
-    if (mxEvTab === "mis") { mxEvMis(box, m); return; }
-    box.appendChild(mk("div", "mx-sec", "Marco del evento"));
-    var stg = mk("div", "mx-fst"), pw = mk("div", "mx-fpw"), pa = mk("span", "mx-fpa"); stg.style.setProperty("--rc", sf ? mxRc(sf.r, sf.c) : "#a8aaff"); paintAvatar(pa, prof); pw.appendChild(pa); stg.appendChild(pw); box.appendChild(stg); requestAnimationFrame(function () { if (pw.isConnected) frApply(pw, pa, "gta6", 100); });
-    var info = mk("div", "mx-fin"); info.appendChild(mk("b", null, f.n)); info.appendChild(mk("span", "mx-fr mx-evx", "EXCLUSIVO")); info.appendChild(mk("span", "mx-ft", "“VI”")); stg.appendChild(info);
-    var act = mk("button", "mx-btn mx-fbuy"); act.type = "button";
-    if (inv.gta6) { var on = frEq() === "gta6"; act.textContent = on ? "Equipado ✓" : "Equipar"; act.disabled = on; if (!on) act.addEventListener("click", function () { m.eq.frame = "gta6"; maxSave(); toast("Marco equipado"); mxRender(); }); }
-    else { act.textContent = "Comprar · ⭐ " + fmtMx(f.p); act.disabled = test || m.stars < f.p; act.addEventListener("click", function () { if (m.bk || m.stars < f.p) return; m.stars -= f.p; inv.gta6 = Date.now(); m.eq.frame = "gta6"; maxSave(); toast("Marco conseguido: GTA VI"); mxRender(); }); }
-    box.appendChild(act);
-    if (!inv.gta6) box.appendChild(mk("p", "mx-note", test ? "Estás en modo prueba: restablecé tu nivel real para comprar." : "Cuesta ⭐ " + fmtMx(f.p) + ". También podés ganarlo gratis abriendo sobres."));
-    box.appendChild(mk("div", "mx-sec", "Pines del evento"));
-    var pg = mk("div", "mx-pins"), gtaPins = MX_PINS.filter(function (q) { return !q.ev; }), owned = gtaPins.filter(function (q) { return !!m.pins[q.id]; }).length;
-    /* los pines se dibujan en el cuadro siguiente; mientras tanto el espacio queda reservado */
-    pg.style.minHeight = "280px";
-    requestAnimationFrame(function () {
-      if (!pg.isConnected) return;
-      pg.style.minHeight = "";
-      gtaPins.forEach(function (q) {
-        var has = !!m.pins[q.id], on = m.eq.pin === q.id; 
-        var b = mk("button", "mx-pn" + (has ? "" : " nol") + (on ? " on" : "")); b.type = "button";
-        var ic = mk("span", "mx-pni"); ic.innerHTML = pinSvg(q.id, 62); b.appendChild(ic); b.appendChild(mk("b", null, has ? q.n : "???")); b.appendChild(mk("small", null, has ? (on ? "Equipado" : q.r) : q.r));
-        if (has) b.addEventListener("click", function () { m.eq.pin = on ? "" : q.id; maxSave(); toast(on ? "Pin quitado" : "Pin equipado: " + q.n); try { renderProfile(); renderMenu(); } catch (e) {} mxRender(); }); else b.disabled = true;
-        pg.appendChild(b);
-      });
-    });
-    box.appendChild(pg);
-    box.appendChild(mk("p", "mx-note", "Todos los sobres pueden incluir un pin: cuantas más estrellas tiene el sobre, mayor es la probabilidad, desde " + String(MX_PIN.ch[1]).replace(".", ",") + " % en los de 1 estrella hasta " + MX_PIN.ch[6] + " % en los de 6. Cada sobre trae como máximo uno y, cuando sale, reemplaza las demás recompensas del sobre. Equipalo para mostrarlo junto a tu nombre. Tenés " + owned + " de " + gtaPins.length + "."));
-    mxCubeCard(box, m, test);
-    var l = mxPkList(m);
-    box.appendChild(mk("div", "mx-sec", "Mis sobres" + (l.length ? " (" + l.length + ")" : "")));
-    if (!l.length) {
-      var ec2 = mk("div", "mx-card"); ec2.appendChild(mk("b", null, "Todavía no tenés sobres")); ec2.appendChild(mk("p", "mx-note", "Cada misión que reclamás te da un sobre: cuanto más difícil, más estrellas tiene (de 1 a 3). También podés conseguirlos en la Tienda del evento con puntos SEIS.")); box.appendChild(ec2);
-      var gm = mk("button", "mx-btn", "Ir a Misiones"); gm.type = "button"; gm.addEventListener("click", function () { mxTab = "mis"; mxRender(); }); box.appendChild(gm);
-    } else {
-      var gr = mk("div", "mx-pkl"), gen = (mxPkGen = (mxPkGen || 0) + 1);
-      function mkPk(pk, i) { var c = mk("button", "mx-pkcard"); c.type = "button"; c.disabled = test; c.setAttribute("aria-label", pk.mi ? "Abrir sobre mítico" : "Abrir sobre de " + pk.s + " estrellas"); var w = mk("div"); w.innerHTML = mxPkSvg(pk.s, pk.mi ? "mi" : ""); c.appendChild(w.firstChild); c.appendChild(mk("b", null, pk.mi ? "Mítico" : pk.s + (pk.s === 1 ? " estrella" : " estrellas"))); c.appendChild(mk("span", null, pk.t ? "Toques: " + pk.t + "/" + (pk.mx || MX_PK.taps) : pk.mi ? MX_MI_FP + " % de marco" : pk.mx ? "Especial · " + pk.mx + " toques" : "Sin abrir")); c.addEventListener("click", function () { mxPkOpenUi(i); }); return c; }
-      /* los sobres se arman de a 8 por cuadro; los que faltan reservan su lugar para que el scroll no salte */
-      var phs = [];
-      function fillPk(from) { var to = Math.min(l.length, from + 8); for (var q = from; q < to; q++) { var card = mkPk(l[q], q); if (phs[q]) gr.replaceChild(card, phs[q]); else gr.appendChild(card); } if (to < l.length) requestAnimationFrame(function () { if (gen === mxPkGen && gr.isConnected) fillPk(to); }); }
-      box.appendChild(gr); fillPk(0);
-      for (var z = 8; z < l.length; z++) { phs[z] = mk("div", "mx-pkph"); gr.appendChild(phs[z]); }
-      if (test) box.appendChild(mk("p", "mx-note", "Estás en modo prueba: restablecé tu nivel real para abrir sobres."));
-    }
-    box.appendChild(mk("div", "mx-sec", "Cómo funciona"));
-    var oc = mk("div", "mx-card"), tb = el("table"); tb.className = "mx-odd"; var th = el("tr"); ["Estrellas", "Mejora por toque", "Premio", "Marco"].forEach(function (x) { th.appendChild(mk("th", null, x)); }); tb.appendChild(th);
-    for (var q = 1; q <= 6; q++) (function (t) { var tr = el("tr"); [t.s + " ★", t.up ? Math.round(t.up * 100) + " %" : "—", "⭐ " + fmtMx(t.st) + " · " + fmtMx(t.xp) + " XP · " + t.sx + " SEIS", t.fp + " %"].forEach(function (x) { tr.appendChild(mk("td", null, x)); }); tb.appendChild(tr); })(MX_PK.tiers[q]);
-    oc.appendChild(tb); oc.appendChild(mk("p", "mx-note", "Los sobres vienen con 1 a 3 estrellas, según la dificultad de la misión. Cada toque (hasta 6 por sobre) puede subirlo una estrella, hasta un máximo de 6. La columna «Marco» indica la probabilidad de ganar el marco GTA VI al abrir ese sobre. Los puntos SEIS de misiones y sobres te hacen subir de nivel en el Camino SEIS."));
-    box.appendChild(oc); box.appendChild(mk("p", "mx-note", "Próximamente: portadas del evento."));
   }
   /* insignias de rareza: Raro < Épico < Legendario < Mítico (la más rara) */
   var mxBdN = 0, MX_RC = { ra: "#6cc4ff", ep: "#c25bff", le: "#ffd25a", mi: "#ff3b4e" };
@@ -1140,8 +891,8 @@ function mxBadgeSvg(k, px, u) {
     var box = $("mxSc"); if (!box) return;
     var lv = maxLevel(), m = getMax(), c = mxCtx(); box.textContent = "";
     $("mxBal").textContent = "⭐ " + fmtMx(m.stars);
-    var rdy = mxReady(); $("mxDot").hidden = !rdy; $("mxEvDot").hidden = !!m.evs && !mxEvReady();
-    $("mxTitle").textContent = { home: "MAX", shop: "Tienda", evt: "Eventos", mis: "Misiones", lvl: "Niveles", news: "Novedades" }[mxTab];
+    var rdy = mxReady(); $("mxDot").hidden = !rdy;
+    $("mxTitle").textContent = { home: "MAX", shop: "Tienda", mis: "Misiones", lvl: "Niveles", news: "Novedades" }[mxTab];
     document.querySelectorAll("#mxNav button").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.mx === mxTab ? "true" : "false"); });
     if (mxTab === "home") {
       var hero = mk("div", "mx-hero"); hero.appendChild(mk("small", null, "Tu nivel")); hero.appendChild(mk("h2", null, lv.title + " · Nivel " + lv.L));
@@ -1254,9 +1005,6 @@ function mxBadgeSvg(k, px, u) {
       box.appendChild(mk("p", "mx-note", "Pronto habrá más: pines, sobres, portadas, efectos de nombre y fondos. Tus estrellas: " + fmtMx(m.stars) + " ⭐"));
       syncCards();
       }
-    } else if (mxTab === "evt") {
-      if (!m.evs) { m.evs = 1; maxSave(); $("mxEvDot").hidden = true; }
-      mxEvRender(box, m, getProfile());
     } else if (mxTab === "mis") {
       var ch = mk("div", "mx-chips"); [["d", "Diarias"], ["w", "Semanales"], ["s", "Rachas"]].forEach(function (a) { var b = mk("button", null, a[1]); b.type = "button"; b.setAttribute("aria-pressed", a[0] === mxMisTab ? "true" : "false"); b.addEventListener("click", function () { mxMisTab = a[0]; mxRender(); }); ch.appendChild(b); }); box.appendChild(ch);
       if (mxMisTab === "d") {
@@ -1354,7 +1102,7 @@ function mxBadgeSvg(k, px, u) {
     var sc = $("mxSc"); if (sc) sc.scrollTop = 0;
   }
   function openMax() {
-    mxTourEnd(false); mxTab = "home"; mxMisTab = "d"; mxEvSel = ""; mxRender(); $("max").hidden = false; pushLayer("max");
+    mxTourEnd(false); mxTab = "home"; mxMisTab = "d"; mxRender(); $("max").hidden = false; pushLayer("max");
     if (!getMax().tour && !getMax().bk) setTimeout(function () { if (!$("max").hidden && mxTourI < 0) mxTourShow(0); }, 500);
   }
   function maxMenuSub() {
