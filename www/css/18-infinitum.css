@@ -1,0 +1,15 @@
+.inf-card{position:relative;overflow:hidden;border-radius:20px;padding:30px 18px 26px;margin:0 0 14px;text-align:center;color:#fff;background:#05010c;border:1px solid rgba(167,139,250,.35);box-shadow:0 0 0 1px rgba(255,255,255,.04) inset,0 10px 34px rgba(90,40,200,.28)}
+.inf-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 28%,rgba(122,58,232,.55),rgba(40,10,90,.35) 45%,transparent 72%),radial-gradient(ellipse at 50% 120%,rgba(150,90,255,.3),transparent 60%)}
+.inf-pts{position:absolute;inset:0;pointer-events:none}
+.inf-pts i{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:0;animation:infTw 6s ease-in-out infinite}
+@keyframes infTw{0%,100%{opacity:0;transform:translateY(0)}45%{opacity:.9}70%{opacity:.2;transform:translateY(-8px)}}
+.inf-sym{position:relative;width:132px;height:66px;display:block;margin:0 auto 6px;filter:drop-shadow(0 0 10px rgba(150,100,255,.8))}
+.inf-l1{stroke-dasharray:30 70;animation:infRun 5s linear infinite}
+@keyframes infRun{to{stroke-dashoffset:-100}}
+.inf-l0{animation:infPulse 4s ease-in-out infinite}
+@keyframes infPulse{50%{stroke-opacity:.7}}
+.inf-k{position:relative;font-size:11px;letter-spacing:.34em;color:#c9b3ff;font-weight:700;margin-bottom:6px;text-indent:.34em}
+.inf-t{position:relative;font-size:34px;font-weight:800;letter-spacing:.2em;text-indent:.2em;line-height:1.1;background:linear-gradient(180deg,#fff 20%,#cdb0ff 70%,#8a50f0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px rgba(150,100,255,.6))}
+.inf-s{position:relative;margin-top:8px;font-size:14px;font-style:italic;color:#e4d8ff;opacity:.92}
+.inf-w{position:relative;display:inline-block;margin-top:16px;padding:6px 18px;border-radius:99px;font-size:11px;letter-spacing:.24em;text-indent:.24em;text-transform:uppercase;color:#e4d8ff;border:1px solid rgba(201,168,255,.45);background:rgba(20,6,48,.6)}
+@media (prefers-reduced-motion:reduce){.inf-pts i,.inf-l1,.inf-l0{animation:none}.inf-pts i{opacity:.6}}

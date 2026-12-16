@@ -476,6 +476,7 @@
     return o + "</svg>";
   }
   function pinSvg(id, px) {
+    if (String(id).indexOf("inf") === 0) return infPinSvg(id, px);
     var u = "pn" + (++pinN), D = "#12051f", I = ["sol", "gat", "cas", "gta", "pal", "vi"].indexOf(id); if (I === 5) return '<svg class="pin" width="' + px + '" height="' + px + '" viewBox="-2 -2 52 52" aria-hidden="true"><image href="img/pin-vi.webp" x="1.9" y="-.97" width="48.65" height="47.07"/></svg>'; if (I > 1) return pinStk(I, px, u); var tier = I < 2 ? 0 : I < 4 ? 1 : I === 4 ? 2 : 3;
     function poly(R, n, a0, k) { var o = ""; for (var i = 0; i < n; i++) { var a = (a0 + i * 360 / n) * Math.PI / 180; o += (i ? "L" : "M") + (24 + R * Math.cos(a)).toFixed(2) + " " + (24 + R * Math.sin(a)).toFixed(2); } return o + "Z"; }
     var teeth = ""; for (var i = 0; i < 40; i++) { var a = (i * 9) * Math.PI / 180, R = i % 2 ? 20.6 : 23.4; teeth += (i ? "L" : "M") + (24 + R * Math.cos(a)).toFixed(2) + " " + (24 + R * Math.sin(a)).toFixed(2); } teeth += "Z";
@@ -1006,6 +1007,7 @@ function mxBadgeSvg(k, px, u) {
       syncCards();
       }
     } else if (mxTab === "evt") {
+      box.appendChild(infEventCard());
       var ev0 = mk("div", "mx-card"); ev0.style.textAlign = "center";
       ev0.appendChild(mk("b", null, "No hay eventos activos"));
       ev0.appendChild(mk("p", "mx-note", "Acá van a aparecer los eventos de Tronx con sus misiones y recompensas. Cuando haya uno nuevo, lo vas a ver en esta pestaña."));
