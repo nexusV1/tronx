@@ -1,6 +1,6 @@
 {
   "name": "tronx",
-  "version": "1.84.4",
+  "version": "1.84.5",
   "private": true,
   "description": "Tronx: app de notas sin conexión para Android",
   "scripts": {
@@ -21,6 +21,7 @@
     "@capacitor/local-notifications": "^7.0.7",
     "@capacitor/share": "^7.0.4",
     "@fontsource/bricolage-grotesque": "^5.3.0",
+    "@fontsource/cinzel": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@fontsource/ibm-plex-sans": "^5.3.0"
   },

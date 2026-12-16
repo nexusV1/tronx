@@ -10,6 +10,7 @@ const wanted = [
   ["bricolage-grotesque", [700, 800]],
   ["ibm-plex-sans", [400, 500, 600]],
   ["ibm-plex-mono", [400, 500]],
+  ["cinzel", [700]],
 ];
 
 let missing = 0;

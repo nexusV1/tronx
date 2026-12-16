@@ -147,6 +147,7 @@ El número tiene la forma `X.Y.Z` y el último número (`Z`) cuenta cuántas cos
 
 ## Cambios
 
+- **1.84.5**: Nueva tarjeta del próximo evento INFINITUM: título en serif con el infinito de cristal detrás, fondo estrellado y energía que recorre el símbolo.
 - **1.84.4**: Preparación del evento INFINITUM: tarjeta de próximo evento en la pestaña Eventos y los 8 pins coleccionables dibujados en vector (todavía no se pueden conseguir).
 - **1.84.3**: Vuelve la pestaña Eventos de MAX (sin eventos activos) y novedades del fin del evento GTA VI.
 - **1.84.2**: Fin del evento GTA VI: puntos SEIS convertidos en estrellas, sobres en el Inventario y limpieza del evento.

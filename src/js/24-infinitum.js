@@ -1,13 +1,13 @@
 /* INFINITUM — Más allá de la eternidad (preparación: solo pines y anuncio; sin obtención ni activación) */
   var MX_INF_PINS = [
-    { id: "inf1", n: "Fragmento Eterno", r: "Común" },
-    { id: "inf2", n: "Bucle Temporal", r: "Raro" },
-    { id: "inf3", n: "Singularidad", r: "Raro" },
-    { id: "inf4", n: "Paradoja", r: "Épico" },
-    { id: "inf5", n: "Horizonte Absoluto", r: "Épico" },
-    { id: "inf6", n: "Génesis Eterna", r: "Legendario" },
-    { id: "inf7", n: "Omega Infinito", r: "Legendario" },
-    { id: "inf8", n: "El Inconmensurable", r: "Mítico" }
+    { id: "inf1", n: "Fragmento Eterno" },
+    { id: "inf2", n: "Bucle Temporal" },
+    { id: "inf3", n: "Singularidad" },
+    { id: "inf4", n: "Paradoja" },
+    { id: "inf5", n: "Horizonte Absoluto" },
+    { id: "inf6", n: "Génesis Eterna" },
+    { id: "inf7", n: "Omega Infinito" },
+    { id: "inf8", n: "El Inconmensurable" }
   ];
   /* Pines INFINITUM: vectoriales, sin imágenes. Colores del tema por variables CSS (--ia mid, --ib claro, --ic blanco, --id fondo)
      y cada capa móvil lleva una clase (inf-orbit, inf-spin, inf-pulse, inf-twinkle) para animarla después desde CSS. */
@@ -891,13 +891,45 @@
     }
     return { defs: d, art: a, top: top };
   }
+  /* Símbolo del infinito de la tarjeta: misma trayectoria Bézier que el pin El Inconmensurable (viewBox 200x80) */
+  function infSymbol() {
+    var d = "", k, t, q, A = 92;
+    for (k = 0; k < 144; k++) { t = k * Math.PI / 72; q = 1 + Math.sin(t) * Math.sin(t); d += (k ? "L" : "M") + infF(A * Math.cos(t) / q) + " " + infF(A * Math.sin(t) * Math.cos(t) / q); }
+    d += "Z";
+    var seg = "", u; for (k = 25; k <= 47; k++) { t = k * Math.PI / 72; q = 1 + Math.sin(t) * Math.sin(t); seg += (k > 25 ? "L" : "M") + infF(A * Math.cos(t) / q) + " " + infF(A * Math.sin(t) * Math.cos(t) / q); }
+    var Q = function (w, st, ex) { return '<path d="' + seg + '" fill="none" stroke="' + st + '" stroke-width="' + w + '" stroke-linecap="butt" stroke-linejoin="round"' + (ex || "") + '/>'; };
+    var lay = function (F, o) { return F(12.4, "#3d0c9e") + F(10, "url(#infb)") + F(10, "url(#infx)") + '<g transform="translate(0 -2.4)">' + F(1.9, "url(#infr)") + "</g>"; };
+    /* longitud de arco acumulada: el cometa de la hebra de arriba se repite sobre el cruce */
+    var cum = [0], px = [], py = [], tot;
+    for (k = 0; k < 144; k++) { t = k * Math.PI / 72; q = 1 + Math.sin(t) * Math.sin(t); px[k] = A * Math.cos(t) / q; py[k] = A * Math.sin(t) * Math.cos(t) / q; if (k) cum[k] = cum[k - 1] + Math.sqrt(Math.pow(px[k] - px[k - 1], 2) + Math.pow(py[k] - py[k - 1], 2)); }
+    tot = cum[143] + Math.sqrt(Math.pow(px[0] - px[143], 2) + Math.pow(py[0] - py[143], 2));
+    var K1 = 14, K2 = 58, s1 = cum[K1] / tot * 100, s2 = cum[K2] / tot * 100, dO = "";
+    for (k = K1; k <= K2; k++) dO += (k > K1 ? "L" : "M") + infF(px[k]) + " " + infF(py[k]);
+    var comet = function (dl, over) {
+      var o = "", L = 9;
+      [[L, 12.5, "#a35bff", .5], [L, 5.6, "#fff", 1]].forEach(function (c) { o += '<path class="inf-en" pathLength="' + (over ? infF(s2 - s1) : 100) + '" d="' + (over ? dO : d) + '" fill="none" stroke="' + c[2] + '" stroke-opacity="' + c[3] + '" stroke-width="' + c[1] + '" stroke-linecap="round" stroke-dasharray="' + c[0] + ' ' + (100 - c[0]) + '" style="animation-delay:' + infF(dl - (100 - L - (over ? s1 : 0)) * .045) + 's"/>'; });
+      return o;
+    };
+    var sp = [[-70, -30, 5, 0], [74, 30, 4.5, 2.2], [58, -34, 3.2, 3.4], [-52, 34, 3.4, 4.3]].map(function (z) { return '<g class="inf-tw" style="animation-delay:' + z[3] + 's">' + infSp(z[0], z[1], z[2], 1) + '</g>'; }).join("");
+    var P = function (w, st, extra) { return '<path d="' + d + '" fill="none" stroke="' + st + '" stroke-width="' + w + '" stroke-linejoin="round" stroke-linecap="round"' + (extra || "") + '/>'; };
+    return '<svg class="inf-sym" viewBox="-104 -44 208 88" aria-hidden="true"><defs>'
+      + '<linearGradient id="infb" gradientUnits="userSpaceOnUse" x1="0" y1="-34" x2="0" y2="34"><stop offset="0" stop-color="#fbf5ff"/><stop offset=".3" stop-color="#e3c6ff"/><stop offset=".62" stop-color="#a95cff"/><stop offset="1" stop-color="#6a1ee8"/></linearGradient>'
+      + '<linearGradient id="infx" gradientUnits="userSpaceOnUse" x1="-92" y1="0" x2="92" y2="0"><stop offset="0" stop-color="#ff5ce1" stop-opacity=".5"/><stop offset=".3" stop-color="#7a3cff" stop-opacity="0"/><stop offset=".5" stop-color="#4f7bff" stop-opacity=".25"/><stop offset=".7" stop-color="#7a3cff" stop-opacity="0"/><stop offset="1" stop-color="#ff5ce1" stop-opacity=".5"/></linearGradient>'
+      + '<linearGradient id="infr" gradientUnits="userSpaceOnUse" x1="-92" y1="0" x2="92" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".25" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset=".75" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".2"/></linearGradient>'
+      + '<radialGradient id="infw" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#e9d0ff" stop-opacity=".7"/><stop offset="1" stop-color="#b45cff" stop-opacity="0"/></radialGradient></defs>'
+      + P(18, "#8b20ff", ' stroke-opacity=".3"') + lay(P)
+      + comet(0) + comet(-2.25) + lay(Q, 1) + comet(0, 1) + comet(-2.25, 1)
+      + sp + '</svg>';
+  }
   function infEventCard() {
     var c = document.createElement("div"); c.className = "inf-card";
-    var pts = ""; for (var i = 0; i < 16; i++) { pts += '<i style="left:' + ((i * 37 + 11) % 96 + 2) + '%;top:' + ((i * 53 + 7) % 92 + 4) + '%;animation-delay:' + ((i * .7) % 6).toFixed(1) + 's;--s:' + (i % 3 ? 2 : 3) + 'px"></i>'; }
-    c.innerHTML = '<div class="inf-bg"></div><div class="inf-pts">' + pts + '</div>'
-      + '<svg class="inf-sym" viewBox="0 0 120 60" aria-hidden="true"><defs><linearGradient id="infg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a3ae8"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#7a3ae8"/></linearGradient></defs>'
-      + '<path class="inf-l0" d="M60 30C48 10 12 10 12 30C12 50 48 50 60 30C72 10 108 10 108 30C108 50 72 50 60 30Z" transform="translate(0 0) scale(1 1)" fill="none" stroke="#7a3ae8" stroke-width="7" stroke-opacity=".35"/>'
-      + '<path class="inf-l1" d="M60 30C48 10 12 10 12 30C12 50 48 50 60 30C72 10 108 10 108 30C108 50 72 50 60 30Z" fill="none" stroke="url(#infg)" stroke-width="2.6" stroke-linejoin="round" pathLength="100"/></svg>'
-      + '<div class="inf-k">PRÓXIMO EVENTO</div><div class="inf-t">INFINITUM</div><div class="inf-s">Más allá de la eternidad.</div><div class="inf-w">Próximamente</div>';
+    var pts = ""; for (var i = 0; i < 18; i++) { pts += '<i style="left:' + ((i * 37 + 11) % 96 + 2) + '%;top:' + ((i * 53 + 7) % 92 + 4) + '%;animation-delay:' + ((i * .7) % 6).toFixed(1) + 's;--s:' + (i % 3 ? 2 : 3) + 'px"></i>'; }
+    var st = ""; for (var j = 0; j < 54; j++) { st += '<i style="left:' + ((j * 61 + 17) % 100) + '%;top:' + ((j * 37 + 9) % 100) + '%;width:' + (j % 7 === 0 ? 2.2 : (j % 3 === 0 ? 1.6 : 1.1)) + 'px;height:' + (j % 7 === 0 ? 2.2 : (j % 3 === 0 ? 1.6 : 1.1)) + 'px;opacity:' + (j % 4 === 0 ? .85 : .4) + (j % 5 === 0 ? ";background:#d9b8ff" : "") + '"></i>'; }
+    c.innerHTML = '<div class="inf-bg"></div><div class="inf-stars">' + st + '</div><div class="inf-pts">' + pts + '</div>'
+      + '<div class="inf-row">' + infSymbol()
+      + '<div class="inf-col"><div class="inf-t"><span>INFINITUM</span></div>'
+      + '<div class="inf-s">Más allá de la eternidad.</div>'
+      + '<div class="inf-dv"><span></span><svg viewBox="-8 -8 16 16" aria-hidden="true">' + infSp(0, 0, 7, 1) + '</svg><span></span></div>'
+      + '<div class="inf-w"><i></i>PRÓXIMAMENTE</div></div></div>';
     return c;
   }
