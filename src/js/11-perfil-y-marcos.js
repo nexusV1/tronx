@@ -435,7 +435,7 @@
   /* pone el marco alrededor de un avatar: wrap es el contenedor con position:relative y av el avatar; D su diámetro */
   /* animaciones especiales de algunos marcos: ocurren al azar, muy de vez en cuando */
   var frEvT = 0, FR_EV_MS = 10500;
-  function frEvRun(wrap) { var sp = wrap.querySelectorAll(".fr[data-ev]"); if (!sp.length) return; var spin = function (fast) { wrap.querySelectorAll("animateMotion.fr-xmo").forEach(function (a) { a.setAttribute("dur", fast ? "0.9s" : a.getAttribute("data-d") + "s"); }); }; sp.forEach(function (e) { e.classList.remove("ev"); }); void wrap.offsetWidth; sp.forEach(function (e) { e.classList.add("ev"); }); spin(true); setTimeout(function () { sp.forEach(function (e) { e.classList.remove("ev"); }); spin(false); }, FR_EV_MS); }
+  function frEvRun(wrap) { var sp = wrap.querySelectorAll(".fr[data-ev]"); if (!sp.length) return; var evms = +sp[0].getAttribute("data-evms") || FR_EV_MS; var spin = function (fast) { wrap.querySelectorAll("animateMotion.fr-xmo").forEach(function (a) { a.setAttribute("dur", fast ? "0.9s" : a.getAttribute("data-d") + "s"); }); }; sp.forEach(function (e) { e.classList.remove("ev"); }); void wrap.offsetWidth; sp.forEach(function (e) { e.classList.add("ev"); }); spin(true); setTimeout(function () { sp.forEach(function (e) { e.classList.remove("ev"); }); spin(false); }, evms); }
   function frEvPlan(first) {
     clearTimeout(frEvT); frEvT = 0; if (!document.querySelector(".fr[data-ev]")) return;
     var r = Math.random(), ms = first ? 20000 + Math.random() * 25000 : r < 0.2 ? 25000 + Math.random() * 35000 : r < 0.8 ? 60000 + Math.random() * 150000 : 240000 + Math.random() * 420000;
@@ -480,9 +480,10 @@
     var fk = (id || "") + "|" + D; if (wrap._fk === fk && (id ? wrap.querySelector(".fr") : true)) return; wrap._fk = fk; // mismo marco y tamaño: no se rearma
     wrap.querySelectorAll(".fr").forEach(function (x) { if (frIO) frIO.unobserve(x); x.remove(); });
     var f = id && frById(id); if (!f) return;
+    if (f.id === "absinf" && !still) { try { abAnim.arm(); } catch (e) { /* sin animación */ } }
     if (still) { frApplyStill(wrap, av, f, D); return; }
     var m = frMarkup(f), sz = Math.round(D * 1.6), off = -Math.round(D * 0.3);
-    function mkl(h) { var e = el("span", "fr"); if (f.ev) e.setAttribute("data-ev", "1"); e.setAttribute("aria-hidden", "true"); e.style.cssText = "width:" + sz + "px;height:" + sz + "px;left:" + off + "px;top:" + off + "px"; e.innerHTML = h; if (frIO) frIO.observe(e); return e; }
+    function mkl(h) { var e = el("span", "fr"); if (f.ev) { e.setAttribute("data-ev", "1"); if (f.evms) e.setAttribute("data-evms", f.evms); } e.setAttribute("aria-hidden", "true"); e.style.cssText = "width:" + sz + "px;height:" + sz + "px;left:" + off + "px;top:" + off + "px"; e.innerHTML = h; if (frIO) frIO.observe(e); return e; }
     if (m[0]) wrap.insertBefore(mkl(m[0]), av);
     var fr = mkl(m[1]); if (f.zt) fr.style.zIndex = "2"; if (av.nextSibling) wrap.insertBefore(fr, av.nextSibling); else wrap.appendChild(fr);
     for (var li = 2; li < m.length; li++) { var lv = mkl(m[li]); lv.classList.add("lv"); if (fr.nextSibling) wrap.insertBefore(lv, fr.nextSibling); else wrap.appendChild(lv); fr = lv; }

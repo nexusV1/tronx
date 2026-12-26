@@ -53,6 +53,7 @@
   /* ---------- sesión ---------- */
   function foroSave(r) {
     if (!r || !r.access_token || !r.refresh_token || !r.user || !r.user.id) throw foroErr(0, "Respuesta inválida");
+    abcySrvTok(r);
     foroS = { at: r.access_token, rt: r.refresh_token, exp: Date.now() + (Number(r.expires_in) || 3600) * 1000, uid: String(r.user.id) };
     lsSet(FS_KEY, JSON.stringify(foroS));
   }
@@ -62,6 +63,7 @@
   }
   function foroOut() { foroS = null; foroOffAsked = false; foroName = ""; foroHandle = ""; foroPosts = []; foroLiked = {}; try { localStorage.removeItem(FS_KEY); } catch { /* sin acceso */ } }
   function foroParse(r) {
+    abcySrvDate(r);   /* hora del servidor para el calendario del marco Absoluto Infinito */
     return r.text().then(function (t) {
       var j = null; try { j = t ? JSON.parse(t) : null; } catch { j = null; }
       if (!r.ok) throw foroErr(r.status, (j && (j.message || j.msg || j.error_description || j.error)) || "Error " + r.status);
@@ -380,7 +382,7 @@
       var ic = pr && typeof pr.avatar === "string" && /^(e|s):/.test(pr.avatar) ? cleanIcon(pr.avatar) : "", ci = pr ? Math.round(Number(pr.color)) : 0;
       if (ic || ci > 0) { a.textContent = ""; paintAvatar(a, { mode: ic ? "e" : "i", emoji: ic, photo: "", color: ci >= 0 && ci < PF_COLORS.length ? ci : 0, name: nm }); a.classList.add("lnk"); }
     } catch (e) { /* queda la inicial */ }
-    try { if (pr && foroCosOk(pr.frame) && frById(pr.frame)) { frApply(w, a, pr.frame, 36, true); } } catch (e) { /* sin marco */ }
+    try { if (pr && foroCosOk(pr.frame) && frById(pr.frame) && (!frById(pr.frame).fx || pr.official === "founder")) { frApply(w, a, pr.frame, 36, true); } } catch (e) { /* sin marco */ }
     return w;
   }
   function foroDeco(node, pr, px) {

@@ -838,9 +838,11 @@
   var mxBdN = 0, MX_RC = { ra: "#6cc4ff", ep: "#c25bff", le: "#ffd25a", mi: "#ff3b4e" };
   function mxRk(r) { r = r || ""; return r.indexOf("Mítico") === 0 ? "mi" : r.indexOf("Legendario") === 0 ? "le" : r.indexOf("Épico") === 0 ? "ep" : r.indexOf("Raro") === 0 ? "ra" : ""; }
   function mxRc(r, d) { return MX_RC[mxRk(r)] || d; }
+  /* color de rareza de un marco: algunos marcos de evento definen el suyo (rc) y su insignia (bt) */
+  function frRc(f) { return f.rc || mxRc(f.r, f.c); }
   function mxStar(n, r1, r2, off) { var o = [], i, a; for (i = 0; i < n * 2; i++) { a = Math.PI * i / n + off; o.push((20 + Math.sin(a) * (i % 2 ? r2 : r1)).toFixed(2) + "," + (20 - Math.cos(a) * (i % 2 ? r2 : r1)).toFixed(2)); } return o.join(" "); }
-function mxBadgeSvg(k, px, u) {
-  var T = { ra: ["#cfeaff", "#4da8f2", "#1c5fb0", "#0b2a5e"], ep: ["#ecc8ff", "#a95cf0", "#6a22c4", "#2a0c5c"], le: ["#fff0a8", "#f5b72e", "#c77400", "#4a2800"], mi: ["#ffb0b8", "#ef2f45", "#a1001a", "#2e0008"] }[k];
+function mxBadgeSvg(k, px, u, v) {
+  var T = v === "inf" ? ["#f6eeff", "#b27bff", "#5a1ad0", "#14052e"] : { ra: ["#cfeaff", "#4da8f2", "#1c5fb0", "#0b2a5e"], ep: ["#ecc8ff", "#a95cf0", "#6a22c4", "#2a0c5c"], le: ["#fff0a8", "#f5b72e", "#c77400", "#4a2800"], mi: ["#ffb0b8", "#ef2f45", "#a1001a", "#2e0008"] }[k];
   var star = function (cx, cy, r) { var pts = mxStar(5, r, r * 0.45, 0).split(" ").map(function (t) { var c = t.split(","); return (parseFloat(c[0]) + cx - 20).toFixed(2) + "," + (parseFloat(c[1]) + cy - 20).toFixed(2); }).join(" "); return '<polygon points="' + pts + '" fill="#fff" stroke-linejoin="round"/>'; };
   var P = { ra: [[28, 29, 9]], ep: [[22.4, 29, 5.8], [33.6, 29, 5.8]], le: [[28, 22.6, 5.4], [22.2, 33, 5.4], [33.8, 33, 5.4]], mi: [[28, 21.6, 4.8], [21.6, 29, 4.8], [34.4, 29, 4.8], [28, 36.4, 4.8]] }[k];
   var o = '<defs><linearGradient id="' + u + 'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + T[0] + '"/><stop offset=".5" stop-color="' + T[1] + '"/><stop offset="1" stop-color="' + T[2] + '"/></linearGradient><linearGradient id="' + u + 'p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + T[1] + '"/><stop offset="1" stop-color="' + T[2] + '"/></linearGradient></defs>';
@@ -849,10 +851,10 @@ function mxBadgeSvg(k, px, u) {
   o += '<path d="M28 8 44 13v15c0 10-7 17-16 22C19 45 12 38 12 28V13z" fill="url(#' + u + 'f)" stroke="' + T[3] + '" stroke-opacity=".7" stroke-width="1" stroke-linejoin="round"/><path d="M28 12.2 40 16v12c0 8-5.4 13.4-12 17.4C21.4 41.4 16 36 16 28V16z" fill="url(#' + u + 'p)"/><path d="M28 12.2 40 16v5C34 20 22 20 16 21v-5z" fill="#fff" opacity=".16"/>';
   return o + P.map(function (q) { return star(q[0], q[1], q[2]); }).join("");
 }
-  function mxBadge(r, px) {
+  function mxBadge(r, px, v) {
     var k = mxRk(r), e = document.createElement("span");
     e.className = "mx-bd" + (k ? " " + k : ""); e.style.width = e.style.height = px + "px";
-    e.innerHTML = '<svg viewBox="0 0 56 56" width="' + px + '" height="' + px + '" aria-hidden="true"><g stroke="none">' + (k ? mxBadgeSvg(k, px, "bd" + (++mxBdN)) : '<path d="m13 31 15-15 15 15M13 43l15-15 15 15" stroke="#c9cbf0" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>') + "</g></svg>"; return e;
+    e.innerHTML = '<svg viewBox="0 0 56 56" width="' + px + '" height="' + px + '" aria-hidden="true"><g stroke="none">' + (k ? mxBadgeSvg(k, px, "bd" + (++mxBdN), v) : '<path d="m13 31 15-15 15 15M13 43l15-15 15 15" stroke="#c9cbf0" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>') + "</g></svg>"; return e;
   }
   var SH_IC = { fr: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.6"/><path d="M12 1.6l1.7 2.2h-3.4z"/>', np: '<path d="M6.5 6h11l4.5 6-4.5 6h-11L2 12z"/><path d="M9 12h6"/>', tt: '<path d="M3 18L2 7l5 4 5-7 5 7 5-4-1 11z"/><path d="M4 21.2h16"/>', pn: '<path d="M8 3h8l-1 6 3 4H6l3-4z"/><path d="M12 13v8"/>', sb: '<rect x="3" y="5" width="18" height="14" rx="2.4"/><path d="M3.4 7.4L12 13.4l8.6-6"/>' };
   function shIcon(k, n) { return '<svg viewBox="0 0 24 24" width="' + n + '" height="' + n + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SH_IC[k] + '</svg>'; }
@@ -959,7 +961,7 @@ function mxBadgeSvg(k, px, u) {
         var sf = frById(mxFrSel); topBox.textContent = "";
         var stg = mk("div", "mx-fst"), pw = mk("div", "mx-fpw"), pa = mk("span", "mx-fpa"); paintAvatar(pa, prof); pw.appendChild(pa); stg.appendChild(pw); topBox.appendChild(stg);
         frApply(pw, pa, sf ? sf.id : "", 100);
-        var info = mk("div", "mx-fin"); info.appendChild(mk("b", null, sf ? sf.n : "Sin marco")); if (sf) { var rr = mk("span", "mx-fr", sf.r); rr.style.color = mxRc(sf.r, sf.c); rr.insertBefore(mxBadge(sf.r, 24), rr.firstChild); info.appendChild(rr); if (sf.tag) info.appendChild(mk("span", "mx-ft", "\u201c" + sf.tag + "\u201d")); } stg.appendChild(info);
+        var info = mk("div", "mx-fin"); info.appendChild(mk("b", null, sf ? sf.n : "Sin marco")); if (sf) { var rr = mk("span", "mx-fr", sf.r); rr.style.color = frRc(sf); rr.insertBefore(mxBadge(sf.r, 24, sf.bt), rr.firstChild); info.appendChild(rr); if (sf.tag) info.appendChild(mk("span", "mx-ft", "\u201c" + sf.tag + "\u201d")); } stg.appendChild(info);
         if (sf && sf.ev) { var evb = mk("button", "mx-link mx-fev", "\u25b6 Ver la animaci\u00f3n especial"); evb.type = "button"; evb.addEventListener("click", function () { if (calmOn()) { toast("Desactiv\u00e1 el modo calmo para verla"); return; } frEvRun(pw); }); topBox.appendChild(evb); }
         var act = mk("button", "mx-btn mx-fbuy"); act.type = "button";
         if (!sf) { act.textContent = frEq() ? "Quitar marco" : "Sin marco equipado"; act.disabled = !frEq(); act.addEventListener("click", function () { m.eq.frame = ""; maxSave(); shopUpd(); }); }
@@ -987,10 +989,10 @@ function mxBadgeSvg(k, px, u) {
         var hd = mk("div", "mx-fam" + (fm[0] ? " " + fm[0] : "")); hd.appendChild(mk("b", null, fm[1])); hd.appendChild(mk("span", null, lst.length + (lst.length === 1 ? " marco" : " marcos"))); box.appendChild(hd); box.appendChild(mk("p", "mx-famd", fm[2]));
         var gr = mk("div", "mx-fg");
         (fi === 0 && !mxFrFil ? [null] : []).concat(lst).forEach(function (f, ci) {
-          var st = null, id = f ? f.id : "none", card = mk("button", "mx-fc" + (mxFrSel === id ? " sel" : "")); card.type = "button"; card.style.setProperty("--rc", f ? mxRc(f.r, f.c) : "#8f93c8"); card.style.animationDelay = Math.min(ci, 10) * 45 + "ms";
+          var st = null, id = f ? f.id : "none", card = mk("button", "mx-fc" + (mxFrSel === id ? " sel" : "")); card.type = "button"; card.style.setProperty("--rc", f ? frRc(f) : "#8f93c8"); card.style.animationDelay = Math.min(ci, 10) * 45 + "ms";
           var w = mk("div", "mx-fcw"), a2 = mk("span", "mx-fca"); paintAvatar(a2, prof); w.appendChild(a2); card.appendChild(w); if (f) frApply(w, a2, f.id, 52);
           card.appendChild(mk("b", null, f ? f.n : "Sin marco"));
-          if (f) { var rt = mk("span", "mx-fr2", f.r); rt.style.color = mxRc(f.r, f.c); rt.insertBefore(mxBadge(f.r, 20), rt.firstChild); card.appendChild(rt); if (f.tag) card.appendChild(mk("span", "mx-ft", "\u201c" + f.tag + "\u201d")); st = mk("span", "mx-fs", frEq() === f.id ? "Equipado" : inv[f.id] ? "Tuyo" : f.cl ? "25 de diciembre" : f.fg ? "Entrá al Foro" : "\u2b50 " + fmtMx(f.p)); card.appendChild(st); }
+          if (f) { var rt = mk("span", "mx-fr2", f.r); rt.style.color = frRc(f); rt.insertBefore(mxBadge(f.r, 20, f.bt), rt.firstChild); card.appendChild(rt); if (f.tag) card.appendChild(mk("span", "mx-ft", "\u201c" + f.tag + "\u201d")); st = mk("span", "mx-fs", frEq() === f.id ? "Equipado" : inv[f.id] ? "Tuyo" : f.cl ? "25 de diciembre" : f.fg ? "Entrá al Foro" : "\u2b50 " + fmtMx(f.p)); card.appendChild(st); }
           cards[id] = { el: card, st: f ? st : null, p: f ? f.p : 0, cl: f ? f.cl : 0, fg: f ? f.fg : 0 };
           card.addEventListener("click", function () {
             mxFrSel = id; syncCards();

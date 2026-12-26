@@ -47,7 +47,7 @@
       var none = ivTile(!frEq(), "Sin marco", "", "#8f93c8", function () { ivEquip("frame", "", "Marco quitado"); });
       none.box.appendChild(fh("span", "iv-x", "–")); if (frs.length) gr.appendChild(none.b);
       frs.forEach(function (f) {
-        var on = frEq() === f.id, t = ivTile(on, f.n, f.r, mxRc(f.r, f.c), function () { ivEquip("frame", on ? "" : f.id, on ? "Marco quitado" : "Marco equipado: " + f.n); });
+        var on = frEq() === f.id, t = ivTile(on, f.n, f.r, frRc(f), function () { ivEquip("frame", on ? "" : f.id, on ? "Marco quitado" : "Marco equipado: " + f.n); });
         var a2 = fh("span", "iv-ta"); paintAvatar(a2, prof); t.box.appendChild(a2); frApply(t.box, a2, f.id, 52); gr.appendChild(t.b);
       });
     } else if (ivTab === "pk") {
@@ -91,7 +91,7 @@
     ivRewardClose();
     var m = getMax(), prof = getProfile(), calm = false; try { calm = calmOn(); } catch (e) { /* sin modo calmo */ }
     var ov = fh("div", "ivr"), card = fh("div", "ivr-c"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Marco conseguido");
-    card.style.setProperty("--rc", mxRc(f.r, f.c));
+    card.style.setProperty("--rc", frRc(f));
     card.appendChild(fh("div", "ivr-k", "¡Marco nuevo!"));
     var st = fh("div", "ivr-st");
     if (!calm) for (var i = 0; i < 22; i++) {
@@ -101,7 +101,7 @@
     }
     var pw = fh("div", "ivr-pw"), pa = fh("span", "iv-pa ivr-pa"); paintAvatar(pa, prof); pw.appendChild(pa); st.appendChild(pw); card.appendChild(st);
     card.appendChild(fh("b", "ivr-n", f.n));
-    var rr = fh("span", "ivr-r", f.r); rr.style.color = mxRc(f.r, f.c); card.appendChild(rr);
+    var rr = fh("span", "ivr-r", f.r); rr.style.color = frRc(f); card.appendChild(rr);
     card.appendChild(fh("p", "ivr-d", "Lo conseguiste por iniciar sesión con Google y entrar al Foro. Lo vas a ver en tu Inventario."));
     var acts = fh("div", "ivr-a"), eq = frEq() === id;
     var b1 = fh("button", "ivr-b", eq ? "Listo" : "Equipar"); b1.type = "button";
