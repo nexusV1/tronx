@@ -105,7 +105,7 @@
   function abInfEnergia(lobeR, lobeL) {
     abInfEnergia._u = abInfEnergia._u || {};
     function tex(side) {
-      var key = side > 0 ? "R" : "L", url = abInfEnergia._u[key];
+      var key = side > 0 ? "R" : "L", url = abInfEnergia._u[key] || (side > 0 ? "img/absinf/inf-der.png" : "img/absinf/inf-izq.png");
       if (!url && typeof document !== "undefined") {
         try {
           var tx = abInfEnergiaPixels(side, 2.6), cv = document.createElement("canvas"); cv.width = tx.W; cv.height = tx.H;

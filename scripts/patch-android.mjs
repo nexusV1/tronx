@@ -38,6 +38,10 @@ if (process.env.CM_KEYSTORE_PATH) {
   must(/\n\s*buildTypes\s*\{/, `${signing}\n    buildTypes {`, "buildTypes");
   must(/(buildTypes\s*\{\s*release\s*\{)/, "$1\n            signingConfig signingConfigs.release", "buildTypes.release");
   console.log("Firma de release configurada.");
+} else if (!process.env.ALLOW_UNSIGNED) {
+  // Sin keystore el APK de release sale sin firma o con otra clave y Android rechaza la actualización: mejor cortar el build.
+  console.error("Falta el keystore de Codemagic (CM_KEYSTORE_PATH): creá o asigná el keystore con la referencia tronx_keystore. Para compilar sin firma definí ALLOW_UNSIGNED=1.");
+  process.exit(1);
 }
 
 writeFileSync(file, gradle);

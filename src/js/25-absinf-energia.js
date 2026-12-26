@@ -124,7 +124,8 @@
     var defs = '<clipPath id="abeCp"><path d="' + circ(RC) + circ(R0) + '" clip-rule="evenodd"/></clipPath>';
     /* textura única en caché: se genera la primera vez que se dibuja el marco y se comparte (blob) entre todas las instancias */
     abEnergia._u = abEnergia._u || {};
-    var url = abEnergia._u[K];
+    /* texturas ya calculadas (idénticas píxel a píxel a las procedurales): evitan ~1,5 s de cálculo en el primer dibujo del marco */
+    var url = abEnergia._u[K] || (K === 0.8 ? "img/absinf/energia.png" : "");
     if (!url && typeof document !== "undefined") {
       try {
         var tx = abEnergiaPixels(K, N), cv = document.createElement("canvas"); cv.width = cv.height = N;

@@ -701,6 +701,7 @@
   function abLTex() {
     if (ABL.tx !== undefined) return ABL.tx;
     ABL.tx = null; if (typeof document === "undefined" || typeof ImageData === "undefined") return null;
+    ABL.tx = { a: "img/absinf/lazos-a.png", b: "img/absinf/lazos-b.png", W: 430, H: 240 }; return ABL.tx; /* textura precalculada; el generador procedural queda debajo como referencia */
     var W = 430, H = 240, i, j, t, S = 20261223, perm = new Uint8Array(512);
     function rnd() { S |= 0; S = S + 0x6D2B79F5 | 0; var q = Math.imul(S ^ S >>> 15, 1 | S); q = q + Math.imul(q ^ q >>> 7, 61 | q) ^ q; return ((q ^ q >>> 14) >>> 0) / 4294967296; }
     var pp = []; for (i = 0; i < 256; i++) pp.push(i); for (i = 255; i > 0; i--) { j = Math.floor(rnd() * (i + 1)); t = pp[i]; pp[i] = pp[j]; pp[j] = t; } for (i = 0; i < 512; i++) perm[i] = pp[i & 255];
